@@ -1,14 +1,18 @@
 /**
- * SNT IMENI KYSIL • INTERACTIVE CLIENT APPLICATION
- * Features: Neural Canvas, Circles Explorer, Audio FX, Application Modal, Smooth Nav
+ * SNT IMENI KYSIL • INTERACTIVE CLIENT APPLICATION (V2 SPECIFICATION)
+ * National Medical University named after O.O. Bogomolets
  */
 
 document.addEventListener('DOMContentLoaded', () => {
   initBackgroundCanvas();
+  initHeroSlider();
+  initSubTabs();
   initCirclesCatalog();
+  initSampleSizeCalculator();
+  initImradAccordion();
+  initDashboard();
+  initModals();
   initAudioFx();
-  initModal();
-  initClipboardActions();
   initNavScroll();
 });
 
@@ -27,11 +31,7 @@ function initBackgroundCanvas() {
   const particleCount = Math.min(Math.floor((width * height) / 18000), 75);
   const maxDistance = 140;
 
-  const mouse = {
-    x: null,
-    y: null,
-    radius: 120
-  };
+  const mouse = { x: null, y: null, radius: 120 };
 
   window.addEventListener('mousemove', (e) => {
     mouse.x = e.clientX;
@@ -66,7 +66,6 @@ function initBackgroundCanvas() {
       if (this.x < 0 || this.x > width) this.vx *= -1;
       if (this.y < 0 || this.y > height) this.vy *= -1;
 
-      // Mouse gentle interaction
       if (mouse.x !== null && mouse.y !== null) {
         const dx = mouse.x - this.x;
         const dy = mouse.y - this.y;
@@ -122,37 +121,153 @@ function initBackgroundCanvas() {
 }
 
 /* ==========================================================================
-   2. SCIENTIFIC CIRCLES CATALOG
+   2. DYNAMIC HERO SLIDER (INTERACTIVE CAROUSEL)
+   ========================================================================== */
+function initHeroSlider() {
+  const slides = document.querySelectorAll('.slide-item');
+  const dots = document.querySelectorAll('.slider-dot');
+  const prevBtn = document.getElementById('slider-prev');
+  const nextBtn = document.getElementById('slider-next');
+
+  if (!slides.length) return;
+
+  let currentSlide = 0;
+  let slideInterval = null;
+
+  function showSlide(index) {
+    slides.forEach((s) => s.classList.remove('active'));
+    dots.forEach((d) => d.classList.remove('active'));
+
+    currentSlide = (index + slides.length) % slides.length;
+    slides[currentSlide].classList.add('active');
+    if (dots[currentSlide]) dots[currentSlide].classList.add('active');
+  }
+
+  function next() {
+    showSlide(currentSlide + 1);
+  }
+
+  function prev() {
+    showSlide(currentSlide - 1);
+  }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    slideInterval = setInterval(next, 6000);
+  }
+
+  function stopAutoPlay() {
+    if (slideInterval) clearInterval(slideInterval);
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      playUiSound('click');
+      next();
+      startAutoPlay();
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      playUiSound('click');
+      prev();
+      startAutoPlay();
+    });
+  }
+
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      playUiSound('click');
+      showSlide(idx);
+      startAutoPlay();
+    });
+  });
+
+  const sliderTrack = document.querySelector('.slider-track');
+  if (sliderTrack) {
+    sliderTrack.addEventListener('mouseenter', stopAutoPlay);
+    sliderTrack.addEventListener('mouseleave', startAutoPlay);
+  }
+
+  startAutoPlay();
+}
+
+/* ==========================================================================
+   3. SUB-TABS LOGIC (ПРО СНТ & НАУКОВИЙ ХАБ)
+   ========================================================================== */
+function initSubTabs() {
+  const tabBars = document.querySelectorAll('.subtabs-bar');
+
+  tabBars.forEach((bar) => {
+    const buttons = bar.querySelectorAll('.subtab-btn');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target');
+        const parentSection = bar.closest('section');
+        if (!parentSection || !targetId) return;
+
+        playUiSound('click');
+
+        // Toggle buttons in this bar
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Toggle panes in this section
+        const panes = parentSection.querySelectorAll('.tab-pane');
+        panes.forEach((p) => p.classList.remove('active'));
+
+        const targetPane = document.getElementById(targetId);
+        if (targetPane) targetPane.classList.add('active');
+      });
+    });
+  });
+}
+
+/* ==========================================================================
+   4. CIRCLES CATALOG (SMART SEARCH, MULTI-FILTER, DETAIL MODAL)
    ========================================================================== */
 function initCirclesCatalog() {
   const container = document.getElementById('circles-grid');
   const searchInput = document.getElementById('circle-search');
   const countBadge = document.getElementById('circles-count');
-  const filterButtons = document.querySelectorAll('.filter-btn');
+  const unionButtons = document.querySelectorAll('.filter-union-btn');
+  const levelSelect = document.getElementById('filter-level');
+  const typeSelect = document.getElementById('filter-type');
 
   if (!container || typeof SNT_CIRCLES === 'undefined') return;
 
-  let currentCategory = 'all';
+  let currentUnion = 'all';
+  let currentLevel = 'all';
+  let currentType = 'all';
   let searchQuery = '';
 
   function render() {
     const query = searchQuery.toLowerCase().trim();
 
     const filtered = SNT_CIRCLES.filter((item) => {
-      const matchCategory =
-        currentCategory === 'all' || item.category === currentCategory;
+      const matchUnion = currentUnion === 'all' || item.unionId === currentUnion;
+      const matchLevel =
+        currentLevel === 'all' ||
+        (currentLevel === 'start' && item.level.includes('1–3')) ||
+        (currentLevel === 'clinical' && item.level.includes('4–6'));
+      const matchType = currentType === 'all' || item.type === currentType;
+
       const matchSearch =
         !query ||
         item.name.toLowerCase().includes(query) ||
-        item.faculty.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query) ||
-        item.categoryLabel.toLowerCase().includes(query);
+        item.unionName.toLowerCase().includes(query) ||
+        item.base.toLowerCase().includes(query) ||
+        item.head.toLowerCase().includes(query) ||
+        item.supervisor.toLowerCase().includes(query) ||
+        item.elder.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query);
 
-      return matchCategory && matchSearch;
+      return matchUnion && matchLevel && matchType && matchSearch;
     });
 
     if (countBadge) {
-      countBadge.textContent = `Знайдено: ${filtered.length} із ${SNT_CIRCLES.length}`;
+      countBadge.textContent = `Знайдено: ${filtered.length} із ${SNT_CIRCLES.length} кафедр`;
     }
 
     if (filtered.length === 0) {
@@ -161,7 +276,7 @@ function initCirclesCatalog() {
           <p style="font-family: var(--font-druk); font-size: 1.1rem; color: #ffffff; margin-bottom: 0.5rem;">
             Гуртків не знайдено
           </p>
-          <p style="font-size: 0.9rem;">Спробуйте змінити пошуковий запит або категорію</p>
+          <p style="font-size: 0.9rem;">Спробуйте змінити фільтри або пошуковий запит</p>
         </div>
       `;
       return;
@@ -170,26 +285,29 @@ function initCirclesCatalog() {
     container.innerHTML = filtered
       .map(
         (c) => `
-        <div class="circle-card" data-category="${c.category}">
+        <div class="circle-card" data-union="${c.unionId}">
           <div>
             <div class="circle-card-top">
-              <span class="circle-cat-badge">${c.categoryLabel}</span>
-              <span class="circle-freq-badge">⏱ ${c.schedule}</span>
+              <span class="circle-cat-badge">${c.unionName}</span>
+              <span class="circle-level-badge">${c.type} • ${c.level.split(' ')[0]}</span>
             </div>
             <h3 class="circle-title">${c.name}</h3>
-            <div class="circle-faculty">${c.faculty}</div>
+            <div class="circle-base-text">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>${c.base.split(',')[0]}</span>
+            </div>
             <p class="circle-desc">${c.description}</p>
           </div>
           <div class="circle-footer">
-            <button class="btn-circle-join" onclick="openJoinModal('${c.name.replace(/'/g, "\\'")}')">
-              Вступити в СНГ
+            <button class="btn-circle-detail" onclick="openCircleDetail('${c.id}')">
+              Детальніше про гурток ↗
             </button>
-            <a href="${c.telegram}" target="_blank" rel="noopener" class="circle-channel-link">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-              </svg>
-              Telegram
-            </a>
+            <button class="btn-circle-join" onclick="openCircleApply('${c.name.replace(/'/g, "\\'")}')">
+              Швидкий запис
+            </button>
           </div>
         </div>
       `
@@ -197,18 +315,31 @@ function initCirclesCatalog() {
       .join('');
   }
 
-  // Filter Click Handler
-  filterButtons.forEach((btn) => {
+  // Filter Event Listeners
+  unionButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterButtons.forEach((b) => b.classList.remove('active'));
+      unionButtons.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      currentCategory = btn.getAttribute('data-filter') || 'all';
+      currentUnion = btn.getAttribute('data-filter') || 'all';
       playUiSound('click');
       render();
     });
   });
 
-  // Search Input Handler
+  if (levelSelect) {
+    levelSelect.addEventListener('change', (e) => {
+      currentLevel = e.target.value;
+      render();
+    });
+  }
+
+  if (typeSelect) {
+    typeSelect.addEventListener('change', (e) => {
+      currentType = e.target.value;
+      render();
+    });
+  }
+
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
@@ -216,19 +347,307 @@ function initCirclesCatalog() {
     });
   }
 
-  // Initial Render
+  window.filterByUnionFromNav = function (unionId) {
+    unionButtons.forEach((btn) => {
+      if (btn.getAttribute('data-filter') === unionId) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+    currentUnion = unionId;
+    render();
+    const section = document.getElementById('circles');
+    if (section) section.scrollIntoView({ behavior: 'smooth' });
+  };
+
   render();
 }
 
+/* Circle Detail Modal Renderer */
+window.openCircleDetail = function (circleId) {
+  const circle = SNT_CIRCLES.find((c) => c.id === circleId);
+  if (!circle) return;
+
+  const modal = document.getElementById('circle-detail-modal');
+  const body = document.getElementById('circle-detail-content');
+  if (!modal || !body) return;
+
+  playUiSound('click');
+
+  body.innerHTML = `
+    <div style="margin-bottom: 1.5rem;">
+      <span class="badge-label">${circle.unionName}</span>
+      <h2 style="font-family: var(--font-druk); font-size: 1.4rem; color: #ffffff; line-height: 1.25; margin: 0.8rem 0 0.4rem;">
+        ${circle.name}
+      </h2>
+      <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-cyan);">
+        Осередок: ${circle.type} • ${circle.level}
+      </p>
+    </div>
+
+    <!-- БЛОК 1: Паспорт гуртка та контактні особи -->
+    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.4rem; margin-bottom: 1.5rem;">
+      <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: var(--accent-gold); margin-bottom: 0.8rem;">
+        БЛОК 1: ПАСПОРТ ГУРТКА ТА КЕРІВНИЦТВО
+      </h4>
+      <p style="font-size: 0.88rem; margin-bottom: 0.4rem;"><strong>Завідувач кафедри:</strong> ${circle.head}</p>
+      <p style="font-size: 0.88rem; margin-bottom: 0.4rem;"><strong>Науковий керівник СНГ:</strong> ${circle.supervisor}</p>
+      <p style="font-size: 0.88rem; margin-bottom: 0.4rem;"><strong>Діючий староста:</strong> ${circle.elder}</p>
+      <p style="font-size: 0.88rem; margin-bottom: 0.8rem;"><strong>Клінічна база:</strong> ${circle.base}</p>
+      <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+        <a href="${circle.elderTelegram}" target="_blank" rel="noopener" class="btn-doc-download">
+          Написати старості в Telegram ↗
+        </a>
+        <a href="${circle.telegramChat}" target="_blank" rel="noopener" class="btn-doc-download">
+          Канал гуртків @GurtkyNMU ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- БЛОК 2: Календарний план засідань на семестр -->
+    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.4rem; margin-bottom: 1.5rem;">
+      <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: var(--accent-cyan); margin-bottom: 0.8rem;">
+        БЛОК 2: КАЛЕНДАРНИЙ ПЛАН ТА ГРАФІК ЗАСІДАНЬ
+      </h4>
+      <p style="font-size: 0.88rem; margin-bottom: 0.6rem;"><strong>Періодичність:</strong> ${circle.schedule}</p>
+      <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+        <p>• Обов’язковий методологічний блок: IMRAD, біостатистика (Шапіро-Вілк, t-критерій), дизайн досліджень.</p>
+        <p>• Профільні клінічні розбори та асистенції у відділеннях кафедри.</p>
+      </div>
+      <div style="margin-top: 1rem;">
+        <button class="btn-hero-secondary" style="padding: 0.5rem 1rem; font-size: 0.75rem;" onclick="copyToClipboard('${circle.name} засідання: ${circle.schedule}', 'Графік додано в буфер!')">
+          Додати графік у Google/Apple Календар
+        </button>
+      </div>
+    </div>
+
+    <!-- БЛОК 3: Тематичні наукові групи (ТНГ) -->
+    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.4rem; margin-bottom: 1.5rem;">
+      <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: var(--accent-purple); margin-bottom: 0.8rem;">
+        БЛОК 3: ТЕМАТИЧНІ НАУКОВІ ГРУПИ (ТНГ)
+      </h4>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.6rem;">Діючі вузькі дослідницькі групи при кафедрі:</p>
+      <ul style="padding-left: 1.2rem; font-size: 0.85rem; color: #ffffff;">
+        ${circle.tngGroups.map((g) => `<li>${g}</li>`).join('')}
+      </ul>
+    </div>
+
+    <!-- БЛОК 4: Вимоги для набуття членства -->
+    <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 1.4rem; margin-bottom: 1.5rem;">
+      <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: var(--accent-emerald); margin-bottom: 0.6rem;">
+        БЛОК 4: ВИМОГИ ДЛЯ НАБУТТЯ ЧЛЕНСТВА ТА СЕРТИФІКАЦІЇ
+      </h4>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+        Отримання офіційного статусу члена СНТ від даної кафедри: відвідування щонайменше 2 засідань на семестр або 6 місяців активної участі в дослідженнях.
+      </p>
+    </div>
+
+    <button class="btn-submit-form" onclick="openCircleApply('${circle.name.replace(/'/g, "\\'")}')">
+      ПОДАТИ ЗАЯВКУ НА ВСТУП ДО ГУРТКА
+    </button>
+  `;
+
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+};
+
+window.openCircleApply = function (circleName) {
+  const detailModal = document.getElementById('circle-detail-modal');
+  if (detailModal) detailModal.classList.remove('active');
+
+  const modal = document.getElementById('join-modal');
+  if (!modal) return;
+
+  const select = document.getElementById('modal-circle-select');
+  if (select && circleName) select.value = circleName;
+
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  playUiSound('click');
+};
+
 /* ==========================================================================
-   3. WEB AUDIO API SYNTHESIZER
+   5. SAMPLE SIZE CALCULATOR (БІОСТАТИСТИКА ДЛЯ МЕДИКІВ)
+   ========================================================================== */
+function initSampleSizeCalculator() {
+  const popInput = document.getElementById('calc-pop');
+  const confSelect = document.getElementById('calc-conf');
+  const errorInput = document.getElementById('calc-error');
+  const resultNum = document.getElementById('calc-result');
+
+  if (!popInput || !confSelect || !errorInput || !resultNum) return;
+
+  function calculate() {
+    const N = parseFloat(popInput.value) || 0; // 0 means infinite
+    const zVal = parseFloat(confSelect.value) || 1.96;
+    const e = (parseFloat(errorInput.value) || 5) / 100;
+    const p = 0.5; // max variability
+
+    // Cochrane formula
+    const n0 = (zVal * zVal * p * (1 - p)) / (e * e);
+
+    let n = n0;
+    if (N > 0) {
+      n = n0 / (1 + (n0 - 1) / N);
+    }
+
+    resultNum.textContent = Math.ceil(n).toLocaleString('uk-UA');
+  }
+
+  popInput.addEventListener('input', calculate);
+  confSelect.addEventListener('change', calculate);
+  errorInput.addEventListener('input', calculate);
+
+  calculate();
+}
+
+/* ==========================================================================
+   6. IMRAD ACCORDION
+   ========================================================================== */
+function initImradAccordion() {
+  const items = document.querySelectorAll('.imrad-item');
+  items.forEach((item) => {
+    const header = item.querySelector('.imrad-header');
+    if (!header) return;
+
+    header.addEventListener('click', () => {
+      playUiSound('click');
+      const isOpen = item.classList.contains('open');
+      items.forEach((i) => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+}
+
+/* ==========================================================================
+   7. 4-LEVEL INTERACTIVE DASHBOARD (ОСОБИСТИЙ КАБІНЕТ)
+   ========================================================================== */
+function initDashboard() {
+  const roleButtons = document.querySelectorAll('.role-switch-btn');
+  const views = document.querySelectorAll('.role-view');
+
+  if (!roleButtons.length) return;
+
+  roleButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playUiSound('click');
+      const targetRole = btn.getAttribute('data-role');
+
+      roleButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      views.forEach((v) => v.classList.remove('active'));
+      const activeView = document.getElementById(`dash-view-${targetRole}`);
+      if (activeView) activeView.classList.add('active');
+    });
+  });
+
+  // Token Activation Handler for Elder
+  window.activateElderToken = function () {
+    const input = document.getElementById('elder-token-input');
+    const msg = document.getElementById('token-msg');
+    if (!input || !msg) return;
+
+    const val = input.value.trim().toUpperCase();
+    if (val.length >= 6) {
+      playUiSound('success');
+      msg.textContent = '✓ Токен верифіковано! Доступ до управління гуртком активовано.';
+      msg.style.color = 'var(--accent-emerald)';
+      showToast('Доступ старости активовано!');
+    } else {
+      msg.textContent = 'Невірний формат токена (наприклад: SURG-HEPATO-2026)';
+      msg.style.color = '#ef4444';
+    }
+  };
+
+  // Monthly Report Submission Handler
+  window.submitMonthlyReport = function (e) {
+    if (e) e.preventDefault();
+    playUiSound('success');
+    showToast('Звіт гуртка за місяць успішно подано!');
+    const badge = document.getElementById('report-status-badge');
+    if (badge) {
+      badge.textContent = '✓ Звіт є (Подано)';
+      badge.className = 'traffic-badge green';
+    }
+  };
+}
+
+/* ==========================================================================
+   8. MODAL WINDOWS SYSTEM
+   ========================================================================== */
+function initModals() {
+  const closeButtons = document.querySelectorAll('.modal-close-btn');
+  const overlays = document.querySelectorAll('.modal-overlay');
+
+  function closeAll() {
+    overlays.forEach((o) => o.classList.remove('active'));
+    document.body.style.overflow = '';
+  }
+
+  closeButtons.forEach((btn) => btn.addEventListener('click', closeAll));
+
+  overlays.forEach((o) => {
+    o.addEventListener('click', (e) => {
+      if (e.target === o) closeAll();
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+  });
+
+  // Open CNKK Onboarding
+  window.openCnkkModal = function () {
+    const m = document.getElementById('cnkk-modal');
+    if (m) {
+      playUiSound('click');
+      m.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  };
+
+  // Open Partner Modal
+  window.openPartnerModal = function () {
+    const m = document.getElementById('partner-modal');
+    if (m) {
+      playUiSound('click');
+      m.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  };
+
+  // Open Auth Modal
+  window.openAuthModal = function () {
+    const m = document.getElementById('auth-modal');
+    if (m) {
+      playUiSound('click');
+      m.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  };
+
+  // Generic forms
+  document.querySelectorAll('.js-generic-form').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      playUiSound('success');
+      showToast('Заявку успішно зареєстровано!');
+      setTimeout(closeAll, 1200);
+      f.reset();
+    });
+  });
+}
+
+/* ==========================================================================
+   9. AUDIO FX & CLIPBOARD
    ========================================================================== */
 let audioCtx = null;
 let soundEnabled = true;
 
 function initAudioFx() {
   const toggleBtn = document.getElementById('sound-toggle');
-
   if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
@@ -282,86 +701,18 @@ function playUiSound(type = 'click') {
       osc.start(now);
       osc.stop(now + 0.09);
     }
-  } catch (e) {
-    // AudioContext blocked by browser policy until interaction
-  }
+  } catch (e) {}
 }
 
-/* ==========================================================================
-   4. APPLICATION MODAL SYSTEM
-   ========================================================================== */
-function initModal() {
-  const modal = document.getElementById('join-modal');
-  const openButtons = document.querySelectorAll('.js-open-modal');
-  const closeButton = document.getElementById('modal-close');
-  const form = document.getElementById('snt-apply-form');
-
-  if (!modal) return;
-
-  window.openJoinModal = function (prefilledCircle = '') {
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    playUiSound('click');
-
-    const select = document.getElementById('modal-circle-select');
-    if (select && prefilledCircle) {
-      select.value = prefilledCircle;
-    }
-  };
-
-  function closeModal() {
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-
-  openButtons.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openJoinModal();
-    });
-  });
-
-  if (closeButton) closeButton.addEventListener('click', closeModal);
-
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('active')) {
-      closeModal();
-    }
-  });
-
-  if (form) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      playUiSound('success');
-      showToast('Заявку успішно надіслано! Ми зв’яжемося з вами.');
-      setTimeout(() => {
-        closeModal();
-        form.reset();
-      }, 1400);
-    });
-  }
-}
-
-/* ==========================================================================
-   5. CLIPBOARD ACTIONS & TOAST
-   ========================================================================== */
-function initClipboardActions() {
-  window.copyToClipboard = function (text, message = 'Скопійовано в буфер!') {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        playUiSound('click');
-        showToast(message);
-      })
-      .catch(() => {
-        showToast('Не вдалося скопіювати');
-      });
-  };
-}
+window.copyToClipboard = function (text, message = 'Скопійовано в буфер!') {
+  navigator.clipboard
+    .writeText(text)
+    .then(() => {
+      playUiSound('click');
+      showToast(message);
+    })
+    .catch(() => showToast('Не вдалося скопіювати'));
+};
 
 let toastTimeout = null;
 function showToast(message) {
@@ -378,11 +729,9 @@ function showToast(message) {
 }
 
 /* ==========================================================================
-   6. NAVIGATION & SMOOTH SCROLL
+   10. NAVIGATION SCROLL & ACTIVE SPY
    ========================================================================== */
 function initNavScroll() {
-  const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
-  const sections = document.querySelectorAll('section[id]');
   const mobileToggle = document.getElementById('mobile-toggle');
   const navLinksList = document.querySelector('.nav-links');
 
@@ -394,37 +743,14 @@ function initNavScroll() {
         navLinksList.style.flexDirection = 'column';
         navLinksList.style.position = 'absolute';
         navLinksList.style.top = '100%';
-        navLinksList.style.left = '0';
-        navLinksList.style.right = '0';
-        navLinksList.style.background = 'rgba(9, 14, 26, 0.95)';
+        navLinksList.style.left = '1rem';
+        navLinksList.style.right = '1rem';
+        navLinksList.style.background = 'rgba(9, 14, 26, 0.98)';
         navLinksList.style.padding = '1.5rem';
-        navLinksList.style.borderRadius = '16px';
+        navLinksList.style.borderRadius = '20px';
         navLinksList.style.marginTop = '0.5rem';
+        navLinksList.style.border = '1px solid var(--border-highlight)';
       }
     });
   }
-
-  // Active section observer
-  window.addEventListener('scroll', () => {
-    let current = '';
-    const scrollPosition = window.pageYOffset + 200;
-
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop;
-      const sectionHeight = section.offsetHeight;
-      if (
-        scrollPosition >= sectionTop &&
-        scrollPosition < sectionTop + sectionHeight
-      ) {
-        current = section.getAttribute('id');
-      }
-    });
-
-    navLinks.forEach((link) => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === `#${current}`) {
-        link.classList.add('active');
-      }
-    });
-  });
 }

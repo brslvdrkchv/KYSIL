@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>СНТ імені О.А. Киселя | Національний медичний університет імені О.О. Богомольця</title>
-  <meta name="description" content="Офіційний інноваційний веб-портал Студентського наукового товариства імені О.А. Киселя Національного медичного університету імені О.О. Богомольця. Понад 140 років наукового лідерства, 65+ гуртків, AYMSConf.">
+  <meta name="description" content="Офіційний інноваційний портал Студентського наукового товариства імені О.А. Киселя НМУ імені О.О. Богомольця. 8 Галузевих Спілок, Науковий хаб, AYMSConf, особистий кабінет.">
   <meta name="theme-color" content="#05070e">
 
   <!-- Open Graph / Meta -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://brslvdrkchv.github.io/KYSIL/">
   <meta property="og:title" content="СНТ імені О.А. Киселя — Науковий Авангард НМУ">
-  <meta property="og:description" content="Понад 140 років традицій, 65+ студентських наукових гуртків, флагманська конференція AYMSConf та фахові публікації.">
+  <meta property="og:description" content="Понад 140 років академічної величі, 8 Галузевих Спілок, Науковий хаб, флагманська конференція AYMSConf.">
   <meta property="og:image" content="./assets/images/snt-hero.jpg">
 
   <!-- Favicon -->
@@ -22,14 +22,15 @@
 </head>
 <body>
 
-  <!-- Background Interactive Canvas & Ambient Glows -->
+  <!-- Interactive Background Canvas & Ambient Lights -->
   <canvas id="bg-canvas"></canvas>
   <div class="ambient-glow ambient-glow-1"></div>
   <div class="ambient-glow ambient-glow-2"></div>
   <div class="ambient-glow ambient-glow-3"></div>
 
   <!-- ========================================================================
-       SITE HEADER / FLOATING GLASS CAPSULE
+       1. РОЗДІЛИ ХЕДЕРА (НАВІГАЦІЙНЕ МЕНЮ)
+       5 ключових розділів + Пошук + Особистий кабінет + Звук + Вступ
        ======================================================================== -->
   <header class="site-header">
     <div class="nav-container">
@@ -43,19 +44,37 @@
         </div>
       </a>
 
+      <!-- 5 Ключових Розділів за ТЗ -->
       <nav>
         <ul class="nav-links">
-          <li><a href="#about" class="nav-link">Про Товариство</a></li>
-          <li><a href="#circles" class="nav-link">Гуртки СНГ</a></li>
-          <li><a href="#history" class="nav-link">Спадщина 1881</a></li>
-          <li><a href="#conferences" class="nav-link">AYMSConf</a></li>
-          <li><a href="#journal" class="nav-link">Журнал ВАК</a></li>
-          <li><a href="#leadership" class="nav-link">Керівництво</a></li>
+          <li><a href="#about" class="nav-link">Про СНТ</a></li>
+          <li><a href="#circles" class="nav-link">Спілки та СНГ</a></li>
+          <li><a href="#hub" class="nav-link">Науковий хаб</a></li>
+          <li><a href="#events" class="nav-link">Конференції та події</a></li>
+          <li><a href="#partnership" class="nav-link">Партнерство</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <button id="sound-toggle" class="btn-audio" title="Увімкнути/вимкнути аудіо-ефекти">
+        <!-- Пошук по сайту -->
+        <button class="nav-search-btn" onclick="document.getElementById('circle-search').focus(); window.location.href='#circles';" title="Швидкий пошук по сайту">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <!-- Особистий кабінет -->
+        <a href="#cabinet" class="btn-cabinet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Кабінет</span>
+        </a>
+
+        <!-- Аудіо ефекти -->
+        <button id="sound-toggle" class="btn-audio" title="Увімкнути/вимкнути тактильні звуки UI">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -63,15 +82,13 @@
           </svg>
         </button>
 
-        <button class="btn-primary-pill js-open-modal">
+        <!-- Вступити в СНТ -->
+        <button class="btn-primary-pill" onclick="openCircleApply('')">
           <span>ВСТУПИТИ В СНТ</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
         </button>
 
-        <button id="mobile-toggle" class="mobile-toggle" aria-label="Відкрити меню">
+        <!-- Мобільна навігація -->
+        <button id="mobile-toggle" class="mobile-toggle" aria-label="Відкрити мобільне меню">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -83,112 +100,185 @@
   </header>
 
   <!-- ========================================================================
-       HERO SECTION
+       СТРУКТУРА ГОЛОВНОЇ СТОРІНКИ (FRONT PAGE)
+       1. ДИНАМІЧНИЙ HERO-БЛОК (ІНТЕРАКТИВНА КАРУСЕЛЬ)
        ======================================================================== -->
-  <section class="hero-section" id="hero">
+  <section class="hero-slider-section">
     <div class="container">
-      <div class="hero-grid">
-        <div class="hero-content">
-          <div class="hero-kicker">
-            <span class="badge-label">
-              <span class="pulse-dot"></span>
-              EST. 1881 • КИЇВ • УКРАЇНА
-            </span>
-            <span>НАЦІОНАЛЬНИЙ МЕДИЧНИЙ УНІВЕРСИТЕТ</span>
-          </div>
-
-          <h1 class="hero-title">
-            НАУКОВИЙ АВАНГАРД
-            <span class="accent-word">СНТ ІМЕНІ КИСЕЛЯ</span>
-          </h1>
-
-          <p class="hero-desc">
-            Студентське наукове товариство імені О.А. Киселя НМУ імені О.О. Богомольця — це твоя перша сходинка у величний світ доказової науки. Понад 140 років виховуємо провідних вчених, хірургів, діагностів та лідерів сучасної медицини.
-          </p>
-
-          <div class="hero-actions">
-            <a href="#circles" class="btn-hero-main">
-              <span>ОБРАТИ НАУКОВИЙ ГУРТОК</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-            <button class="btn-hero-secondary js-open-modal">
-              <span>ПОДАТИ ЗАЯВКУ В СНТ</span>
-            </button>
-          </div>
-
-          <div class="hero-stats">
-            <div class="stat-item">
-              <span class="stat-num text-gradient">1881</span>
-              <span class="stat-label">Рік заснування</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-num text-gradient-cyan">65+</span>
-              <span class="stat-label">Наукових гуртків</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-num text-gradient">3 500+</span>
-              <span class="stat-label">Студентів-дослідників</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-num text-gradient-gold">10+</span>
-              <span class="stat-label">Конференцій/рік</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="hero-main-card">
-            <div class="hero-card-header">
-              <div class="university-crest">
-                <img src="./assets/images/nmu-logo-white.svg" alt="НМУ імені О.О. Богомольця" class="crest-img">
-                <div class="crest-meta">
-                  <strong>НМУ ІМ. О.О. БОГОМОЛЬЦЯ</strong>
-                  <span>ЧЕСТЬ • МИЛОСЕРДЯ • СЛАВА</span>
+      <div class="slider-container">
+        <div class="slider-track">
+          
+          <!-- Slide 1: AYMSConf -->
+          <div class="slide-item active">
+            <div class="slide-grid">
+              <div class="slide-content">
+                <div class="badge-label">
+                  <span class="pulse-dot"></span>
+                  ГОЛОВНА НАУКОВА ПОДІЯ • КИЇВ
+                </div>
+                <h1 class="hero-title">
+                  AYMSCONF 2026
+                  <span class="accent-word">МІЖНАРОДНИЙ АВАНГАРД</span>
+                </h1>
+                <p class="hero-desc">
+                  Щорічна міжнародна конференція молодих медичних вчених та студентів. Понад 1 200 делегатів, секції клінічних та експериментальних досліджень, публікація тез у фаховому виданні ВАК України.
+                </p>
+                <div class="hero-actions">
+                  <a href="#events" class="btn-hero-main">
+                    <span>ЗАРЕЄСТРУВАТИСЯ НА AYMSCONF</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </a>
+                  <a href="#circles" class="btn-hero-secondary">
+                    <span>КАТАЛОГ ГУРТКІВ СНГ</span>
+                  </a>
                 </div>
               </div>
-              <span class="card-status-pill">АКТИВНИЙ СЕЗОН</span>
-            </div>
-
-            <div class="hero-image-wrap">
-              <img src="./assets/images/snt-hero.jpg" alt="СНТ імені Киселя НМУ">
-            </div>
-
-            <div class="hero-card-meta">
-              <span class="card-tag">СТУДЕНТСЬКА НАУКОВА РАДА</span>
-              <h3 class="card-heading">ДОСЛІДЖЕННЯ, ЩО РЯТУЮТЬ ЖИТТЯ</h3>
-              <p class="card-desc">
-                Міжнародні колаборації, клінічні спостереження, грантові дослідження та фахові публікації студентів усіх факультетів.
-              </p>
-            </div>
-          </div>
-
-          <!-- Floating Satellite Chips -->
-          <div class="floating-chip floating-chip-1">
-            <div class="chip-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-              </svg>
-            </div>
-            <div class="chip-content">
-              <span class="chip-title">AYMSCONF 2026</span>
-              <span class="chip-sub">Флагманська конференція</span>
+              <div class="hero-visual">
+                <div class="hero-main-card">
+                  <div class="hero-card-header">
+                    <div class="university-crest">
+                      <img src="./assets/images/nmu-logo-white.svg" alt="НМУ" class="crest-img">
+                      <div class="crest-meta">
+                        <strong>НМУ ІМ. О.О. БОГОМОЛЬЦЯ</strong>
+                        <span>ЧЕСТЬ • МИЛОСЕРДЯ • СЛАВА</span>
+                      </div>
+                    </div>
+                    <span class="card-status-pill">ACADEMIC LINE</span>
+                  </div>
+                  <div class="hero-image-wrap">
+                    <img src="./assets/images/snt-hero.jpg" alt="AYMSConf СНТ">
+                  </div>
+                  <div class="hero-card-meta">
+                    <span class="card-tag">ФЛАГМАНСЬКИЙ ФОРУМ</span>
+                    <h3 class="card-heading">ВІДКРИТО ПРИЙОМ НАУКОВИХ ТЕЗ</h3>
+                    <p class="card-desc">Подавайте оригінальні дослідження та описи клінічних випадків за міжнародними стандартами.</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="floating-chip floating-chip-2">
-            <div class="chip-icon">
+          <!-- Slide 2: ЦНКК -->
+          <div class="slide-item">
+            <div class="slide-grid">
+              <div class="slide-content">
+                <div class="badge-label">
+                  <span class="pulse-dot"></span>
+                  ЦЕНТР НАУКОВО-КАДРОВОЇ КООРДИНАЦІЇ
+                </div>
+                <h1 class="hero-title">
+                  ОНБОРДИНГ 1–3 КУРСІВ
+                  <span class="accent-word">АКТИВ ЦНКК</span>
+                </h1>
+                <p class="hero-desc">
+                  Розвиток інституту заступників старост, адаптація молодших курсів до академічного середовища, підготовка кадрового резерву для оргкомітетів всеукраїнських форумів.
+                </p>
+                <div class="hero-actions">
+                  <button class="btn-hero-main" onclick="openCnkkModal()">
+                    <span>ПОДАТИ ЗАЯВКУ ДО АКТИВУ ЦНКК</span>
+                  </button>
+                  <a href="#about" class="btn-hero-secondary">
+                    <span>ДЕТАЛЬНІШЕ ПРО ЦЕНТР</span>
+                  </a>
+                </div>
+              </div>
+              <div class="hero-visual">
+                <div class="hero-main-card">
+                  <div class="hero-card-header">
+                    <div class="university-crest">
+                      <img src="./assets/images/nmu-logo-white.svg" alt="НМУ" class="crest-img">
+                      <div class="crest-meta">
+                        <strong>СТУДЕНТСЬКІ НАУКОВІ ОСЕРЕДКИ</strong>
+                        <span>АДАПТАЦІЯ МОЛОДІ</span>
+                      </div>
+                    </div>
+                    <span class="card-status-pill">КАДРОВИЙ РЕЗЕРВ</span>
+                  </div>
+                  <div class="hero-image-wrap">
+                    <img src="./assets/images/snt-banner.jpg" alt="ЦНКК СНТ">
+                  </div>
+                  <div class="hero-card-meta">
+                    <span class="card-tag">СТАРТ В НАУЦІ</span>
+                    <h3 class="card-heading">ІНСТИТУТ ЗАСТУПНИКІВ СТАРОСТ</h3>
+                    <p class="card-desc">Долучайтеся до менеджменту науки на факультетах з перших курсів.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 3: 8 Галузевих Спілок -->
+          <div class="slide-item">
+            <div class="slide-grid">
+              <div class="slide-content">
+                <div class="badge-label">
+                  <span class="pulse-dot"></span>
+                  КЛАСТЕРНА МОДЕЛЬ НАУКИ
+                </div>
+                <h1 class="hero-title">
+                  8 ГАЛУЗЕВИХ СПІЛОК
+                  <span class="accent-word">75+ КАФЕДР НМУ</span>
+                </h1>
+                <p class="hero-desc">
+                  Хірургія, внутрішня медицина, педіатрія, біомедичні дисципліни, діагностика, психічне здоров'я, стоматологія та фармація. Оберіть свій науковий осередок.
+                </p>
+                <div class="hero-actions">
+                  <a href="#circles" class="btn-hero-main">
+                    <span>ВІДКРИТИ КАТАЛОГ СПІЛОК</span>
+                  </a>
+                  <a href="#hub" class="btn-hero-secondary">
+                    <span>НАУКОВИЙ ХАБ</span>
+                  </a>
+                </div>
+              </div>
+              <div class="hero-visual">
+                <div class="hero-main-card">
+                  <div class="hero-card-header">
+                    <div class="university-crest">
+                      <img src="./assets/images/nmu-logo-white.svg" alt="НМУ" class="crest-img">
+                      <div class="crest-meta">
+                        <strong>ЄДИНИЙ ЕЛЕКТРОННИЙ РЕЄСТР</strong>
+                        <span>75+ КАФЕДР</span>
+                      </div>
+                    </div>
+                    <span class="card-status-pill">СНГ • ТНГ • СНК</span>
+                  </div>
+                  <div class="hero-image-wrap">
+                    <img src="./assets/images/gurtky-avatar.jpg" alt="Гуртки НМУ">
+                  </div>
+                  <div class="hero-card-meta">
+                    <span class="card-tag">МУЛЬТИДИСЦИПЛІНАРНІСТЬ</span>
+                    <h3 class="card-heading">МІЖДИСЦИПЛІНАРНІ КОНСИЛІУМИ</h3>
+                    <p class="card-desc">Спільні засідання клінічних кафедр та науково-дослідних інститутів.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Slider Navigation Controls -->
+        <div class="slider-controls">
+          <div class="slider-dots">
+            <button class="slider-dot active" aria-label="Слайд 1"></button>
+            <button class="slider-dot" aria-label="Слайд 2"></button>
+            <button class="slider-dot" aria-label="Слайд 3"></button>
+          </div>
+          <div class="slider-arrows">
+            <button id="slider-prev" class="slider-arrow-btn" aria-label="Попередній слайд">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                <polyline points="15 18 9 12 15 6"></polyline>
               </svg>
-            </div>
-            <div class="chip-content">
-              <span class="chip-title">ВАК КАТЕГОРІЯ «Б»</span>
-              <span class="chip-sub">Власний науковий журнал</span>
-            </div>
+            </button>
+            <button id="slider-next" class="slider-arrow-btn" aria-label="Наступний слайд">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
           </div>
         </div>
       </div>
@@ -196,109 +286,482 @@
   </section>
 
   <!-- ========================================================================
-       MARQUEE TICKER STRIP
+       2. СТРІЧКА ОПЕРАТИВНИХ НОВИН ТА АПДЕЙТІВ СНТ (NEWS GRID)
        ======================================================================== -->
-  <div class="ticker-wrap">
-    <div class="ticker-content">
-      <div class="ticker-item">
-        <span>СНТ ІМЕНІ О.А. КИСЕЛЯ</span> <span class="ticker-dot"></span>
-        <span>НМУ ІМЕНІ О.О. БОГОМОЛЬЦЯ</span> <span class="ticker-dot"></span>
-        <span>65+ СТУДЕНТСЬКИХ НАУКОВИХ ГУРТКІВ</span> <span class="ticker-dot"></span>
-        <span>МІЖНАРОДНА КОНФЕРЕНЦІЯ AYMSCONF</span> <span class="ticker-dot"></span>
-        <span>УКРАЇНСЬКИЙ НАУКОВО-МЕДИЧНИЙ МОЛОДІЖНИЙ ЖУРНАЛ</span> <span class="ticker-dot"></span>
-        <span>EST. 1881</span> <span class="ticker-dot"></span>
-        <span>ЧЕСТЬ • МИЛОСЕРДЯ • СЛАВА</span> <span class="ticker-dot"></span>
+  <section class="news-section">
+    <div class="container">
+      <div class="news-header-row">
+        <div>
+          <span class="badge-label">СТРІЧКА ОПЕРАТИВНИХ ПОДІЙ</span>
+          <h2 class="font-druk" style="font-size: 1.8rem; color: #ffffff; margin-top: 0.5rem;">
+            ОСТАННІ АПДЕЙТИ ТОВАРИСТВА
+          </h2>
+        </div>
+        <a href="https://t.me/sntnmu" target="_blank" rel="noopener" class="news-card-link" style="font-family: var(--font-druk);">
+          <span>ВСІ АНОНСИ В TELEGRAM</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
       </div>
-      <div class="ticker-item">
-        <span>СНТ ІМЕНІ О.А. КИСЕЛЯ</span> <span class="ticker-dot"></span>
-        <span>НМУ ІМЕНІ О.О. БОГОМОЛЬЦЯ</span> <span class="ticker-dot"></span>
-        <span>65+ СТУДЕНТСЬКИХ НАУКОВИХ ГУРТКІВ</span> <span class="ticker-dot"></span>
-        <span>МІЖНАРОДНА КОНФЕРЕНЦІЯ AYMSCONF</span> <span class="ticker-dot"></span>
-        <span>УКРАЇНСЬКИЙ НАУКОВО-МЕДИЧНИЙ МОЛОДІЖНИЙ ЖУРНАЛ</span> <span class="ticker-dot"></span>
-        <span>EST. 1881</span> <span class="ticker-dot"></span>
-        <span>ЧЕСТЬ • МИЛОСЕРДЯ • СЛАВА</span> <span class="ticker-dot"></span>
+
+      <div class="news-grid">
+        <div class="news-card">
+          <div>
+            <div class="news-meta">
+              <span class="news-tag">КОНФЕРЕНЦІЇ</span>
+              <span class="news-date">СЬОГОДНІ</span>
+            </div>
+            <h3 class="news-card-title">ВІДКРИТО РЕЄСТРАЦІЮ НА МІЖНАРОДНИЙ ФОРУМ AYMSCONF 2026</h3>
+            <p class="news-card-desc">
+              Стартував прийом тез та наукових робіт на флагманську конференцію студентів і молодих вчених. Опублікуйте результати власного дослідження у ВАК-виданні.
+            </p>
+          </div>
+          <a href="#events" class="news-card-link">Деталі участі та дедлайни ↗</a>
+        </div>
+
+        <div class="news-card">
+          <div>
+            <div class="news-meta">
+              <span class="news-tag">НАУКОВИЙ ХАБ</span>
+              <span class="news-date">ВЧОРА</span>
+            </div>
+            <h3 class="news-card-title">ОНОВЛЕНО ГАЙДЛАЙНИ ДОСТУПУ ДО SCOPUS ТА WEB OF SCIENCE</h3>
+            <p class="news-card-desc">
+              Інструкція з налаштування віддаленого входу через корпоративний акаунт @nmu.ua та верифікація авторського профілю ORCID iD у Науковому хабі.
+            </p>
+          </div>
+          <a href="#hub" class="news-card-link">Переглянути інструкцію ↗</a>
+        </div>
+
+        <div class="news-card">
+          <div>
+            <div class="news-meta">
+              <span class="news-tag">КАДРОВИЙ РЕЗЕРВ</span>
+              <span class="news-date">ТИЖДЕНЬ ТОМУ</span>
+            </div>
+            <h3 class="news-card-title">НАБІР СТУДЕНТІВ 1–3 КУРСІВ ДО АКТИВУ ЦНКК СНТ</h3>
+            <p class="news-card-desc">
+              Центр науково-кадрової координації запрошує активних студентів стати заступниками старост гуртків та долучитися до організації наукових проєктів.
+            </p>
+          </div>
+          <button class="news-card-link" onclick="openCnkkModal()" style="background: none; border: none; cursor: pointer;">
+            Подати заявку до активу ↗
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- ========================================================================
-       SECTION: PILLARS / ADVANTAGES
+       3. НАВІГАТОР ЗА 8 ГАЛУЗЕВИМИ СПІЛКАМИ
+       ======================================================================== -->
+  <section class="section" style="padding-top: 2rem;">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">КЛАСТЕРНА СТРУКТУРА</span>
+        <h2 class="section-title">8 ГАЛУЗЕВИХ СПІЛОК ТА КЛАСТЕРІВ</h2>
+        <p class="section-desc">
+          Оберіть потрібну галузеву спілку для миттєвого переходу до списку відповідних кафедр та студентських наукових гуртків.
+        </p>
+      </div>
+
+      <div class="unions-nav-grid">
+        <a href="#circles" class="union-nav-card" style="--union-accent: #3b82f6;" onclick="filterByUnionFromNav('surgical')">
+          <div class="union-card-top">
+            <div class="union-icon-box">🔪</div>
+            <span class="union-count-badge">13 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">ХІРУРГІЧНА СПІЛКА</h3>
+            <span class="union-card-sub">Surgical Union</span>
+          </div>
+        </a>
+
+        <a href="#circles" class="union-nav-card" style="--union-accent: #06b6d4;" onclick="filterByUnionFromNav('internal')">
+          <div class="union-card-top">
+            <div class="union-icon-box">🩺</div>
+            <span class="union-count-badge">13 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">СПІЛКА ВНУТРІШНЬОЇ МЕДИЦИНИ</h3>
+            <span class="union-card-sub">Internal Medicine Union</span>
+          </div>
+        </a>
+
+        <a href="#circles" class="union-nav-card" style="--union-accent: #8b5cf6;" onclick="filterByUnionFromNav('biomedical')">
+          <div class="union-card-top">
+            <div class="union-icon-box">🧬</div>
+            <span class="union-count-badge">10 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">СПІЛКА ФУНДАМЕНТАЛЬНИХ ДИСЦИПЛІН</h3>
+            <span class="union-card-sub">Biomedical Sciences Union</span>
+          </div>
+        </a>
+
+        <a href="#circles" class="union-nav-card" style="--union-accent: #10b981;" onclick="filterByUnionFromNav('diagnostic')">
+          <div class="union-card-top">
+            <div class="union-icon-box">🔬</div>
+            <span class="union-count-badge">5 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">ДІАГНОСТИЧНО-ЛАБОРАТОРНА СПІЛКА</h3>
+            <span class="union-card-sub">Diagnostics & MedTech Union</span>
+          </div>
+        </a>
+
+        <a href="#circles" class="union-nav-card" style="--union-accent: #ec4899;" onclick="filterByUnionFromNav('maternal')">
+          <div class="union-card-top">
+            <div class="union-icon-box">👶</div>
+            <span class="union-count-badge">7 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">ПЕДІАТРИЧНО-АКУШЕРСЬКА СПІЛКА</h3>
+            <span class="union-card-sub">Maternal & Child Health Union</span>
+          </div>
+        </a>
+
+        <a href="#circles" class="union-nav-card" style="--union-accent: #f59e0b;" onclick="filterByUnionFromNav('mental_public')">
+          <div class="union-card-top">
+            <div class="union-icon-box">🧠</div>
+            <span class="union-count-badge">13 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">ПСИХІЧНЕ ЗДОРОВ'Я & PUBLIC HEALTH</h3>
+            <span class="union-card-sub">Mental & Public Health Union</span>
+          </div>
+        </a>
+
+        <a href="#circles" class="union-nav-card" style="--union-accent: #14b8a6;" onclick="filterByUnionFromNav('dental')">
+          <div class="union-card-top">
+            <div class="union-icon-box">🦷</div>
+            <span class="union-count-badge">6 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">СТОМАТОЛОГІЧНИЙ КЛАСТЕР</h3>
+            <span class="union-card-sub">Dental Cluster</span>
+          </div>
+        </a>
+
+        <a href="#circles" class="union-nav-card" style="--union-accent: #6366f1;" onclick="filterByUnionFromNav('pharmacy')">
+          <div class="union-card-top">
+            <div class="union-icon-box">💊</div>
+            <span class="union-count-badge">6 кафедр</span>
+          </div>
+          <div>
+            <h3 class="union-card-title">ФАРМАЦЕВТИЧНИЙ КЛАСТЕР</h3>
+            <span class="union-card-sub">Pharmacy Cluster</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. ПАРТНЕРСЬКИЙ СЕКТОР (ACADEMIC & CLINICAL PARTNERS)
+       ======================================================================== -->
+  <section class="section" style="padding-top: 1rem; padding-bottom: 4rem;">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <span class="badge-label">НАУКОВО-ПРАКТИЧНА СПІВПРАЦЯ</span>
+        <h3 class="font-druk" style="font-size: 1.3rem; color: #ffffff; margin-top: 0.5rem;">
+          КЛІНІЧНІ БАЗИ ТА АКАДЕМІЧНІ ПАРТНЕРИ НМУ
+        </h3>
+      </div>
+
+      <div class="partners-strip">
+        <div class="partner-logo-item">ДУ «Інститут нейрохірургії ім. А.П. Ромоданова»</div>
+        <div class="partner-logo-item">НДСЛ «Охматдит» МОЗ України</div>
+        <div class="partner-logo-item">Національний інститут раку</div>
+        <div class="partner-logo-item">CSD LAB (Медична лабораторія)</div>
+        <div class="partner-logo-item">Олександрівська клінічна лікарня</div>
+        <div class="partner-logo-item">Діагностична мережа «ДІЛА»</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       РОЗДІЛ 1. «ПРО СНТ» (5 ЛОГІЧНИХ ВКЛАДОК)
+       1.1 Візія, місія та історія
+       1.2 Структура та керівні органи
+       1.3 Центр науково-кадрової координації (ЦНКК)
+       1.4 Нормативно-правова база (Репозиторій документів)
+       1.5 Видання: «Український науково-медичний молодіжний журнал»
        ======================================================================== -->
   <section class="section" id="about">
     <div class="container">
       <div class="section-header">
-        <span class="section-kicker">ЕКОСИСТЕМА РОЗВИТКУ</span>
-        <h2 class="section-title">ТВІЙ ШЛЯХ ВІД СТУДЕНТА ДО ВЧЕНОГО СВІТОВОГО РІВНЯ</h2>
+        <span class="section-kicker">РОЗДІЛ 1 • АКАДЕМІЧНИЙ ПАСПОРТ</span>
+        <h2 class="section-title">ПРО СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО</h2>
         <p class="section-desc">
-          СНТ — це не просто формальне об'єднання, а потужний дослідницький інкубатор, який надає студенту доступ до провідних клінічних баз, лабораторій та світової наукової спільноти.
+          Найстаріша студентська наукова організація України. Спадкоємність поколінь дослідників, відкритість науки, академічна доброчесність та доказові стандарти.
         </p>
       </div>
 
-      <div class="pillars-grid">
-        <div class="pillar-card">
-          <span class="pillar-num">01</span>
-          <div class="pillar-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-              <line x1="10" y1="9" x2="8" y2="9"></line>
-            </svg>
+      <!-- 5 Вкладок Підрозділу -->
+      <div class="subtabs-bar">
+        <button class="subtab-btn active" data-target="tab-history">1.1 Візія, місія та історія</button>
+        <button class="subtab-btn" data-target="tab-structure">1.2 Структура та керівні органи</button>
+        <button class="subtab-btn" data-target="tab-cnkk">1.3 Центр координації (ЦНКК)</button>
+        <button class="subtab-btn" data-target="tab-documents">1.4 Нормативна база</button>
+        <button class="subtab-btn" data-target="tab-journal">1.5 Молодіжний журнал ВАК</button>
+      </div>
+
+      <!-- Вкладка 1.1: Візія, місія та історія -->
+      <div id="tab-history" class="tab-pane active">
+        <div class="history-hero-box">
+          <div class="history-portrait-wrap">
+            <img src="./assets/images/snt-banner.jpg" alt="Олександр Кисіль">
+            <div class="history-portrait-caption">
+              <strong>ОЛЕКСАНДР АНДРІЙОВИЧ КИСІЛЬ (1859–1938)</strong>
+              <span>Перший Голова Ради (1881), видатний професор-педіатр</span>
+            </div>
           </div>
-          <div>
-            <h3 class="pillar-title">КЛІНІЧНИЙ ДОСВІД & ДОСЛІДЖЕННЯ</h3>
-            <p class="pillar-text">
-              Участь у клінічних обходах, розбір унікальних пацієнтів, робота в операційних та дослідницьких лабораторіях НДІ експериментальної медицини НМУ.
+          <div class="history-bio-text">
+            <span class="badge-label">ПОНАД 140 РОКІВ СПАДЩИНИ</span>
+            <h3 class="font-druk" style="font-size: 1.4rem; color: #ffffff; line-height: 1.25;">
+              ВІД КЛІНІЧНОГО ТОВАРИСТВА 1881 РОКУ ДО ЦИФРОВОГО АВАНГАРДУ
+            </h3>
+            <p style="color: var(--text-secondary); line-height: 1.7;">
+              26 жовтня 1881 року на медичному факультеті Університету Св. Володимира у Києві виникло «Клінічне товариство студентів-медиків». Його засновником став студент Олександр Кисіль. Мета Товариства сьогодні — перехід від формалізму до реальної доказової медицини, забезпечення доступу до міжнародних грантів та формування лікарів-лідерів.
             </p>
+            <div class="hero-stats" style="margin-top: 1rem; padding-top: 1rem;">
+              <div class="stat-item">
+                <span class="stat-num text-gradient">1881</span>
+                <span class="stat-label">Рік заснування</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num text-gradient-cyan">8</span>
+                <span class="stat-label">Галузевих Спілок</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num text-gradient">75+</span>
+                <span class="stat-label">Кафедр НМУ</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num text-gradient-gold">3 500+</span>
+                <span class="stat-label">Дослідників</span>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <div class="pillar-card">
-          <span class="pillar-num">02</span>
-          <div class="pillar-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
+      <!-- Вкладка 1.2: Структура та керівні органи -->
+      <div id="tab-structure" class="tab-pane">
+        <div class="section-header" style="margin-bottom: 2rem;">
+          <h3 class="font-druk" style="font-size: 1.4rem; color: #ffffff;">РАДА СНТ ТА АСАМБЛЕЯ</h3>
+          <p class="section-desc">Керівні органи, наукові куратори та функціональні відділи Товариства.</p>
+        </div>
+        <div class="structure-grid">
+          <div class="structure-card">
+            <div class="struct-avatar">
+              <img src="./assets/images/snt-avatar.jpg" alt="Голова Ради">
+            </div>
+            <span class="struct-role">ГОЛОВА РАДИ СНТ</span>
+            <h4 class="struct-name">СИРВАТКА РОМАН</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Координація всіх 8 Спілок та міжнародного партнерства</p>
           </div>
-          <div>
-            <h3 class="pillar-title">ФАХОВІ ПУБЛІКАЦІЇ ВАК УКРАЇНИ</h3>
-            <p class="pillar-text">
-              Публікуйте тези та повнотекстові статті в «Українському науково-медичному молодіжному журналі» (категорія Б), індексованому в міжнародних наукометричних базах.
-            </p>
+
+          <div class="structure-card">
+            <div class="struct-avatar">
+              <img src="./assets/images/nmu-favicon.png" alt="Секретар Ради">
+            </div>
+            <span class="struct-role">СЕКРЕТАР РАДИ СНТ</span>
+            <h4 class="struct-name">ВІДДІЛ ДОКУМЕНТООБІГУ</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Ведення наказів, звітів СНГ та Асамблеї СНТ</p>
+          </div>
+
+          <div class="structure-card">
+            <div class="struct-avatar">
+              <img src="./assets/images/gurtky-avatar.jpg" alt="Куратор науки">
+            </div>
+            <span class="struct-role">НАУКОВИЙ ВІДДІЛ</span>
+            <h4 class="struct-name">КУРАТОРИ СПІЛОК</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">8 галузевих кураторів за напрямами кафедр</p>
+          </div>
+
+          <div class="structure-card">
+            <div class="struct-avatar">
+              <img src="./assets/images/nmu-logo-white.svg" alt="Проректорат">
+            </div>
+            <span class="struct-role">ПРОРЕКТОРАТ З НАУКИ</span>
+            <h4 class="struct-name">ПРОРЕКТОР З НАУКОВОЇ РОБОТИ</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Академічний супровід та Вчена рада НМУ</p>
           </div>
         </div>
+      </div>
 
-        <div class="pillar-card">
-          <span class="pillar-num">03</span>
-          <div class="pillar-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="2" y1="12" x2="22" y2="12"></line>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-            </svg>
+      <!-- Вкладка 1.3: Центр науково-кадрової координації (ЦНКК) -->
+      <div id="tab-cnkk" class="tab-pane">
+        <div class="cnkk-banner">
+          <div>
+            <span class="badge-label">СТУДЕНТСЬКІ НАУКОВІ ОСЕРЕДКИ (СНО)</span>
+            <h3 class="font-druk" style="font-size: 1.6rem; color: #ffffff; line-height: 1.2; margin: 0.8rem 0;">
+              ЦЕНТР НАУКОВО-КАДРОВОЇ КООРДИНАЦІЇ (ЦНКК)
+            </h3>
+            <p style="color: var(--text-secondary); line-height: 1.7;">
+              ЦНКК створений для швидкої адаптації молодших курсів (1–3 курси), інституту заступників старост гуртків та формування кадрового резерву організаторів наукових подій НМУ.
+            </p>
+            <div class="cnkk-features">
+              <div class="cnkk-feat-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Підготовка інституту заступників старост для безперервної спадкоємності</span>
+              </div>
+              <div class="cnkk-feat-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Пряма взаємодія координаторів з деканатами та директорами інститутів</span>
+              </div>
+              <div class="cnkk-feat-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Онбординг новачків: менторські програми та тренінги з ораторства</span>
+              </div>
+            </div>
+            <button class="btn-hero-main" onclick="openCnkkModal()">
+              <span>ПОДАТИ ЗАЯВКУ ДО АКТИВУ ЦНКК</span>
+            </button>
           </div>
           <div>
-            <h3 class="pillar-title">МІЖНАРОДНИЙ NETWORKING</h3>
-            <p class="pillar-text">
-              Флагманська конференція AYMSConf, телемости із закордонними медичними центрами, лекції всесвітньо відомих хірургів і вчених.
-            </p>
+            <div style="background: rgba(14, 20, 36, 0.85); border: 1px solid var(--border-highlight); border-radius: var(--radius-lg); padding: 2rem;">
+              <h4 class="font-druk" style="font-size: 1rem; color: var(--accent-gold); margin-bottom: 0.8rem;">
+                СТУДЕНТСЬКИЙ АКТИВ
+              </h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+                Станьте частиною команди, яка організовує міжнародні конгреси, керує науковими осередками та формує нову еліту української медицини.
+              </p>
+            </div>
           </div>
         </div>
+      </div>
 
-        <div class="pillar-card">
-          <span class="pillar-num">04</span>
-          <div class="pillar-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-            </svg>
+      <!-- Вкладка 1.4: Нормативно-правова база (Репозиторій документів) -->
+      <div id="tab-documents" class="tab-pane">
+        <div class="section-header" style="margin-bottom: 2rem;">
+          <h3 class="font-druk" style="font-size: 1.4rem; color: #ffffff;">РЕПОЗИТОРІЙ ОФІЦІЙНИХ ДОКУМЕНТІВ</h3>
+          <p class="section-desc">Затверджені положення, бланки заяв та формуляри для завантаження у форматі PDF.</p>
+        </div>
+        <div class="doc-repo-grid">
+          <div class="doc-card">
+            <div class="doc-info">
+              <div class="doc-icon-badge">PDF</div>
+              <div>
+                <h4 class="doc-title">Положення про СНТ імені О.А. Киселя</h4>
+                <span class="doc-meta">Затверджено Вченою радою НМУ • Чинна редакція</span>
+              </div>
+            </div>
+            <a href="https://nmuofficial.com/documents-of-the-university/" target="_blank" rel="noopener" class="btn-doc-download">
+              Завантажити
+            </a>
           </div>
+
+          <div class="doc-card">
+            <div class="doc-info">
+              <div class="doc-icon-badge">PDF</div>
+              <div>
+                <h4 class="doc-title">Положення про первинні осередки (СНГ, ТНГ, СНК)</h4>
+                <span class="doc-meta">Регламент діяльності гуртків та Наукових спілок</span>
+              </div>
+            </div>
+            <a href="https://nmuofficial.com/documents-of-the-university/" target="_blank" rel="noopener" class="btn-doc-download">
+              Завантажити
+            </a>
+          </div>
+
+          <div class="doc-card">
+            <div class="doc-info">
+              <div class="doc-icon-badge">PDF</div>
+              <div>
+                <h4 class="doc-title">Положення про академічну доброчесність</h4>
+                <span class="doc-meta">Стандарти цитування, біоетики та перевірки на плагіат</span>
+              </div>
+            </div>
+            <a href="https://nmuofficial.com/komisiya-z-akademichnoyi-dobrochesnosti/" target="_blank" rel="noopener" class="btn-doc-download">
+              Завантажити
+            </a>
+          </div>
+
+          <div class="doc-card">
+            <div class="doc-info">
+              <div class="doc-icon-badge">DOC</div>
+              <div>
+                <h4 class="doc-title">Бланк рекомендаційного листа керівника кафедри</h4>
+                <span class="doc-meta">Форма для здобуття офіційного членства в СНТ</span>
+              </div>
+            </div>
+            <a href="https://forms.gle/sVjXp9ohwVNctv5u9" target="_blank" rel="noopener" class="btn-doc-download">
+              Google-форма ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка 1.5: Видання «УНММЖ» -->
+      <div id="tab-journal" class="tab-pane">
+        <div class="journal-container">
           <div>
-            <h3 class="pillar-title">ОРАТОРСТВО ТА ЛІДЕРСТВО</h3>
-            <p class="pillar-text">
-              Навички публічних виступів, наукового дизайну, статистичного аналізу даних у R/SPSS та впевненого захисту робіт перед вченою радою.
+            <div class="journal-badge-row">
+              <span class="badge-label">ВАК КАТЕГОРІЯ «Б»</span>
+              <span class="badge-label">ISSN 1729-1704</span>
+            </div>
+            <h2 class="journal-heading">
+              УКРАЇНСЬКИЙ НАУКОВО-МЕДИЧНИЙ МОЛОДІЖНИЙ ЖУРНАЛ
+            </h2>
+            <p style="color: var(--text-secondary); line-height: 1.7; font-size: 1rem;">
+              Заснований у 1993 році Студентським науковим товариством імені О.А. Киселя та НМУ. Фахове періодичне видання України (категорія «Б»), індексоване в міжнародних наукометричних базах. Весь повний архів номерів доступний на окремому офіційному сайті видання.
             </p>
+            <div class="journal-features">
+              <div class="journal-feature-item">
+                <span class="feature-number">4</span>
+                <span class="feature-caption">Випуски на рік</span>
+              </div>
+              <div class="journal-feature-item">
+                <span class="feature-number">100%</span>
+                <span class="feature-caption">Подвійне сліпе рецензування</span>
+              </div>
+              <div class="journal-feature-item">
+                <span class="feature-number">DOI</span>
+                <span class="feature-caption">Crossref індексація</span>
+              </div>
+              <div class="journal-feature-item">
+                <span class="feature-number">Open</span>
+                <span class="feature-caption">Відкритий доступ</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <a href="https://nmuofficial.com/nauka/fahovi-vydannya/" target="_blank" rel="noopener" class="btn-hero-main">
+                <span>ПЕРЕЙТИ ДО АРХІВУ ЖУРНАЛУ ↗</span>
+              </a>
+              <button class="btn-hero-secondary" onclick="openCircleApply('Подача статті в УНММЖ')">
+                <span>ПОДАТИ РУКОПИС / ТЕЗИ</span>
+              </button>
+            </div>
+          </div>
+          <div class="journal-cover-mockup">
+            <div class="cover-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                  <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan);">ISSN 1729-1704</span>
+                  <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-gold);">VOL. 31 • ISSUE 4</span>
+                </div>
+                <div style="margin-top: 2rem;">
+                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted);">ФАХОВЕ ВИДАННЯ УКРАЇНИ</span>
+                  <h3 style="font-family: var(--font-druk); font-size: 1.3rem; color: #ffffff; line-height: 1.2; margin-top: 0.5rem;">
+                    УКРАЇНСЬКИЙ НАУКОВО-МЕДИЧНИЙ МОЛОДІЖНИЙ ЖУРНАЛ
+                  </h3>
+                </div>
+              </div>
+              <div>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.5rem;">
+                  Спеціальні випуски за матеріалами міжнародних конференцій AYMSConf та всеукраїнських консиліумів.
+                </p>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted);">КИЇВ • ВАК</span>
+                  <span style="font-family: var(--font-druk); font-size: 0.75rem; color: var(--accent-cyan);">INDEX COPERNICUS</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -306,250 +769,436 @@
   </section>
 
   <!-- ========================================================================
-       SECTION: CIRCLES CATALOG (INTERACTIVE FILTER & SEARCH)
+       РОЗДІЛ 2. «СПІЛКИ ТА СНГ» (КАТАЛОГ КАФЕДР)
+       Мультифільтр, Розумний пошук, Індивідуальні картки
        ======================================================================== -->
   <section class="section" id="circles">
     <div class="container">
       <div class="section-header">
-        <span class="section-kicker">КАТАЛОГ СНГ</span>
-        <h2 class="section-title">СТУДЕНТСЬКІ НАУКОВІ ГУРТКИ НМУ</h2>
+        <span class="section-kicker">РОЗДІЛ 2 • ЕЛЕКТРОННИЙ КАТАЛОГ</span>
+        <h2 class="section-title">СПІЛКИ ТА СТУДЕНТСЬКІ НАУКОВІ ГУРТКИ</h2>
         <p class="section-desc">
-          Студентський науковий гурток (СНГ) — основна структурна одиниця наукової роботи на кафедрі. Ваш курс та факультет не обмежують можливість відвідувати будь-який гурток університету.
+          Знайдіть свій науковий напрям, зв'яжіться зі старостою та запишіться на засідання кафедри. Курс та факультет не обмежують вибір гуртка.
         </p>
       </div>
 
+      <!-- Розумний пошуковий рядок та Мультифільтр -->
       <div class="circles-toolbar">
         <div class="search-box-wrap">
           <svg class="search-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="circle-search" class="search-input" placeholder="Пошук гуртка за назвою, кафедрою чи ключовим словом (напр. хірургія, генетика)...">
+          <input type="text" id="circle-search" class="search-input" placeholder="Розумний пошук за кафедрою, завідувачем, науковим керівником, базою або ключовим словом...">
         </div>
 
+        <!-- Фільтри за Спілками -->
         <div class="filter-pills">
-          <button class="filter-btn active" data-filter="all">Всі напрямки</button>
-          <button class="filter-btn" data-filter="surgery">Хірургічний</button>
-          <button class="filter-btn" data-filter="therapy">Терапевтичний</button>
-          <button class="filter-btn" data-filter="pediatrics">Педіатрія & Акушерство</button>
-          <button class="filter-btn" data-filter="dentistry">Стоматологія</button>
-          <button class="filter-btn" data-filter="pharmacy">Фармація</button>
-          <button class="filter-btn" data-filter="fundamental">Фундаментальна</button>
-          <button class="filter-btn" data-filter="psychiatry">Психічне здоров'я</button>
-          <button class="filter-btn" data-filter="public-health">Тактична & Громадська</button>
+          <button class="filter-union-btn filter-btn active" data-filter="all">Всі 8 Спілок</button>
+          <button class="filter-union-btn filter-btn" data-filter="surgical">Хірургічна</button>
+          <button class="filter-union-btn filter-btn" data-filter="internal">Внутрішньої мед.</button>
+          <button class="filter-union-btn filter-btn" data-filter="biomedical">Фундаментальна</button>
+          <button class="filter-union-btn filter-btn" data-filter="diagnostic">Діагностична</button>
+          <button class="filter-union-btn filter-btn" data-filter="maternal">Педіатрія/Акушерство</button>
+          <button class="filter-union-btn filter-btn" data-filter="mental_public">Психічне & Public</button>
+          <button class="filter-union-btn filter-btn" data-filter="dental">Стоматологія</button>
+          <button class="filter-union-btn filter-btn" data-filter="pharmacy">Фармація</button>
+        </div>
+
+        <!-- Додаткові селектори за рівнем та типом -->
+        <div class="filter-row" style="justify-content: center; margin-top: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="filter-group-label">Рівень:</span>
+            <select id="filter-level" class="form-select" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+              <option value="all">Всі курси</option>
+              <option value="start">Фундаментальний старт (1–3 курси)</option>
+              <option value="clinical">Клінічна практика (4–6 курси)</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="filter-group-label">Тип осередку:</span>
+            <select id="filter-type" class="form-select" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+              <option value="all">Всі типи (СНГ, ТНГ, СНК)</option>
+              <option value="СНГ">СНГ (Науковий гурток)</option>
+              <option value="ТНГ">ТНГ (Тематична група)</option>
+              <option value="СНК">СНК (Науковий клуб)</option>
+            </select>
+          </div>
         </div>
       </div>
 
       <div class="circles-results-header">
-        <span id="circles-count">Завантаження каталогу...</span>
-        <span>СНГ проводять засідання 1-2 рази на місяць</span>
+        <span id="circles-count">Завантаження каталогу кафедр...</span>
+        <span>Обов'язковий графік: щонайменше 1-2 рази на семестр</span>
       </div>
 
+      <!-- Сітка карток СНГ -->
       <div id="circles-grid" class="circles-grid">
-        <!-- Rendered dynamically by circles-data.js + main.js -->
+        <!-- Генеровано динамічно з circles-data.js -->
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SECTION: 140+ YEARS LEGACY & TIMELINE
+       РОЗДІЛ 3. «НАУКОВИЙ ХАБ»
+       3.1 Наукометричні бази (Scopus, Web of Science, ORCID, MeSH)
+       3.2 Конструктор публікацій (IMRAD, CARE, PRISMA, Zotero)
+       3.3 Практична біостатистика (Калькулятор вибірки Sample Size, Дерево рішень)
+       3.4 Власний репозиторій СНТ (Верифіковані гайдлайни)
+       3.5 Хірургічні відеоатласи
        ======================================================================== -->
-  <section class="section history-section" id="history">
+  <section class="section" id="hub">
     <div class="container">
       <div class="section-header">
-        <span class="section-kicker">ІСТОРИЧНИЙ СПАДОК</span>
-        <h2 class="section-title">ПОНАД 140 РОКІВ НАУКОВОЇ ВЕЛИЧІ (1881 — 2026)</h2>
+        <span class="section-kicker">РОЗДІЛ 3 • ДОСЛІДНИЦЬКИЙ ІНСТРУМЕНТАРІЙ</span>
+        <h2 class="section-title">НАУКОВИЙ ХАБ СНТ</h2>
         <p class="section-desc">
-          Від студентської ініціативи Олександра Киселя в Університеті Святого Володимира до найпотужнішого медичного наукового товариства країни.
+          Повний практичний комплекс для сучасного дослідника: від налаштування віддаленого Scopus та калькулятора вибірки до світових гайдлайнів IMRAD, CARE та PRISMA.
         </p>
       </div>
 
-      <div class="history-hero-box">
-        <div class="history-portrait-wrap">
-          <img src="./assets/images/snt-banner.jpg" alt="СНТ імені Киселя НМУ">
-          <div class="history-portrait-caption">
-            <strong>ОЛЕКСАНДР АНДРІЙОВИЧ КИСІЛЬ (1859–1938)</strong>
-            <span>Студент Університету Св. Володимира, фундатор Товариства (1881), видатний вчений-педіатр</span>
-          </div>
-        </div>
-
-        <div class="history-bio-text">
-          <span class="badge-label">
-            <span class="pulse-dot"></span>
-            ФУНДАТОР ТА ТРАДИЦІЇ
-          </span>
-          <h3 class="font-druk" style="font-size: 1.4rem; color: #ffffff; line-height: 1.2;">
-            ІМ'Я, ЩО СТАЛО СИМВОЛОМ ВІДДАНОСТІ НАУЦІ
-          </h3>
-          <p style="color: var(--text-secondary); line-height: 1.7;">
-            26 жовтня 1881 року на медичному факультеті Імператорського Університету Святого Володимира у Києві виникло «Клінічне товариство студентів-медиків». Його першим Головою Ради став студент Олександр Кисіль — згодом видатний професор, основоположник дитячої ревматології та інфекційної педіатрії.
-          </p>
-          <p style="color: var(--text-secondary); line-height: 1.7;">
-            У 1970 році Товариству було офіційно присвоєно ім'я його легендарного засновника. Сьогодні СНТ імені Киселя продовжує цю понад 140-річну естафету знань, об'єднуючи нові покоління медичних першопрохідців.
-          </p>
-        </div>
+      <!-- 5 Вкладок Наукового хабу -->
+      <div class="subtabs-bar">
+        <button class="subtab-btn active" data-target="hub-scientometrics">3.1 Наукометричні бази</button>
+        <button class="subtab-btn" data-target="hub-imrad">3.2 Конструктор IMRAD</button>
+        <button class="subtab-btn" data-target="hub-biostat">3.3 Практична біостатистика</button>
+        <button class="subtab-btn" data-target="hub-repo">3.4 Репозиторій гайдлайнів</button>
+        <button class="subtab-btn" data-target="hub-video">3.5 Клінічна відеотека</button>
       </div>
 
-      <!-- Timeline Component -->
-      <div class="timeline-track">
-        <div class="timeline-node">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <div class="timeline-year">1881</div>
-            <h4 class="timeline-title">ЗАСНУВАННЯ ТОВАРИСТВА</h4>
-            <p class="timeline-desc">
-              26 жовтня студенти-медики на чолі з Олександром Киселем засновують «Клінічне товариство студентів-медиків» у Києві.
+      <!-- 3.1 Наукометричні бази та правила роботи -->
+      <div id="hub-scientometrics" class="tab-pane active">
+        <div class="doc-repo-grid">
+          <div class="pillar-card">
+            <span class="pillar-num">01</span>
+            <div class="pillar-icon">🌐</div>
+            <h3 class="pillar-title">ВІДДАЛЕНИЙ ДОСТУП SCOPUS & WOS</h3>
+            <p class="pillar-text">
+              Інтерактивний алгоритм налаштування доступу через корпоративний домен <strong>@nmu.ua</strong> та електронну бібліотеку НМУ. Безкоштовний повнотекстовий доступ до провідних медичних журналів світу.
             </p>
           </div>
-        </div>
 
-        <div class="timeline-node">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <div class="timeline-year">1918</div>
-            <h4 class="timeline-title">ДОПУСК ЖІНОК ДО НАУКИ</h4>
-            <p class="timeline-desc">
-              Організація змінює назву на «Клінічне товариство студентів медиків і медичок міста Києва», відкриваючи нову епоху рівності в медицині.
+          <div class="pillar-card">
+            <span class="pillar-num">02</span>
+            <div class="pillar-icon">🆔</div>
+            <h3 class="pillar-title">СИНХРОНІЗАЦІЯ ORCID ID ТА SCOPUS ID</h3>
+            <p class="pillar-text">
+              Інструкція зі створення та міжнародної верифікації цифрового ідентифікатора вченого <strong>ORCID iD</strong>, інтеграція з ResearcherID та Scopus Author Profile.
             </p>
           </div>
-        </div>
 
-        <div class="timeline-node">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <div class="timeline-year">1922</div>
-            <h4 class="timeline-title">СНТ КИЇВСЬКОГО МЕДІНСТИТУТУ</h4>
-            <p class="timeline-desc">
-              Перейменування та інтеграція в структуру реорганізованого Київського медичного інституту.
+          <div class="pillar-card">
+            <span class="pillar-num">03</span>
+            <div class="pillar-icon">🔍</div>
+            <h3 class="pillar-title">ПОШУК PUBMED ТА ТЕЗАУРУС MESH</h3>
+            <p class="pillar-text">
+              Побудова логічних запитів за допомогою булевих операторів (AND, OR, NOT), масок зрізання (*, ?) та медичного рубрикатора Medical Subject Headings (MeSH).
             </p>
           </div>
-        </div>
 
-        <div class="timeline-node">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <div class="timeline-year">1936</div>
-            <h4 class="timeline-title">ПЕРША НАУКОВА КОНФЕРЕНЦІЯ</h4>
-            <p class="timeline-desc">
-              Проведення першої масштабної офіційної студентської наукової конференції інституту.
-            </p>
-          </div>
-        </div>
-
-        <div class="timeline-node">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <div class="timeline-year">1970</div>
-            <h4 class="timeline-title">ПРИСВОЄННЯ ІМЕНІ О.А. КИСЕЛЯ</h4>
-            <p class="timeline-desc">
-              Рішенням вченої ради Товариству офіційно присвоєно ім'я його засновника, професора Олександра Киселя.
-            </p>
-          </div>
-        </div>
-
-        <div class="timeline-node">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <div class="timeline-year">1993</div>
-            <h4 class="timeline-title">ЗАСНУВАННЯ ЖУРНАЛУ УНММЖ</h4>
-            <p class="timeline-desc">
-              СНТ виступає співзасновником «Українського науково-медичного молодіжного журналу» — фахового видання ВАК України.
-            </p>
-          </div>
-        </div>
-
-        <div class="timeline-node">
-          <div class="timeline-dot"></div>
-          <div class="timeline-card">
-            <div class="timeline-year">2026</div>
-            <h4 class="timeline-title">ЦИФРОВА ЕРА ТА АВАНГАРД</h4>
-            <p class="timeline-desc">
-              65+ наукових гуртків, понад 3 500 активних учасників, щорічні міжнародні симпозіуми AYMSConf та інтеграція штучного інтелекту в медичний пошук.
+          <div class="pillar-card">
+            <span class="pillar-num">04</span>
+            <div class="pillar-icon">⚠️</div>
+            <h3 class="pillar-title">КВАРТИЛІ Q1–Q4 & ЧЕКЛІСТ ХИЖАЦЬКИХ ВИДАНЬ</h3>
+            <p class="pillar-text">
+              Визначення Impact Factor, CiteScore, індексу Гірша (h-index). Алгоритм міжнародного чекліста <strong>«Think. Check. Submit»</strong> для уникнення сумнівних журналів.
             </p>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ========================================================================
-       SECTION: CONFERENCES & EVENTS
-       ======================================================================== -->
-  <section class="section" id="conferences">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-kicker">ФЛАГМАНСЬКІ ЗАХОДИ</span>
-        <h2 class="section-title">ЕПІЦЕНТР НАУКОВИХ ПОДІЙ УКРАЇНИ</h2>
-        <p class="section-desc">
-          Щороку СНТ імені Киселя організовує понад 10 галузевих та міжгалузевих міжнародних конференцій, шкіл майстерності та всеукраїнських олімпіад.
-        </p>
+      <!-- 3.2 Конструктор наукової публікації (IMRAD, CARE, PRISMA) -->
+      <div id="hub-imrad" class="tab-pane">
+        <div class="imrad-accordion">
+          <div class="imrad-item open">
+            <div class="imrad-header">
+              <span>IMRAD: СТРУКТУРА ТА ТИПОВІ ПОМИЛКИ АВТОРІВ</span>
+              <span>▾</span>
+            </div>
+            <div class="imrad-body">
+              <p><strong>Introduction (Вступ):</strong> Обґрунтування актуальності, прогалини в існуючих знаннях (gap of knowledge), мета роботи. <em>Типова помилка:</em> надмірний історичний огляд без чіткого формулювання мети.</p>
+              <p style="margin-top: 0.5rem;"><strong>Methods (Методи):</strong> Дизайн дослідження, критерії включення/виключення, біоетичний комітет, статистичні пакети. <em>Типова помилка:</em> відсутність опису статистичних критеріїв перевірки розподілу.</p>
+              <p style="margin-top: 0.5rem;"><strong>Results (Результати):</strong> Чисті дані без інтерпретації, графіки, довірчі інтервали (95% ДІ), p-значення. <em>Типова помилка:</em> дублювання даних одночасно в таблиці й тексті.</p>
+              <p style="margin-top: 0.5rem;"><strong>Discussion (Обговорення):</strong> Зіставлення власних знахідок зі світовою літературою, сильні та слабкі сторони роботи (limitations).</p>
+            </div>
+          </div>
+
+          <div class="imrad-item">
+            <div class="imrad-header">
+              <span>CARE GUIDELINES: ШАБЛОН ДЛЯ ОПИСУ КЛІНІЧНОГО ВИПАДКУ (CASE REPORT)</span>
+              <span>▾</span>
+            </div>
+            <div class="imrad-body">
+              <p>Міжнародний стандарт CAse REport: деідентифіковані дані пацієнта, хронологічна шкала симптомів (Timeline), діагностичний виклик, план лікування та інформована згода хворого на публікацію.</p>
+            </div>
+          </div>
+
+          <div class="imrad-item">
+            <div class="imrad-header">
+              <span>PRISMA: МІЖНАРОДНІ ВИМОГИ ДЛЯ СИСТЕМАТИЧНИХ ОГЛЯДІВ</span>
+              <span>▾</span>
+            </div>
+            <div class="imrad-body">
+              <p>Формулювання клінічного питання за PICO (Population, Intervention, Comparison, Outcome), побудова PRISMA Flow Diagram проходження скринінгу статей, реєстрація протоколу огляду на платформі PROSPERO.</p>
+            </div>
+          </div>
+
+          <div class="imrad-item">
+            <div class="imrad-header">
+              <span>БІБЛІОГРАФІЧНІ МЕНЕДЖЕРИ (ZOTERO & MENDELEY)</span>
+              <span>▾</span>
+            </div>
+            <div class="imrad-body">
+              <p>Автоматичний імпорт метаданих статей у браузері в 1 клік, миттєве форматування списку джерел за стилями Vancouver, APA 7th та ДСТУ 8302:2015 без ручного набору.</p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="conf-grid">
-        <div class="conf-hero-card">
+      <!-- 3.3 Практична біостатистика для медиків (З інтерактивним калькулятором) -->
+      <div id="hub-biostat" class="tab-pane">
+        <div class="calc-card">
           <div>
-            <span class="badge-label">
-              <span class="pulse-dot"></span>
-              ГОЛОВНА ПОДІЯ РОКУ
-            </span>
-            <h3 class="conf-title-large">AYMSConf: ANNUAL YOUNG MEDICAL SCIENTISTS CONFERENCE</h3>
-            <p style="color: var(--text-secondary); line-height: 1.7; font-size: 1.05rem;">
-              Щорічна міжнародна науково-практична конференція молодих вчених та студентів. Секції з хірургії, внутрішньої медицини, педіатрії, фундаментальних дисциплін та військової медицини.
+            <span class="badge-label">ОНЛАЙН-ІНСТРУМЕНТ ДОСЛІДНИКА</span>
+            <h3 class="font-druk" style="font-size: 1.3rem; color: #ffffff; margin: 0.8rem 0 0.5rem;">
+              КАЛЬКУЛЯТОР ОБСЯГУ РЕПРЕЗЕНТАТИВНОЇ ВИБІРКИ
+            </h3>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.5rem;">
+              Розрахунок мінімальної кількості пацієнтів/зразків (Sample Size) за формулою Кокрана для отримання статистично достовірних результатів у дослідженнях.
             </p>
+            
+            <div class="form-group">
+              <label class="form-label">Генеральна сукупність (N) (введіть 0 для нескінченної):</label>
+              <input type="number" id="calc-pop" class="form-input" value="0" min="0">
+            </div>
 
-            <div class="conf-details-list">
-              <div class="conf-detail-item">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-                <span>Більше 1 200 делегатів з України та європейських медичних університетів</span>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Довірчий рівень (Confidence Level):</label>
+                <select id="calc-conf" class="form-select">
+                  <option value="1.96" selected>95% (Z = 1.96 - Медичний стандарт)</option>
+                  <option value="2.576">99% (Z = 2.576)</option>
+                  <option value="1.645">90% (Z = 1.645)</option>
+                </select>
               </div>
-              <div class="conf-detail-item">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                </svg>
-                <span>Публікація тез у спеціальному випуску фахового журналу</span>
-              </div>
-              <div class="conf-detail-item">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
-                <span>Грантові сертифікати та нагороди за найкращі клінічні та експериментальні доповіді</span>
+              <div class="form-group">
+                <label class="form-label">Гранична похибка (Margin of Error, %):</label>
+                <input type="number" id="calc-error" class="form-input" value="5" min="1" max="20">
               </div>
             </div>
           </div>
 
-          <button class="btn-hero-main js-open-modal" style="align-self: flex-start;">
-            <span>ЗАРЕЄСТРУВАТИСЯ НА AYMSCONF</span>
+          <div class="calc-result-box">
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">
+              НЕОБХІДНИЙ ОБСЯГ ВИБІРКИ:
+            </span>
+            <div id="calc-result" class="calc-number">385</div>
+            <span style="font-size: 0.82rem; color: var(--accent-cyan); font-family: var(--font-mono);">
+              пацієнтів / спостережень
+            </span>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">
+              Формула: n = [Z² · p · (1-p)] / e² з поправкою на скінченність сукупності.
+            </p>
+          </div>
+        </div>
+
+        <!-- Дерево рішень статистичних критеріїв -->
+        <div style="margin-top: 3rem;">
+          <h4 class="font-druk" style="font-size: 1.1rem; color: #ffffff; margin-bottom: 1rem;">
+            ДЕРЕВО ВИБОРУ СТАТИСТИЧНОГО КРИТЕРІЮ
+          </h4>
+          <div class="decision-tree-grid">
+            <div class="tree-card">
+              <span class="tree-title">1. ПЕРЕВІРКА РОЗПОДІЛУ</span>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                Критерій Шапіро-Вілка (для вибірок n &lt; 50) або Колмогорова-Смірнова. Якщо p &gt; 0.05 — нормальний розподіл (параметричні тести).
+              </p>
+            </div>
+            <div class="tree-card">
+              <span class="tree-title">2. ПОРІВНЯННЯ 2 ГРУП</span>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                Нормальний: t-критерій Стьюдента.<br>
+                Ненормальний: U-критерій Манна-Уїтні (незалежні) або Вілкоксона (парні).
+              </p>
+            </div>
+            <div class="tree-card">
+              <span class="tree-title">3. ЯКІСНІ ОЗНАКИ (ЧАСТОТИ)</span>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                Критерій Хі-квадрат (χ²) Пірсона або точний критерій Фішера (при очікуваних частотах менше 5).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.4 Власний репозиторій СНТ (Верифіковані клінічні гайдлайни) -->
+      <div id="hub-repo" class="tab-pane">
+        <div class="repo-links-grid">
+          <a href="https://www.nice.org.uk" target="_blank" rel="noopener" class="repo-link-card">
+            <div>
+              <span class="circle-cat-badge">КЛІНІЧНІ ГАЙДЛАЙНИ</span>
+              <h4 class="repo-link-title" style="margin-top: 0.6rem;">NICE (ВЕЛИКА БРИТАНІЯ)</h4>
+              <p class="repo-link-desc">Золотий стандарт клінічних настанов Національного інституту здоров’я.</p>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-top: 1rem;">nice.org.uk ↗</span>
+          </a>
+
+          <a href="https://www.escardio.org" target="_blank" rel="noopener" class="repo-link-card">
+            <div>
+              <span class="circle-cat-badge">КАРДІОЛОГІЯ</span>
+              <h4 class="repo-link-title" style="margin-top: 0.6rem;">ESC GUIDELINES</h4>
+              <p class="repo-link-desc">Європейське товариство кардіологів: протоколи лікування ІХС, аритмій, гіпертензії.</p>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-top: 1rem;">escardio.org ↗</span>
+          </a>
+
+          <a href="https://www.cochranelibrary.com" target="_blank" rel="noopener" class="repo-link-card">
+            <div>
+              <span class="circle-cat-badge">ДОКАЗОВА МЕДИЦИНА</span>
+              <h4 class="repo-link-title" style="margin-top: 0.6rem;">COCHRANE LIBRARY</h4>
+              <p class="repo-link-desc">Систематичні огляди найвищого рівня достовірності (Level 1A Evidence).</p>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-top: 1rem;">cochranelibrary.com ↗</span>
+          </a>
+
+          <a href="https://radiopaedia.org" target="_blank" rel="noopener" class="repo-link-card">
+            <div>
+              <span class="circle-cat-badge">РАДІОЛОГІЯ</span>
+              <h4 class="repo-link-title" style="margin-top: 0.6rem;">RADIOPAEDIA</h4>
+              <p class="repo-link-desc">Відкрита глобальна енциклопедія та атлас кейсів КТ, МРТ та рентген-діагностики.</p>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-top: 1rem;">radiopaedia.org ↗</span>
+          </a>
+
+          <a href="https://www.drugs.com/drug_interactions.html" target="_blank" rel="noopener" class="repo-link-card">
+            <div>
+              <span class="circle-cat-badge">ФАРМАКОЛОГІЯ</span>
+              <h4 class="repo-link-title" style="margin-top: 0.6rem;">DRUGS.COM INTERACTION</h4>
+              <p class="repo-link-desc">Перевірка міжлікарських взаємодій, протипоказань та сумісності препаратів.</p>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-top: 1rem;">drugs.com ↗</span>
+          </a>
+
+          <a href="https://moz.gov.ua" target="_blank" rel="noopener" class="repo-link-card">
+            <div>
+              <span class="circle-cat-badge">НАЦІОНАЛЬНІ СТАНДАРТИ</span>
+              <h4 class="repo-link-title" style="margin-top: 0.6rem;">РЕЄСТР ПРОТОКОЛІВ МОЗ</h4>
+              <p class="repo-link-desc">Чинні стандарти медичної допомоги та уніфіковані клінічні протоколи України.</p>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); margin-top: 1rem;">moz.gov.ua ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3.5 Хірургічні відеоатласи та відеотека -->
+      <div id="hub-video" class="tab-pane">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 3rem; text-align: center;">
+          <span class="badge-label">В РОЗРОБЦІ</span>
+          <h3 class="font-druk" style="font-size: 1.4rem; color: #ffffff; margin: 1rem 0;">
+            ХІРУРГІЧНІ ВІДЕОАТЛАСИ ТА КЛІНІЧНА ВІДЕОТЕКА
+          </h3>
+          <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 1.5rem;">
+            Спільний проєкт Хірургічної спілки СНТ та клінічних баз: відеозаписи лапароскопічних операцій, ендоскопічних маніпуляцій та майстер-класів з накладання судинних швів.
+          </p>
+          <a href="https://www.youtube.com/@sntnmuofficial" target="_blank" rel="noopener" class="btn-hero-main">
+            Перейти на YouTube СНТ НМУ ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       РОЗДІЛ 4. «ПОДІЇ ТА КОНФЕРЕНЦІЇ»
+       4.1 Річний стратегічний план (Master Academic Schedule)
+       4.2 Флагманські конференції (AYMSConf, CASE)
+       4.3 Академічна мобільність та зовнішні заходи
+       ======================================================================== -->
+  <section class="section" id="events">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">РОЗДІЛ 4 • АКАДЕМІЧНИЙ КАЛЕНДАР</span>
+        <h2 class="section-title">ПОДІЇ, КОНФЕРЕНЦІЇ ТА МОБІЛЬНІСТЬ</h2>
+        <p class="section-desc">
+          Річний графік наукових активностей НМУ, флагманські міжнародні форуми та можливості грантового стажування в європейських клініках.
+        </p>
+      </div>
+
+      <!-- 4.1 Master Academic Schedule -->
+      <div style="background: var(--bg-card); border: 1px solid var(--border-highlight); border-radius: var(--radius-xl); padding: 2.5rem; margin-bottom: 3.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <span class="badge-label">MASTER ACADEMIC SCHEDULE</span>
+            <h3 class="font-druk" style="font-size: 1.3rem; color: #ffffff; margin-top: 0.4rem;">
+              РІЧНИЙ СТРАТЕГІЧНИЙ ПЛАН ПОДІЙ СНТ
+            </h3>
+          </div>
+          <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+            <a href="https://t.me/sntnmu" target="_blank" rel="noopener" class="btn-hero-secondary" style="font-size: 0.75rem; padding: 0.6rem 1.2rem;">
+              🔔 Нагадати про подію у Telegram-боті СНТ
+            </a>
+            <a href="https://docs.google.com/spreadsheets/d/1N5sXhwdLlYkbkSnh55bOFh7rvTKu3lYHQ2ImMyfqp14/edit" target="_blank" rel="noopener" class="btn-doc-download">
+              Завантажити річний план (PDF)
+            </a>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.5rem;">
+          <div style="padding: 1.2rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border-left: 3px solid var(--accent-cyan);">
+            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan);">ДО 5 ЖОВТНЯ</span>
+            <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: #ffffff; margin: 0.3rem 0;">ПОДАННЯ ПЛАНІВ ГУРТКІВ</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">Дедлайн затвердження річних графіків СНГ завідувачами кафедр.</p>
+          </div>
+
+          <div style="padding: 1.2rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border-left: 3px solid var(--accent-blue);">
+            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-blue);">ЛИСТОПАД</span>
+            <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: #ffffff; margin: 0.3rem 0;">КОНФЕРЕНЦІЯ «CASE»</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">Всеукраїнський студентський форум з розбору клінічних випадків.</p>
+          </div>
+
+          <div style="padding: 1.2rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border-left: 3px solid var(--accent-gold);">
+            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-gold);">БЕРЕЗЕНЬ – КВІТЕНЬ</span>
+            <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: #ffffff; margin: 0.3rem 0;">AYMSCONF 2026</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">Міжнародний конгрес молодих вчених та захист наукових робіт.</p>
+          </div>
+
+          <div style="padding: 1.2rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border-left: 3px solid var(--accent-emerald);">
+            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-emerald);">ТРАВЕНЬ – ЧЕРВЕНЬ</span>
+            <h4 style="font-family: var(--font-druk); font-size: 0.85rem; color: #ffffff; margin: 0.3rem 0;">ЗВІТНА АСАМБЛЕЯ СНТ</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">Підсумки року, нагородження переможців рейтингу та вручення премій.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.2 Флагманські конференції (Візитівки) -->
+      <div class="conf-grid">
+        <div class="conf-hero-card">
+          <div>
+            <span class="badge-label">ACADEMIC LINE</span>
+            <h3 class="conf-title-large">AYMSConf: ANNUAL YOUNG MEDICAL SCIENTISTS CONFERENCE</h3>
+            <p style="color: var(--text-secondary); line-height: 1.7;">
+              Головний міжнародний конгрес студентської медичної науки в Україні. Секції хірургії, терапії, педіатрії, стоматології, військової медицини та постери.
+            </p>
+          </div>
+          <button class="btn-hero-main" onclick="openCircleApply('Реєстрація на AYMSConf')" style="align-self: flex-start;">
+            Подати наукову роботу ↗
           </button>
         </div>
 
         <div class="conf-events-column">
           <div class="event-subcard">
-            <span class="event-tag">ЛЕКТОРІЙ & ВОРКШОПИ</span>
-            <h4 class="event-subcard-title">KYSIL TALKS</h4>
+            <span class="event-tag">CLINICAL LINE</span>
+            <h4 class="event-subcard-title">КОНФЕРЕНЦІЯ КЛІНІЧНИХ ВИПАДКІВ «CASE»</h4>
             <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
-              Серія відкритих інтерактивних зустрічей із провідними хірургами, онкологами та фармакологами. Відверті розбори клінічних помилок та кар'єрні траєкторії.
+              Форум, де студенти презентують складні діагностичні дилеми, рідкісні синдроми та унікальні оперативні втручання.
             </p>
           </div>
 
           <div class="event-subcard">
-            <span class="event-tag">ІНТЕНСИВНІ КУРСИ</span>
-            <h4 class="event-subcard-title">ЗИМОВА ТА ЛІТНЯ ШКОЛИ СНТ</h4>
+            <span class="event-tag">SPRING LINE</span>
+            <h4 class="event-subcard-title">SPRING STUDENT SCIENTIFIC SESSION</h4>
             <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
-              Інтенсивні тренінги з методології медичних досліджень, доказової медицини, біостатистики та академічної доброчесності.
-            </p>
-          </div>
-
-          <div class="event-subcard">
-            <span class="event-tag">ІНТЕЛЕКТУАЛЬНІ ЗМАГАННЯ</span>
-            <h4 class="event-subcard-title">ВСЕУКРАЇНСЬКІ ОЛІМПІАДИ ТА ХАКАТОНИ</h4>
-            <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
-              Клінічні брейн-ринги між університетами, змагання з розв'язання невідкладних медичних кейсів та застосування ШІ в діагностиці.
+              Весняні наукові читання, присвячені дню заснування університету, наукові дебати та хакатони медичних інновацій.
             </p>
           </div>
         </div>
@@ -558,254 +1207,334 @@
   </section>
 
   <!-- ========================================================================
-       SECTION: JOURNAL / USMYJ
+       РОЗДІЛ 5. «ПАРТНЕРСТВО»
+       5.1 Офіційні партнери та спонсори
+       5.2 Галузеве партнерство за 8 Спілками (нічні чергування, wet-labs, CSD LAB)
+       5.3 Регламент доступу до практичних можливостей
        ======================================================================== -->
-  <section class="section" id="journal">
-    <div class="container">
-      <div class="journal-container">
-        <div>
-          <div class="journal-badge-row">
-            <span class="badge-label">ВАК КАТЕГОРІЯ «Б»</span>
-            <span class="badge-label">ISSN 1729-1704</span>
-          </div>
-
-          <h2 class="journal-heading">
-            УКРАЇНСЬКИЙ НАУКОВО-МЕДИЧНИЙ МОЛОДІЖНИЙ ЖУРНАЛ
-          </h2>
-
-          <p style="color: var(--text-secondary); line-height: 1.7; font-size: 1rem;">
-            Заснований у 1993 році Студентським науковим товариством імені О.А. Киселя та НМУ. Це фахове наукове періодичне видання України, де студенти та молоді науковці публікують результати власних оригінальних досліджень.
-          </p>
-
-          <div class="journal-features">
-            <div class="journal-feature-item">
-              <span class="feature-number">4</span>
-              <span class="feature-caption">Випуски щороку</span>
-            </div>
-            <div class="journal-feature-item">
-              <span class="feature-number">100%</span>
-              <span class="feature-caption">Сліпе рецензування</span>
-            </div>
-            <div class="journal-feature-item">
-              <span class="feature-number">DOI</span>
-              <span class="feature-caption">Кожній статті Crossref</span>
-            </div>
-            <div class="journal-feature-item">
-              <span class="feature-number">Open</span>
-              <span class="feature-caption">Вільний доступ (OA)</span>
-            </div>
-          </div>
-
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-            <a href="https://nmuofficial.com/nauka/fahovi-vydannya/" target="_blank" rel="noopener" class="btn-hero-main">
-              <span>ПЕРЕЙТИ ДО ВИДАННЯ</span>
-            </a>
-            <button class="btn-hero-secondary js-open-modal">
-              <span>ПОДАТИ СТАТТЮ / ТЕЗИ</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="journal-cover-mockup">
-          <div class="cover-card">
-            <div>
-              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan);">ISSN 1729-1704</span>
-                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-gold);">VOL. 31 • ISSUE 4</span>
-              </div>
-              <div style="margin-top: 2rem;">
-                <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">ФАХОВЕ ВИДАННЯ УКРАЇНИ</span>
-                <h3 style="font-family: var(--font-druk); font-size: 1.3rem; color: #ffffff; line-height: 1.2; margin-top: 0.5rem;">
-                  УКРАЇНСЬКИЙ НАУКОВО-МЕДИЧНИЙ МОЛОДІЖНИЙ ЖУРНАЛ
-                </h3>
-              </div>
-            </div>
-
-            <div>
-              <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.5rem;">
-                Спеціальний випуск за матеріалами щорічної конференції студентів та молодих вчених AYMSConf.
-              </p>
-              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
-                <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted);">КИЇВ • НМУ</span>
-                <span style="font-family: var(--font-druk); font-size: 0.75rem; color: var(--accent-cyan);">INDEX COPERNICUS</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       SECTION: LEADERSHIP & CONTACTS
-       ======================================================================== -->
-  <section class="section" id="leadership">
+  <section class="section" id="partnership">
     <div class="container">
       <div class="section-header">
-        <span class="section-kicker">РАДА СНТ ТА ЗВ'ЯЗОК</span>
-        <h2 class="section-title">ПРАВЛІННЯ ТА ОФІЦІЙНІ КАНАЛИ</h2>
+        <span class="section-kicker">РОЗДІЛ 5 • ВІДКРИТІ МОЖЛИВОСТІ</span>
+        <h2 class="section-title">ПАРТНЕРСТВО ТА КЛІНІЧНІ СТАЖУВАННЯ</h2>
         <p class="section-desc">
-          Виникли запитання щодо приєднання до СНТ, реєстрації гуртка або участі у конференції? Звертайтеся безпосередньо до керівництва або долучайтеся до наших спільнот.
+          Генеральні та галузеві партнери СНТ. Прямий доступ членів наукових гуртків до нічних чергувань, асистувань, лабораторій та виробничих ліній.
         </p>
       </div>
 
-      <div class="leadership-grid">
-        <!-- Head of Council Card -->
-        <div class="head-card">
-          <div class="head-header">
-            <div class="head-avatar-box">
-              <img src="./assets/images/snt-avatar.jpg" alt="Голова Ради СНТ">
+      <!-- 5.1 Генеральні партнери & Пакет співпраці -->
+      <div class="cnkk-banner" style="margin-bottom: 3.5rem;">
+        <div>
+          <span class="badge-label">ДЛЯ СТЕЙКХОЛДЕРІВ ТА СПОНСОРІВ</span>
+          <h3 class="font-druk" style="font-size: 1.5rem; color: #ffffff; margin: 0.8rem 0;">
+            ПАКЕТ «СТАТИ ПАРТНЕРОМ СНТ НМУ»
+          </h3>
+          <p style="color: var(--text-secondary); line-height: 1.7;">
+            Ми співпрацюємо з провідними діагностичними мережами (CSD LAB, Сінево, ДІЛА), фармацевтичними гігантами та приватними клініками. Спонсорство секцій, забезпечення розхідниками для воркшопів і wet-labs.
+          </p>
+          <button class="btn-hero-main" onclick="openPartnerModal()" style="margin-top: 1rem;">
+            Заповнити форму партнерства ↗
+          </button>
+        </div>
+        <div style="background: rgba(14, 20, 36, 0.85); border: 1px solid var(--border-highlight); border-radius: var(--radius-lg); padding: 2rem;">
+          <h4 class="font-druk" style="font-size: 0.95rem; color: var(--accent-cyan); margin-bottom: 0.8rem;">
+            ФОРМАТИ ІНТЕГРАЦІЇ:
+          </h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+            • Іменні стипендії та гранти на дослідження студентів.<br>
+            • Надання матеріалів для хірургічних кадавер-воркшопів.<br>
+            • Проведення ознайомчих стажувань та доступ до цифрової мікроскопії.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5.2 Галузеве партнерство за 8 Спілками -->
+      <h3 class="font-druk" style="font-size: 1.3rem; color: #ffffff; margin-bottom: 1.5rem; text-align: center;">
+        ПРАКТИЧНІ МОЖЛИВОСТІ ЗА НАПРЯМАМИ СПІЛОК
+      </h3>
+      <div class="pillars-grid" style="margin-bottom: 3.5rem;">
+        <div class="pillar-card">
+          <span class="pillar-num">01</span>
+          <h4 class="pillar-title" style="color: var(--accent-blue-light);">ХІРУРГІЧНА СПІЛКА</h4>
+          <p class="pillar-text">
+            Погоджені клінічні бази: доступ до нічних чергувань у відділеннях загальної та судинної хірургії, асистування, спільні wet-labs з виробниками шовних матеріалів.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <span class="pillar-num">02</span>
+          <h4 class="pillar-title" style="color: var(--accent-cyan);">ВНУТРІШНЯ МЕДИЦИНА</h4>
+          <p class="pillar-text">
+            Студентська клінічна курація складних соматичних пацієнтів у реанімаційних та кардіологічних відділеннях під особистим наглядом професорів кафедр.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <span class="pillar-num">03</span>
+          <h4 class="pillar-title" style="color: var(--accent-emerald);">ЛАБОРАТОРІЯ & ДІАГНОСТИКА</h4>
+          <p class="pillar-text">
+            Стажування в CSD LAB та Сінево: цифрова мікроскопія, тренінги з інтерпретації розширених генетичних панелей та імуногістохімії.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <span class="pillar-num">04</span>
+          <h4 class="pillar-title" style="color: var(--accent-rose);">ПЕДІАТРІЯ & АКУШЕРСТВО</h4>
+          <p class="pillar-text">
+            Чергування у приймальних та неонатологічних відділеннях перинатальних центрів Києва та НДСЛ «Охматдит» з допуском до пологових залів.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5.3 Регламент доступу -->
+      <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-lg); padding: 2rem; max-width: 900px; margin: 0 auto;">
+        <h4 class="font-druk" style="font-size: 1rem; color: var(--accent-emerald); margin-bottom: 0.6rem;">
+          5.3 РЕГЛАМЕНТ ДОСТУПУ ДО ПРАКТИЧНИХ МОЖЛИВОСТЕЙ
+        </h4>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+          Для отримання направлення на чергування чи наукову госпітацію студент повинен мати статус дійсного члена СНГ профільної кафедри (без академічної заборгованості, регулярне відвідування засідань) та письмове погодження наукового керівника кафедри.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       РОЗДІЛ 6. «ОСОБИСТИЙ КАБІНЕТ»
+       User Roles, Auth & Dashboard (4 інтерактивні рівні)
+       Рівень 1: Кабінет студента-дослідника (Research Profile)
+       Рівень 2: Кабінет старости гуртка (Debureaucratization Hub)
+       Рівень 3: Кабінет куратора Спілки (Supervision Board)
+       Рівень 4: Кабінет Ради СНТ та Адміністрації (Executive Dashboard)
+       ======================================================================== -->
+  <section class="section cabinet-section" id="cabinet">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">РОЗДІЛ 6 • ДЕБЮРОКРАТИЗАЦІЯ НАУКИ</span>
+        <h2 class="section-title">ОСОБИСТИЙ КАБІНЕТ ДОСЛІДНИКА ТА СТАРОСТИ</h2>
+        <p class="section-desc">
+          Гнучка авторизація в один клік без бар'єрів. Виберіть роль нижче для перегляду відповідного цифрового дашборду.
+        </p>
+      </div>
+
+      <!-- Перемикач 4 рівнів доступу -->
+      <div class="role-switcher-bar">
+        <button class="role-switch-btn active" data-role="student">Рівень 1: Студент-дослідник</button>
+        <button class="role-switch-btn" data-role="elder">Рівень 2: Староста гуртка</button>
+        <button class="role-switch-btn" data-role="curator">Рівень 3: Куратор Спілки</button>
+        <button class="role-switch-btn" data-role="admin">Рівень 4: Рада СНТ & Адміністрація</button>
+      </div>
+
+      <div class="dashboard-frame">
+        <!-- Рівень 1: Кабінет студента-дослідника -->
+        <div id="dash-view-student" class="role-view active">
+          <div class="dash-header-row">
+            <div class="dash-user-info">
+              <div class="dash-avatar">
+                <img src="./assets/images/snt-avatar.jpg" alt="Студент">
+              </div>
+              <div>
+                <h3 class="font-druk" style="font-size: 1.15rem; color: #ffffff;">БОРИСЛАВ ДЕРКАЧОВ</h3>
+                <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-cyan);">
+                  Медичний факультет №1 • 4 курс • ID: NMU-2026-88
+                </span>
+              </div>
             </div>
-            <div>
-              <span class="badge-label" style="margin-bottom: 0.5rem;">ГОЛОВА РАДИ СНТ</span>
-              <h3 class="head-info-name">СИРВАТКА РОМАН ІГОРОВИЧ</h3>
-              <p class="head-info-role">Голова Ради СНТ імені О.А. Киселя НМУ</p>
+            <span class="dash-status-badge">СТАТУС: ДІЙСНИЙ ЧЛЕН СНТ</span>
+          </div>
+
+          <div class="dash-kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-num text-gradient-cyan">8</div>
+              <div class="kpi-label">Відвіданих засідань СНГ</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-num text-gradient">3</div>
+              <div class="kpi-label">Тези та доповіді</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-num text-gradient-gold">2</div>
+              <div class="kpi-label">Сертифікати CASE / AYMS</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-num" style="color: var(--accent-emerald);">4.85</div>
+              <div class="kpi-label">Академічний бал GPA</div>
             </div>
           </div>
 
-          <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
-            Координує роботу студентських наукових гуртків усіх факультетів, організацію міжнародної конференції AYMSConf та прийом нових членів до Товариства.
-          </p>
-
-          <div class="head-contacts-list">
-            <div class="contact-pill-item">
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                </svg>
-                <span>+380 (97) 329-93-22</span>
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.6rem; margin-bottom: 1.5rem;">
+            <h4 class="font-druk" style="font-size: 0.95rem; color: #ffffff; margin-bottom: 0.8rem;">
+              ЦИФРОВИЙ НАУКОВИЙ ТРЕКЕР ТА СИНХРОНІЗАЦІЯ
+            </h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Ваш верифікований ORCID iD:</label>
+                <input type="text" class="form-input" value="https://orcid.org/0009-0004-1234-5678" readonly>
               </div>
-              <button class="copy-btn" onclick="copyToClipboard('+380973299322', 'Номер телефону скопійовано!')" title="Скопіювати">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-              </button>
-            </div>
-
-            <div class="contact-pill-item">
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-                <span>romansyrvatka1@nmu.ua</span>
+              <div class="form-group">
+                <label class="form-label">Прикріплений науковий гурток:</label>
+                <input type="text" class="form-input" value="Кафедра хірургії з курсом гепатобіліарної хірургії" readonly>
               </div>
-              <button class="copy-btn" onclick="copyToClipboard('romansyrvatka1@nmu.ua', 'Email скопійовано!')" title="Скопіювати">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-              </button>
-            </div>
-
-            <div class="contact-pill-item">
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-                </svg>
-                <span>Telegram: @areskaro</span>
-              </div>
-              <a href="https://t.me/areskaro" target="_blank" rel="noopener" class="copy-btn" title="Написати">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                  <polyline points="15 3 21 3 21 9"></polyline>
-                  <line x1="10" y1="14" x2="21" y2="3"></line>
-                </svg>
-              </a>
             </div>
           </div>
         </div>
 
-        <!-- Social Media Channels Column -->
-        <div class="socials-channel-column">
-          <a href="https://t.me/sntnmu" target="_blank" rel="noopener" class="channel-card-link">
-            <div class="channel-left">
-              <div class="channel-icon tg">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-                </svg>
-              </div>
-              <div>
-                <h4 class="channel-name">ТЕЛЕГРАМ СНТ</h4>
-                <span class="channel-subs">@sntnmu • 3 040+ підписників</span>
-              </div>
+        <!-- Рівень 2: Кабінет старости гуртка (Debureaucratization Hub) -->
+        <div id="dash-view-elder" class="role-view">
+          <div class="dash-header-row">
+            <div>
+              <span class="badge-label">КАФЕДРАЛЬНЕ УПРАВЛІННЯ</span>
+              <h3 class="font-druk" style="font-size: 1.2rem; color: #ffffff; margin-top: 0.4rem;">
+                КАБІНЕТ СТАРОСТИ СНГ (DEBUREAUCRATIZATION HUB)
+              </h3>
             </div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
+            <div id="report-status-badge" class="traffic-badge yellow">
+              ● Очікуємо щомісячний звіт
+            </div>
+          </div>
 
-          <a href="https://t.me/GurtkyNMU" target="_blank" rel="noopener" class="channel-card-link">
-            <div class="channel-left">
-              <div class="channel-icon tg">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-                </svg>
-              </div>
-              <div>
-                <h4 class="channel-name">ГУРТКИ НМУ</h4>
-                <span class="channel-subs">@GurtkyNMU • 3 550+ підписників</span>
-              </div>
+          <!-- Активація захищеним токеном -->
+          <div style="background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem;">
+            <h4 class="font-druk" style="font-size: 0.88rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">
+              АКТИВАЦІЯ РОЛІ СТАРОСТИ ТОКЕНОМ КАФЕДРИ
+            </h4>
+            <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="elder-token-input" class="form-input" placeholder="Введіть ключ доступу (наприклад: SURG-HEPATO-2026)" style="max-width: 400px;">
+              <button class="btn-primary-pill" onclick="activateElderToken()">Активувати кафедру</button>
             </div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
+            <span id="token-msg" style="font-family: var(--font-mono); font-size: 0.75rem; margin-top: 0.5rem; display: block;"></span>
+          </div>
 
-          <a href="https://www.instagram.com/snt_nmuofficial" target="_blank" rel="noopener" class="channel-card-link">
-            <div class="channel-left">
-              <div class="channel-icon inst">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                </svg>
+          <!-- Модуль «Швидкий щомісячний звіт» (подання до 5 числа) -->
+          <form onsubmit="submitMonthlyReport(event)">
+            <h4 class="font-druk" style="font-size: 0.95rem; color: #ffffff; margin-bottom: 1rem;">
+              ПОДАННЯ ЩОМІСЯЧНОГО ЗВІТУ ЗАСІДАННЯ (ДО 5 ЧИСЛА)
+            </h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Дата та локація засідання:</label>
+                <input type="text" class="form-input" value="18 листопада, клінічний корпус №10" required>
               </div>
-              <div>
-                <h4 class="channel-name">INSTAGRAM ОФІЦІЙНИЙ</h4>
-                <span class="channel-subs">@snt_nmuofficial</span>
+              <div class="form-group">
+                <label class="form-label">Методологічний блок Положення:</label>
+                <select class="form-select">
+                  <option>1. IMRAD та структура статті</option>
+                  <option>2. Практична біостатистика (Шапіро-Вілк, t-тест)</option>
+                  <option>3. Дизайн клінічних досліджень (RCT / когорти)</option>
+                  <option>4. Академічна доброчесність та Zotero</option>
+                </select>
               </div>
             </div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
+            <div class="form-group">
+              <label class="form-label">Тема клінічної доповіді та кількість студентів:</label>
+              <input type="text" class="form-input" placeholder="Лапароскопічна резекція печінки; 24 студенти" required>
+            </div>
+            <button type="submit" class="btn-submit-form" style="max-width: 320px;">
+              НАДІСЛАТИ ЗВІТ У РАДУ СНТ
+            </button>
+          </form>
+        </div>
 
-          <a href="https://www.youtube.com/@sntnmuofficial" target="_blank" rel="noopener" class="channel-card-link">
-            <div class="channel-left">
-              <div class="channel-icon yt">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                </svg>
-              </div>
-              <div>
-                <h4 class="channel-name">YOUTUBE КАНАЛ СНТ</h4>
-                <span class="channel-subs">@sntnmuofficial • Записи лекцій</span>
-              </div>
+        <!-- Рівень 3: Кабінет куратора Спілки (Supervision Board) -->
+        <div id="dash-view-curator" class="role-view">
+          <div class="dash-header-row">
+            <div>
+              <span class="badge-label">SUPERVISION BOARD</span>
+              <h3 class="font-druk" style="font-size: 1.2rem; color: #ffffff; margin-top: 0.4rem;">
+                МОНІТОРИНГ ХІРУРГІЧНОЇ СПІЛКИ (13 КАФЕДР)
+              </h3>
             </div>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
+            <button class="btn-hero-secondary" style="font-size: 0.75rem; padding: 0.5rem 1rem;" onclick="showToast('Запит на міждисциплінарне засідання надіслано!')">
+              + Створити консиліум Спілки
+            </button>
+          </div>
+
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Світлофорна аналітика здачі щомісячних звітів закріпленими кафедрами (п. 6.14.6.4 Положення):
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.4rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm);">
+              <span style="font-size: 0.9rem;">Кафедра хірургії з курсом гепатобіліарної хірургії</span>
+              <span class="traffic-badge green">● Звіт подано вчасно</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.4rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm);">
+              <span style="font-size: 0.9rem;">Кафедра нейрохірургії</span>
+              <span class="traffic-badge green">● Звіт подано вчасно</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.4rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm);">
+              <span style="font-size: 0.9rem;">Кафедра дитячої хірургії (Охматдит)</span>
+              <span class="traffic-badge green">● Звіт подано вчасно</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.4rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm);">
+              <span style="font-size: 0.9rem;">Кафедра оперативної хірургії та топографічної анатомії</span>
+              <span class="traffic-badge yellow">● Очікується звіт</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Рівень 4: Кабінет Ради СНТ та Адміністрації (Executive Dashboard) -->
+        <div id="dash-view-admin" class="role-view">
+          <div class="dash-header-row">
+            <div>
+              <span class="badge-label">EXECUTIVE DASHBOARD</span>
+              <h3 class="font-druk" style="font-size: 1.2rem; color: #ffffff; margin-top: 0.4rem;">
+                ГОЛОВНА ПАНЕЛЬ РАДИ СНТ & РЕКТОРАТУ
+              </h3>
+            </div>
+            <button class="btn-hero-main" style="font-size: 0.75rem; padding: 0.6rem 1.2rem;" onclick="showToast('Зведену університетську таблицю експортовано в Excel!')">
+              📥 Експорт таблиці звітів (Excel/PDF)
+            </button>
+          </div>
+
+          <div class="dash-kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-num text-gradient-cyan">75</div>
+              <div class="kpi-label">Всього кафедр в реєстрі</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-num" style="color: var(--accent-emerald);">68</div>
+              <div class="kpi-label">Звітів здано вчасно</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-num text-gradient-gold">142</div>
+              <div class="kpi-label">Нових заяв кандидатів</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-num text-gradient">92%</div>
+              <div class="kpi-label">Дисципліна звітності</div>
+            </div>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.6rem;">
+            <h4 class="font-druk" style="font-size: 0.9rem; color: var(--accent-gold); margin-bottom: 0.6rem;">
+              ГЕНЕРАТОР КАФЕДРАЛЬНИХ ТОКЕНІВ ДОСТУПУ (ДЛЯ 75 КАФЕДР)
+            </h4>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+              Створення разових захищених ключів для новообраних старост:
+            </p>
+            <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+              <input type="text" class="form-input" value="SURG-NEURO-2026-X99" style="max-width: 300px;" readonly>
+              <button class="btn-primary-pill" onclick="copyToClipboard('SURG-NEURO-2026-X99', 'Токен скопійовано для передачі старості!')">
+                Скопіювати ключ
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       FOOTER
+       5. ФУТЕР (ПІДВАЛ САЙТУ)
+       Контактна інформація Голови та Секретаря Ради СНТ
+       Прямі посилання на соцмережі Товариства
        ======================================================================== -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-logo-row">
-            <img src="./assets/images/nmu-logo-white.svg" alt="НМУ імені О.О. Богомольця" style="height: 38px;">
+            <img src="./assets/images/nmu-logo-white.svg" alt="НМУ імені О.О. Богомольця" style="height: 42px;">
           </div>
           <p class="footer-motto">ЧЕСТЬ • МИЛОСЕРДЯ • СЛАВА</p>
           <p class="footer-text">
@@ -816,93 +1545,74 @@
         <div>
           <h4 class="footer-col-title">НАВІГАЦІЯ</h4>
           <ul class="footer-links-list">
-            <li><a href="#about">Про Товариство</a></li>
-            <li><a href="#circles">Наукові гуртки</a></li>
-            <li><a href="#history">Історія та постать Киселя</a></li>
-            <li><a href="#conferences">Конференція AYMSConf</a></li>
-            <li><a href="#journal">Молодіжний журнал ВАК</a></li>
+            <li><a href="#about">Про СНТ та історія</a></li>
+            <li><a href="#circles">8 Спілок та каталог кафедр</a></li>
+            <li><a href="#hub">Науковий хаб та статистика</a></li>
+            <li><a href="#events">Конференції AYMSConf & CASE</a></li>
+            <li><a href="#partnership">Партнерство та стажування</a></li>
+            <li><a href="#cabinet">Особистий кабінет старости</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-col-title">РЕСУРСИ НМУ</h4>
+          <h4 class="footer-col-title">КОНТАКТИ РАДИ СНТ</h4>
+          <p class="footer-text" style="line-height: 1.8;">
+            <strong>Голова Ради СНТ:</strong><br>
+            Сирватка Роман Ігорович<br>
+            Тел: <a href="tel:+380973299322" style="color: var(--accent-cyan); text-decoration: none;">+380 (97) 329-93-22</a><br>
+            Telegram: <a href="https://t.me/areskaro" target="_blank" rel="noopener" style="color: var(--accent-cyan);">@areskaro</a><br>
+            Email: <a href="mailto:snt.bogomolets@gmail.com" style="color: var(--accent-cyan); text-decoration: none;">snt.bogomolets@gmail.com</a>
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">ОФІЦІЙНІ СОЦМЕРЕЖІ</h4>
           <ul class="footer-links-list">
-            <li><a href="https://nmuofficial.com" target="_blank" rel="noopener">Офіційний портал НМУ</a></li>
-            <li><a href="https://student.nmuofficial.com" target="_blank" rel="noopener">Кабінет студента</a></li>
-            <li><a href="https://choko.link/sntnmu" target="_blank" rel="noopener">Choko.link СНТ</a></li>
-            <li><a href="https://forms.gle/sVjXp9ohwVNctv5u9" target="_blank" rel="noopener">Google форма вступу</a></li>
+            <li><a href="https://t.me/sntnmu" target="_blank" rel="noopener">Telegram СНТ: @sntnmu</a></li>
+            <li><a href="https://t.me/GurtkyNMU" target="_blank" rel="noopener">Telegram Гуртки: @GurtkyNMU</a></li>
+            <li><a href="https://www.instagram.com/snt_nmuofficial" target="_blank" rel="noopener">Instagram: @snt_nmuofficial</a></li>
+            <li><a href="https://www.youtube.com/@sntnmuofficial" target="_blank" rel="noopener">YouTube СНТ НМУ</a></li>
+            <li><a href="https://nmuofficial.com" target="_blank" rel="noopener">Офіційний портал nmuofficial.com</a></li>
           </ul>
-        </div>
-
-        <div>
-          <h4 class="footer-col-title">ЛОКАЦІЯ</h4>
-          <p class="footer-text">
-            Україна, 01601, м. Київ,<br>
-            бульвар Тараса Шевченка, 13 /<br>
-            просп. Берестейський, 34,<br>
-            Морфологічний корпус НМУ
-          </p>
-          <p class="footer-text" style="margin-top: 1rem; color: var(--accent-cyan);">
-            snt.bogomolets@gmail.com
-          </p>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© 1881–2026 СНТ імені О.А. Киселя НМУ імені О.О. Богомольця. Всі права захищено.</span>
-        <span>Розроблено з гордістю за українську медичну науку</span>
+        <span>© 1881–2026 СНТ імені О.А. Киселя НМУ імені О.О. Богомольця. Усі права захищено.</span>
+        <span>Розроблено відповідно до офіційного регламенту СНТ НМУ</span>
       </div>
     </div>
   </footer>
 
   <!-- ========================================================================
-       APPLICATION MODAL (ВСТУП В СНТ)
+       MODAL 1: КАРТКА СНГ (ДЕТАЛІЗАЦІЯ ЗА 4 БЛОКАМИ)
+       ======================================================================== -->
+  <div id="circle-detail-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window wide">
+      <button class="modal-close-btn" aria-label="Закрити">✕</button>
+      <div id="circle-detail-content">
+        <!-- Rendered by openCircleDetail() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: ВСТУП / ШВИДКИЙ ЗАПИС НА ЗАСІДАННЯ
        ======================================================================== -->
   <div id="join-modal" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-window">
-      <button id="modal-close" class="modal-close-btn" aria-label="Закрити">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-
-      <span class="badge-label">
-        <span class="pulse-dot"></span>
-        РЕЄСТРАЦІЯ КАНДИДАТА
-      </span>
-
-      <h3 class="modal-heading">ВСТУП ДО ЛАВ СНТ ІМЕНІ КИСЕЛЯ</h3>
+      <button class="modal-close-btn" aria-label="Закрити">✕</button>
+      <span class="badge-label">ЕЛЕКТРОННА РЕЄСТРАЦІЯ</span>
+      <h3 class="modal-heading">ЗАПИС НА ЗАСІДАННЯ / ВСТУП ДО СНТ</h3>
       <p class="modal-sub">
-        Членство в Товаристві здійснюється на добровільних засадах і відкриває прямий доступ до дослідницьких грантів, лабораторій та конференцій.
+        Заповніть форму, і ваша заявка автоматично надійде старості обраного гуртка та в кадровий реєстр Ради СНТ.
       </p>
 
-      <div class="criteria-list">
-        <div class="criteria-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Студент 1-5 курсу (при 6-річному) або 1-4 курсу (при 5-річному навчанні)</span>
-        </div>
-        <div class="criteria-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Середній академічний бал успішності не нижче 4.0</span>
-        </div>
-        <div class="criteria-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Активна участь у роботі принаймні одного студентського наукового гуртка</span>
-        </div>
-      </div>
-
-      <form id="snt-apply-form">
+      <form class="js-generic-form">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Прізвище та ім'я *</label>
-            <input type="text" class="form-input" placeholder="Іван Ковальчук" required>
+            <input type="text" class="form-input" placeholder="Богдан Мельник" required>
           </div>
           <div class="form-group">
             <label class="form-label">Факультет та курс *</label>
@@ -912,39 +1622,131 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Номер телефону (Telegram) *</label>
-            <input type="tel" class="form-input" placeholder="+380 99 123 45 67" required>
+            <label class="form-label">Telegram (@username) або телефон *</label>
+            <input type="text" class="form-input" placeholder="@student_med" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Корпоративний email (@nmu.ua) *</label>
-            <input type="email" class="form-input" placeholder="student@nmu.ua" required>
+            <label class="form-label">Корпоративна пошта (@nmu.ua) *</label>
+            <input type="email" class="form-input" placeholder="user@nmu.ua" required>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Пріоритетний науковий гурток (СНГ)</label>
-          <input type="text" id="modal-circle-select" class="form-input" placeholder="Наприклад: Хірургії №1 або Патофізіології">
+          <label class="form-label">Обрана кафедра / науковий гурток *</label>
+          <input type="text" id="modal-circle-select" class="form-input" placeholder="Наприклад: Кафедра нейрохірургії" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Коротка мотивація / Науковий інтерес</label>
-          <textarea class="form-textarea" rows="3" placeholder="Опишіть галузь досліджень, яка вас захоплює, або тему бажаної наукової роботи..."></textarea>
+          <label class="form-label">Тематика наукового інтересу / Мотивація</label>
+          <textarea class="form-textarea" rows="3" placeholder="Коротко опишіть ваші дослідницькі інтереси..."></textarea>
         </div>
 
         <button type="submit" class="btn-submit-form">
-          ВІДПРАВИТИ ЗАЯВКУ В РАДУ СНТ
+          ВІДПРАВИТИ ЗАЯВКУ СТАРОСТІ
         </button>
 
-        <div style="text-align: center; margin-top: 1.2rem;">
-          <a href="https://forms.gle/sVjXp9ohwVNctv5u9" target="_blank" rel="noopener" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan); text-decoration: none;">
-            Або заповніть розширену офіційну Google-форму ↗
+        <div style="text-align: center; margin-top: 1rem;">
+          <a href="https://forms.gle/sVjXp9ohwVNctv5u9" target="_blank" rel="noopener" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan); text-decoration: none;">
+            Або відкрити офіційну розширену Google-форму СНТ ↗
           </a>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Toast Notification Component -->
+  <!-- ========================================================================
+       MODAL 3: ОНБОРДИНГ ДО АКТИВУ ЦНКК (1.3 ТЗ)
+       ======================================================================== -->
+  <div id="cnkk-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <button class="modal-close-btn" aria-label="Закрити">✕</button>
+      <span class="badge-label">КАДРОВИЙ РЕЗЕРВ • 1–3 КУРСИ</span>
+      <h3 class="modal-heading">ВСТУП ДО АКТИВУ ЦНКК СНТ</h3>
+      <p class="modal-sub">
+        Центр науково-кадрової координації готує заступників старост гуртків та організаторів всеукраїнських олімпіад і конференцій.
+      </p>
+
+      <form class="js-generic-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ПІБ студента *</label>
+            <input type="text" class="form-input" placeholder="Олександр Коваль" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Курс та факультет *</label>
+            <input type="text" class="form-input" placeholder="1 курс, Медичний №2" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Контактний Telegram *</label>
+          <input type="text" class="form-input" placeholder="@nickname" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Бажаний напрям діяльності в ЦНКК:</label>
+          <select class="form-select">
+            <option>Інститут заступників старост гуртків</option>
+            <option>Організація конференцій (AYMSConf / CASE)</option>
+            <option>Медіа, дизайн та наукова журналістика</option>
+            <option>Зовнішні зв'язки та партнерство</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-submit-form">
+          ПОДАТИ ЗАЯВКУ В ЦНКК
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: СТАТИ ПАРТНЕРОМ СНТ (5.1 ТЗ)
+       ======================================================================== -->
+  <div id="partner-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <button class="modal-close-btn" aria-label="Закрити">✕</button>
+      <span class="badge-label">СТУДЕНТСЬКА НАУКА & БІЗНЕС</span>
+      <h3 class="modal-heading">ЗАПИТ НА ПАРТНЕРСТВО З СНТ НМУ</h3>
+      <p class="modal-sub">
+        Заповніть форму, і Відділ зовнішніх зв'язків Ради СНТ надішле вам офіційну партнерську презентацію.
+      </p>
+
+      <form class="js-generic-form">
+        <div class="form-group">
+          <label class="form-label">Назва компанії / організації *</label>
+          <input type="text" class="form-input" placeholder="Медична мережа / Фармкомпанія" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Контактна особа *</label>
+            <input type="text" class="form-input" placeholder="Ім'я та посада" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Корпоративний Email *</label>
+            <input type="email" class="form-input" placeholder="partner@company.ua" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Формат співпраці:</label>
+          <select class="form-select">
+            <option>Спонсорство наукових секцій AYMSConf</option>
+            <option>Надання розхідників для воркшопів і wet-labs</option>
+            <option>Організація студентських стажувань у лабораторії</option>
+            <option>Іменні наукові стипендії для студентів</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-submit-form">
+          НАДІСЛАТИ ЗАПИТ НА СПІВПРАЦЮ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
   <div id="toast" class="toast-box"></div>
 
   <!-- Scripts -->
