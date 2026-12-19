@@ -28,7 +28,7 @@ const SNT_CIRCLES = [
     head: 'Проф., д.мед.н. Ковальський О.М.',
     supervisor: 'Доц. Мельник В.П.',
     elder: 'Коваленко Денис (5 курс)',
-    elderTelegram: 'https://t.me/denys_surg',
+    elderTelegram: 'https://t.me/GurtkyNMU',
     schedule: 'Кожен третій четвер місяця, 17:00 (очно)',
     telegramChat: 'https://t.me/GurtkyNMU',
     tngGroups: ['ТНГ малоінвазивної гепатобіліарної хірургії', 'Група ендоваскулярних втручань'],

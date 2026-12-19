@@ -1,8 +1,16 @@
 /**
- * SNT IMENI O.A. KYSIL • MULTI-PAGE CLIENT APPLICATION (V3)
+ * SNT IMENI O.A. KYSIL • MULTI-PAGE HIERARCHICAL CLIENT APPLICATION (V3.1)
  * National Medical University named after O.O. Bogomolets
- * Note: All UI sound effects removed per specification.
+ * Clean Folder URLs + Relative Root Resolution + Zero UI Audio
  */
+
+const SITE_ROOT = document.documentElement.dataset.root || './';
+
+function toRoot(relPath) {
+  if (!relPath) return SITE_ROOT;
+  if (/^(https?:|mailto:|tel:|#)/.test(relPath)) return relPath;
+  return SITE_ROOT + relPath.replace(/^\.?\//, '');
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initBackgroundCanvas();
@@ -24,9 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initBackgroundCanvas() {
   const canvas = document.getElementById('bg-canvas');
   if (!canvas) return;
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const ctx = canvas.getContext('2d');
   let width = (canvas.width = window.innerWidth);
@@ -137,18 +143,14 @@ function initNavigation() {
    ========================================================================== */
 function initGlobalDialogs() {
   document.querySelectorAll('dialog.snt-dialog').forEach((dlg) => {
-    // Light dismiss on backdrop click
     dlg.addEventListener('click', (e) => {
-      if (e.target === dlg) {
-        dlg.close();
-      }
+      if (e.target === dlg) dlg.close();
     });
     dlg.querySelectorAll('[data-close-dialog]').forEach((btn) => {
       btn.addEventListener('click', () => dlg.close());
     });
   });
 
-  // Bind quick modal forms if present
   const quickActiveSelect = document.getElementById('modal-active-dept');
   if (quickActiveSelect && typeof SNT_DEPARTMENTS !== 'undefined') {
     quickActiveSelect.innerHTML = SNT_DEPARTMENTS.map(
@@ -198,7 +200,7 @@ function initGlobalDialogs() {
 function openActiveJoinModal(deptId = 'cnkk') {
   const dlg = document.getElementById('dialog-join-active');
   if (!dlg) {
-    window.location.href = `join.html?mode=active&dept=${encodeURIComponent(deptId)}`;
+    window.location.href = toRoot(`join/?mode=active&dept=${encodeURIComponent(deptId)}`);
     return;
   }
   const sel = document.getElementById('modal-active-dept');
@@ -215,14 +217,13 @@ function openActiveJoinModal(deptId = 'cnkk') {
 function openCircleJoinModal(circleId = 'surg-1') {
   const dlg = document.getElementById('dialog-join-circle');
   if (!dlg) {
-    window.location.href = `join.html?mode=circle&circle=${encodeURIComponent(circleId)}`;
+    window.location.href = toRoot(`join/?mode=circle&circle=${encodeURIComponent(circleId)}`);
     return;
   }
   const sel = document.getElementById('modal-circle-id');
   const res = document.getElementById('modal-circle-result');
   if (res) res.innerHTML = '';
   if (sel && circleId) {
-    // Support passing either exact circle id or circle name
     const byId = typeof SNT_CIRCLES !== 'undefined' && SNT_CIRCLES.find((c) => c.id === circleId);
     const byName = typeof SNT_CIRCLES !== 'undefined' && SNT_CIRCLES.find((c) => c.name.toLowerCase().includes(String(circleId).toLowerCase()));
     if (byId) sel.value = byId.id;
@@ -239,19 +240,18 @@ function openPartnerModal() {
     closeMobileDrawer();
     dlg.showModal();
   } else {
-    window.location.href = 'partnership.html#partner-form-section';
+    window.location.href = toRoot('partnership/#partner-form-section');
   }
 }
 
 window.openActiveJoinModal = openActiveJoinModal;
 window.openCircleJoinModal = openCircleJoinModal;
 window.openPartnerModal = openPartnerModal;
-// Backwards-compatible aliases
 window.openCnkkModal = () => openActiveJoinModal('cnkk');
 window.openCircleApply = (idOrName) => openCircleJoinModal(idOrName || 'surg-1');
 
 /* ==========================================================================
-   4. GLOBAL SMART SEARCH ACROSS ALL PAGES, 75+ CIRCLES & NEWS
+   4. GLOBAL SMART SEARCH ACROSS ALL PAGES, 73+ CIRCLES & NEWS
    ========================================================================== */
 function initGlobalSearch() {
   const trigger = document.getElementById('global-search-btn');
@@ -284,7 +284,12 @@ function initGlobalSearch() {
     if (typeof SNT_PAGES_INDEX !== 'undefined') {
       SNT_PAGES_INDEX.forEach((p) => {
         if (!q || p.title.toLowerCase().includes(q) || p.keywords.toLowerCase().includes(q) || p.section.toLowerCase().includes(q)) {
-          hits.push({ tag: `Сторінка • ${p.section}`, title: p.title, sub: p.url, url: p.url });
+          hits.push({
+            tag: `Сторінка • ${p.section}`,
+            title: p.title,
+            sub: '/' + p.url,
+            url: toRoot(p.url)
+          });
         }
       });
     }
@@ -292,7 +297,12 @@ function initGlobalSearch() {
     if (q && typeof SNT_NEWS !== 'undefined') {
       SNT_NEWS.forEach((n) => {
         if (n.title.toLowerCase().includes(q) || n.lead.toLowerCase().includes(q) || n.categoryLabel.toLowerCase().includes(q)) {
-          hits.push({ tag: `Новина • ${n.date}`, title: n.title, sub: n.categoryLabel, url: `news-article.html?id=${n.id}` });
+          hits.push({
+            tag: `Новина • ${n.date}`,
+            title: n.title,
+            sub: n.categoryLabel,
+            url: toRoot(`news/article/?id=${encodeURIComponent(n.id)}`)
+          });
         }
       });
     }
@@ -305,7 +315,7 @@ function initGlobalSearch() {
             tag: `Гурток • ${c.unionName}`,
             title: c.name,
             sub: `Староста: ${c.elder} • База: ${c.base}`,
-            url: `circle.html?id=${c.id}`
+            url: toRoot(`circles/department/?id=${encodeURIComponent(c.id)}`)
           });
         }
       });
@@ -368,9 +378,9 @@ function initHeroSlider() {
    ========================================================================== */
 function renderNewsCardHtml(item) {
   return `
-    <a href="news-article.html?id=${encodeURIComponent(item.id)}" class="nmu-news-card">
+    <a href="${toRoot('news/article/?id=' + encodeURIComponent(item.id))}" class="nmu-news-card">
       <div class="nmu-news-thumb">
-        <img src="${item.image}" alt="${item.title}" loading="lazy">
+        <img src="${toRoot(item.image)}" alt="${item.title}" loading="lazy">
         <div class="nmu-news-badges">
           <span class="nmu-news-cat">${item.categoryLabel}</span>
           <span class="nmu-news-date">${item.date}</span>
@@ -394,7 +404,7 @@ function initNewsViews() {
     homeGrid.innerHTML = SNT_NEWS.slice(0, 6).map(renderNewsCardHtml).join('');
   }
 
-  // 2. Full News Archive page (news.html)
+  // 2. Full News Archive page (/news/)
   const archiveGrid = document.getElementById('archive-news-grid');
   if (archiveGrid) {
     const filterBtns = document.querySelectorAll('[data-news-cat]');
@@ -415,9 +425,7 @@ function initNewsViews() {
     }
 
     filterBtns.forEach((btn) => {
-      if (btn.dataset.newsCat === activeCat) btn.classList.add('active');
-      else btn.classList.remove('active');
-
+      btn.classList.toggle('active', btn.dataset.newsCat === activeCat);
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.newsCat;
         filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -429,7 +437,7 @@ function initNewsViews() {
     updateArchive();
   }
 
-  // 3. Individual News Article page (news-article.html)
+  // 3. Individual News Article page (/news/article/?id=...)
   const articleRoot = document.getElementById('news-article-root');
   if (articleRoot) {
     const params = new URLSearchParams(window.location.search);
@@ -440,6 +448,8 @@ function initNewsViews() {
     const bcCurrent = document.getElementById('article-breadcrumb-current');
     if (bcCurrent) bcCurrent.textContent = article.categoryLabel;
 
+    const hydratedContent = (article.contentHtml || '').replaceAll('{{ROOT}}', SITE_ROOT);
+
     articleRoot.innerHTML = `
       <div class="article-layout">
         <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
@@ -448,14 +458,14 @@ function initNewsViews() {
         </div>
         <h1 class="page-hero-title" style="margin-bottom: 1.5rem;">${article.title}</h1>
         <div class="article-cover">
-          <img src="${article.image}" alt="${article.title}">
+          <img src="${toRoot(article.image)}" alt="${article.title}">
         </div>
         <div class="article-prose">
           <p style="font-size: 1.12rem; color: #ffffff; font-weight: 600;">${article.lead}</p>
-          ${article.contentHtml}
+          ${hydratedContent}
           <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-            <a href="${article.ctaUrl}" class="btn-hero-main">${article.ctaText} →</a>
-            <a href="news.html" class="btn-hero-secondary">← Усі новини СНТ</a>
+            <a href="${toRoot(article.ctaUrl)}" class="btn-hero-main">${article.ctaText} →</a>
+            <a href="${toRoot('news/')}" class="btn-hero-secondary">← Усі новини СНТ</a>
           </div>
         </div>
       </div>
@@ -470,7 +480,7 @@ function initNewsViews() {
 }
 
 /* ==========================================================================
-   7. CIRCLES CATALOG (circles.html) & INDIVIDUAL CIRCLE PAGE (circle.html)
+   7. CIRCLES CATALOG (/circles/) & INDIVIDUAL CIRCLE PAGE (/circles/department/)
    ========================================================================== */
 function initCirclesCatalog() {
   const grid = document.getElementById('circles-grid');
@@ -524,8 +534,9 @@ function initCirclesCatalog() {
     }
 
     grid.innerHTML = filtered
-      .map(
-        (c) => `
+      .map((c) => {
+        const detailHref = toRoot(`circles/department/?id=${encodeURIComponent(c.id)}`);
+        return `
       <article class="circle-card">
         <div>
           <div class="circle-card-top">
@@ -533,7 +544,7 @@ function initCirclesCatalog() {
             <span class="circle-level-badge">${c.type} • ${c.level.includes('1–3') ? '1–3 курси' : '4–6 курси'}</span>
           </div>
           <h3 class="circle-title" style="margin: 0.7rem 0 0.45rem;">
-            <a href="circle.html?id=${encodeURIComponent(c.id)}">${c.name}</a>
+            <a href="${detailHref}">${c.name}</a>
           </h3>
           <div class="circle-base-text">📍 ${c.base}</div>
           <div class="circle-people-box" style="margin: 0.75rem 0;">
@@ -543,7 +554,7 @@ function initCirclesCatalog() {
           <p class="circle-desc">${c.description}</p>
         </div>
         <div class="circle-footer">
-          <a href="circle.html?id=${encodeURIComponent(c.id)}" class="btn-circle-detail">
+          <a href="${detailHref}" class="btn-circle-detail">
             Детальніше про гурток →
           </a>
           <button type="button" class="btn-circle-quick" onclick="openCircleJoinModal('${c.id}')">
@@ -551,8 +562,8 @@ function initCirclesCatalog() {
           </button>
         </div>
       </article>
-    `
-      )
+    `;
+      })
       .join('');
   }
 
@@ -576,7 +587,6 @@ function initCirclesCatalog() {
   renderCatalog();
 }
 
-/* Individual Circle Profile Page (circle.html — 4 Blocks per Spec 2.2) */
 function initSingleCirclePage() {
   const root = document.getElementById('circle-profile-root');
   if (!root || typeof SNT_CIRCLES === 'undefined') return;
@@ -586,11 +596,12 @@ function initSingleCirclePage() {
   const circle = SNT_CIRCLES.find((c) => c.id === id) || SNT_CIRCLES[0];
 
   document.title = `${circle.name} | Картка СНГ НМУ`;
+  const unionHref = toRoot(`circles/?union=${encodeURIComponent(circle.unionId)}`);
   const bcUnion = document.getElementById('circle-bc-union');
   const bcName = document.getElementById('circle-bc-name');
   if (bcUnion) {
     bcUnion.textContent = circle.unionName;
-    bcUnion.href = `circles.html?union=${encodeURIComponent(circle.unionId)}`;
+    bcUnion.href = unionHref;
   }
   if (bcName) bcName.textContent = circle.name;
 
@@ -610,7 +621,7 @@ function initSingleCirclePage() {
         <button type="button" class="btn-hero-main" onclick="openCircleJoinModal('${circle.id}')">
           Подати заявку старості цього гуртка →
         </button>
-        <a href="circles.html?union=${encodeURIComponent(circle.unionId)}" class="btn-hero-secondary">
+        <a href="${unionHref}" class="btn-hero-secondary">
           ← До всіх кафедр Спілки
         </a>
       </div>
@@ -730,7 +741,7 @@ function downloadCircleIcs(circleId) {
 window.downloadCircleIcs = downloadCircleIcs;
 
 /* ==========================================================================
-   8. DUAL REGISTRATION ROUTING ENGINE (join.html + Live Modals)
+   8. DUAL REGISTRATION ROUTING ENGINE (/join/ + Live Modals)
       1) Реєстрація в Актив СНТ -> Керівнику обраного відділу СНТ
       2) Реєстрація в Науковий гурток -> Старості обраного СНГ
    ========================================================================== */
@@ -760,7 +771,7 @@ function updateCircleRecipientBox(boxId, circleId) {
     <div class="routing-recipient-meta">
       <strong>Кафедра:</strong> ${circle.name} (${circle.unionName})<br>
       <strong>Науковий керівник:</strong> ${circle.supervisor} • <strong>База:</strong> ${circle.base}<br>
-      <strong>Канал доставки:</strong> Особистий кабінет старости СНГ + <a href="${circle.elderTelegram}" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">прямий контакт старости в Telegram ↗</a>
+      <strong>Канал доставки:</strong> Особистий кабінет старости СНГ + <a href="${circle.elderTelegram}" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">прямий контакт у Telegram ↗</a>
     </div>
   `;
 }
@@ -805,20 +816,15 @@ function handleActiveSubmission(formEl, selectId, resultBoxId) {
     typeof SNT_ROUTING_WEBHOOKS !== 'undefined' ? SNT_ROUTING_WEBHOOKS.activeDepartmentWebhookUrl : ''
   );
 
-  const tgText = encodeURIComponent(
-    `Вітаю! Подаю заявку до Активу СНТ (${dept.shortName}).\nПІБ: ${record.studentName}\nФакультет/курс: ${record.courseFaculty}\nTelegram: ${record.telegram}\nМотивація: ${record.motivation}`
-  );
-  const tgUrl = `${dept.headTelegram}${dept.headTelegram.includes('?') ? '&' : '?'}text=${tgText}`;
-
   const resBox = document.getElementById(resultBoxId);
   if (resBox) {
     resBox.innerHTML = `
       <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45); font-size: 0.88rem;">
         <strong style="color: #6ee7b7; display: block; margin-bottom: 0.35rem;">✓ Заявку успішно маршрутизовано керівнику відділу!</strong>
-        Отримувач: <strong>${dept.headPerson}</strong> (${dept.name}). Заявка також відображена у <a href="cabinet.html?role=admin" style="color: var(--accent-cyan-light);">Кабінеті Ради СНТ</a>.
+        Отримувач: <strong>${dept.headPerson}</strong> (${dept.name}). Заявка вже відображена у <a href="${toRoot('cabinet/?role=admin')}" style="color: var(--accent-cyan-light);">Кабінеті Ради СНТ</a>.
         <div style="margin-top: 0.75rem;">
-          <a href="${tgUrl}" target="_blank" rel="noopener" class="btn-doc-download" style="display: inline-flex;">
-            Написати керівнику відділу в Telegram ↗
+          <a href="${dept.headTelegram}" target="_blank" rel="noopener" class="btn-doc-download" style="display: inline-flex;">
+            Відкрити Telegram відділу (${dept.headHandle}) ↗
           </a>
         </div>
       </div>
@@ -858,13 +864,13 @@ function handleCircleSubmission(formEl, selectId, resultBoxId) {
     resBox.innerHTML = `
       <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.45); font-size: 0.88rem;">
         <strong style="color: var(--accent-cyan-light); display: block; margin-bottom: 0.35rem;">✓ Заявку направлено старості наукового гуртка!</strong>
-        Отримувач: <strong>${circle.elder}</strong> (${circle.name}). Заявка вже доступна у <a href="cabinet.html?role=elder" style="color: #6ee7b7;">Кабінеті старости СНГ</a>.
+        Отримувач: <strong>${circle.elder}</strong> (${circle.name}). Заявка вже доступна у <a href="${toRoot('cabinet/?role=elder')}" style="color: #6ee7b7;">Кабінеті старости СНГ</a>.
         <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
           <a href="${circle.elderTelegram}" target="_blank" rel="noopener" class="btn-doc-download">
-            Зв'язатися зі старостою в Telegram ↗
+            Telegram гуртків СНТ ↗
           </a>
-          <a href="${circle.telegramChat}" target="_blank" rel="noopener" class="btn-doc-download">
-            Чат гуртка кафедри ↗
+          <a href="${toRoot('cabinet/?role=elder')}" class="btn-doc-download">
+            Перевірити в Кабінеті старости →
           </a>
         </div>
       </div>
@@ -946,10 +952,9 @@ function initDualRegistrationPage() {
 }
 
 /* ==========================================================================
-   9. SCIENTIFIC HUB INTERACTIVE TOOLS (Section 3 Pages)
+   9. SCIENTIFIC HUB INTERACTIVE TOOLS (/hub/...)
    ========================================================================== */
 function initScientificHubTools() {
-  // 1. Accordion on imrad.html or hub pages
   document.querySelectorAll('.imrad-header').forEach((hdr) => {
     hdr.addEventListener('click', () => {
       const item = hdr.closest('.imrad-item');
@@ -957,7 +962,6 @@ function initScientificHubTools() {
     });
   });
 
-  // 2. Cochran Sample Size Calculator on biostat.html
   const popInput = document.getElementById('calc-pop');
   const confSelect = document.getElementById('calc-conf');
   const errInput = document.getElementById('calc-error');
@@ -979,7 +983,6 @@ function initScientificHubTools() {
     compute();
   }
 
-  // 3. Interactive Biostat Criterion Picker on biostat.html
   const statType = document.getElementById('wizard-data-type');
   const statGroups = document.getElementById('wizard-groups');
   const statPaired = document.getElementById('wizard-paired');
@@ -1021,7 +1024,6 @@ function initScientificHubTools() {
     updateWizard();
   }
 
-  // 4. PubMed Boolean Query Builder on hub.html
   const meshTerm1 = document.getElementById('mesh-term-1');
   const meshOp = document.getElementById('mesh-operator');
   const meshTerm2 = document.getElementById('mesh-term-2');
@@ -1044,7 +1046,6 @@ function initScientificHubTools() {
     buildQuery();
   }
 
-  // 5. Guidelines Repository Category Filter on guidelines.html
   const guideFilterBtns = document.querySelectorAll('[data-guide-cat]');
   const guideCards = document.querySelectorAll('[data-guide-item]');
   if (guideFilterBtns.length && guideCards.length) {
@@ -1061,8 +1062,39 @@ function initScientificHubTools() {
 }
 
 /* ==========================================================================
-   10. 4-LEVEL PERSONAL CABINET DASHBOARD (cabinet.html)
+   10. 4-LEVEL PERSONAL CABINET WITH FAST AUTH LOGIN GATE (/cabinet/)
    ========================================================================== */
+function unlockCabinet(providerLabel = 'Telegram ID', targetRole = null) {
+  const gate = document.getElementById('cabinet-auth-gate');
+  const workspace = document.getElementById('cabinet-dashboard-workspace');
+  const providerBadge = document.getElementById('cabinet-auth-provider-label');
+
+  if (gate) gate.style.display = 'none';
+  if (workspace) workspace.style.display = 'block';
+  if (providerBadge) providerBadge.textContent = `Сесія активна: ${providerLabel}`;
+
+  try { sessionStorage.setItem('snt_cabinet_unlocked', providerLabel); } catch (_) {}
+
+  if (targetRole) {
+    const btn = document.querySelector(`.role-switch-btn[data-role="${targetRole}"]`);
+    if (btn) btn.click();
+  }
+  renderCabinetInboxes();
+  showToast(`Вхід у кабінет виконано (${providerLabel})`);
+}
+
+function lockCabinet() {
+  const gate = document.getElementById('cabinet-auth-gate');
+  const workspace = document.getElementById('cabinet-dashboard-workspace');
+  try { sessionStorage.removeItem('snt_cabinet_unlocked'); } catch (_) {}
+  if (workspace) workspace.style.display = 'none';
+  if (gate) gate.style.display = 'block';
+  showToast('Ви вийшли з сесії особистого кабінету.');
+}
+
+window.unlockCabinet = unlockCabinet;
+window.lockCabinet = lockCabinet;
+
 function initDashboard() {
   const roleBtns = document.querySelectorAll('.role-switch-btn');
   const roleViews = document.querySelectorAll('.role-view');
@@ -1080,8 +1112,19 @@ function initDashboard() {
 
   const params = new URLSearchParams(window.location.search);
   const urlRole = params.get('role');
+  let savedSession = null;
+  try { savedSession = sessionStorage.getItem('snt_cabinet_unlocked'); } catch (_) {}
+
   if (urlRole && ['student', 'elder', 'curator', 'admin'].includes(urlRole)) {
-    activateRole(urlRole);
+    unlockCabinet(savedSession || 'Прямий перехід із форми', urlRole);
+  } else if (savedSession) {
+    const gate = document.getElementById('cabinet-auth-gate');
+    const workspace = document.getElementById('cabinet-dashboard-workspace');
+    const providerBadge = document.getElementById('cabinet-auth-provider-label');
+    if (gate) gate.style.display = 'none';
+    if (workspace) workspace.style.display = 'block';
+    if (providerBadge) providerBadge.textContent = `Сесія активна: ${savedSession}`;
+    renderCabinetInboxes();
   } else {
     renderCabinetInboxes();
   }
