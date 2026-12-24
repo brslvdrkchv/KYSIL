@@ -358,10 +358,12 @@
         <div>
           <span style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-cyan-light);">6.1 • ШЛЮЗИ ШВИДКОЇ АВТОРИЗАЦІЇ (FAST AUTH):</span>
           <div style="font-size: 0.88rem; color: var(--text-secondary);">Автоматична прив’язка до telegram_id для сповіщень або вхід із будь-якої пошти Gmail.</div>
+          <div id="cabinet-auth-provider-label" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-emerald); margin-top: 0.35rem;">Демо-режим: оберіть шлюз входу або перемикайте ролі нижче</div>
         </div>
-        <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
-          <button type="button" class="btn-primary-pill" onclick="showToast('Демо-авторизацію через Telegram ID виконано!')">Увійти через Telegram</button>
-          <button type="button" class="btn-doc-download" onclick="showToast('Демо-авторизацію через Google OAuth виконано!')">Увійти через Google</button>
+        <div style="display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center;">
+          <button type="button" class="btn-primary-pill" onclick="unlockCabinet('Telegram ID')">Увійти через Telegram</button>
+          <button type="button" class="btn-doc-download" onclick="unlockCabinet('Google OAuth')">Увійти через Google</button>
+          <button type="button" class="btn-doc-download" onclick="lockCabinet()" style="border-color: #fecaca; color: var(--accent-red);">Вийти</button>
         </div>
       </div>
 
@@ -424,7 +426,7 @@
           </div>
 
           <!-- Гібридна верифікація: Шлях А (Токен) + Шлях Б (Ручне підтвердження) -->
-          <div style="background: rgba(37,99,235,0.1); border: 1px solid rgba(59,130,246,0.35); border-radius: var(--radius-md); padding: 1.4rem; margin-bottom: 1.8rem;">
+          <div style="background: var(--accent-blue-soft); border: 1px solid var(--accent-blue-border); border-radius: var(--radius-md); padding: 1.4rem; margin-bottom: 1.8rem;">
             <h3 class="font-druk" style="font-size: 0.88rem; color: var(--accent-cyan-light); margin-bottom: 0.5rem;">ГІБРИДНА ВЕРИФІКАЦІЯ ПРАВ СТАРОСТИ (ШЛЯХ А — ТОКЕН / ШЛЯХ Б — МОДЕРАЦІЯ)</h3>
             <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
               <input type="text" id="elder-token-input" class="form-input" placeholder="Шлях А: введіть токен кафедри (напр. SURG-HEPATO-2026)" style="max-width: 380px;">
@@ -435,7 +437,7 @@
           </div>
 
           <!-- Живі вхідні заявки студентів на цей гурток -->
-          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem; margin-bottom: 1.8rem;">
+          <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem; margin-bottom: 1.8rem;">
             <h3 class="font-druk" style="font-size: 0.88rem; margin-bottom: 0.75rem;">ВХІДНІ ЗАЯВКИ СТУДЕНТІВ НА ВСТУП ДО ГУРТКА (З САЙТУ):</h3>
             <div id="elder-applications-inbox" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
           </div>
@@ -477,8 +479,12 @@
           <!-- План роботи на навчальний рік до 5 жовтня -->
           <div style="padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
             <h3 class="font-druk" style="font-size: 0.92rem; margin-bottom: 0.6rem;">2. МОДУЛЬ «ПЛАН РОБОТИ НА НАВЧАЛЬНИЙ РІК» (ДО 5 ЖОВТНЯ)</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem;">6 обов’язкових методологічних тем Положення вже інтегровані у сітку за замовчуванням — додайте профільні клінічні засідання та скан погодження завідувача кафедри.</p>
-            <button type="button" class="btn-doc-download" onclick="showToast('Річний план СНГ із 6 базовими методологічними темами збережено!')">Завантажити скан погодження завідувача кафедри (PDF)</button>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem;">6 обов’язкових методологічних тем Положення вже інтегровані у сітку за замовчуванням — додайте профільні клінічні засідання та скан погодження завідувача кафедри (зберігається у зовнішньому хмарному сховищі GCS / R2).</p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+              <input type="file" id="plan-pdf-input" accept=".pdf,.png,.jpg,.jpeg" style="display: none;" onchange="uploadAnnualPlanFile(this)">
+              <button type="button" class="btn-doc-download" onclick="document.getElementById('plan-pdf-input').click()">📎 Завантажити скан погодження завідувача кафедри (PDF)</button>
+              <span id="plan-upload-status" style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);"></span>
+            </div>
           </div>
         </div>
 
@@ -496,19 +502,19 @@
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
               <span>Кафедра хірургії з курсом гепатобіліарної та судинної хірургії</span>
               <span class="traffic-badge green">● Звіт є (подано вчасно)</span>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
               <span>Кафедра нейрохірургії</span>
               <span class="traffic-badge green">● Звіт є (подано вчасно)</span>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
               <span>Кафедра анестезіології та інтенсивної терапії</span>
               <span class="traffic-badge yellow">● Очікуємо до 5 числа</span>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
               <span>Кафедра урології</span>
               <span class="traffic-badge red">● Прострочено звіт</span>
             </div>
@@ -522,7 +528,7 @@
               <span class="badge-label gold">EXECUTIVE DASHBOARD</span>
               <h2 class="dash-section-title" style="margin-top: 0.4rem;">ПАНЕЛЬ РАДИ СНТ, СЕКРЕТАРІАТУ ТА РЕКТОРАТУ</h2>
             </div>
-            <button type="button" class="btn-hero-main" style="padding: 0.65rem 1.2rem; font-size: 0.72rem;" onclick="showToast('Єдину університетську таблицю звітів експортовано у формат Excel / PDF для Вченої ради!')">📥 Експорт зведеної таблиці (Excel / PDF)</button>
+            <button type="button" class="btn-hero-main" style="padding: 0.65rem 1.2rem; font-size: 0.8rem;" onclick="exportSummaryExcel()">📥 Експорт зведеної таблиці (Excel)</button>
           </div>
 
           <div class="dash-kpi-grid">
@@ -556,7 +562,7 @@
           </div>
 
           <!-- Вхідні заявки в Актив відділів СНТ -->
-          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem;">
+          <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem;">
             <h3 class="font-druk" style="font-size: 0.88rem; margin-bottom: 0.75rem;">ВХІДНІ ЗАЯВКИ ДО АКТИВУ ВІДДІЛІВ СНТ (МАРШРУТИЗОВАНІ ГОЛОВАМ ВІДДІЛІВ):</h3>
             <div id="admin-active-inbox" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
           </div>
@@ -578,7 +584,7 @@
             <div class="footer-crest">
               <img src="./assets/images/snt-logo-transparent.png" alt="СНТ імені О.А. Киселя">
             </div>
-            <img src="./assets/images/nmu-logo-white.svg" alt="НМУ імені О.О. Богомольця" style="height: 44px; width: auto;">
+            <svg class="footer-nmu-svg" width="44" height="44" viewBox="0 0 60 40" aria-hidden="true"><use href="./assets/images/kysil-favicon.svg#KYSIL-Favicon"></use></svg>
           </div>
           <p class="footer-motto">ЧЕСТЬ • МИЛОСЕРДЯ • СЛАВА</p>
           <p class="footer-text">
@@ -604,13 +610,13 @@
           <h4 class="footer-col-title">ГОЛОВА ТА СЕКРЕТАР РАДИ СНТ</h4>
           <div class="footer-text" style="display: flex; flex-direction: column; gap: 0.85rem;">
             <div>
-              <strong style="color: #fff;">Голова Ради СНТ:</strong><br>
+              <strong style="color: var(--text-primary);">Голова Ради СНТ:</strong><br>
               Сирватка Роман Ігорович<br>
               Тел: <a href="tel:+380973299322" style="color: var(--accent-cyan-light); text-decoration: none;">+380 (97) 329-93-22</a><br>
               Telegram: <a href="https://t.me/areskaro" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">@areskaro</a>
             </div>
             <div>
-              <strong style="color: #fff;">Генеральний секретар Ради СНТ:</strong><br>
+              <strong style="color: var(--text-primary);">Генеральний секретар Ради СНТ:</strong><br>
               Гриценко Вікторія (Секретаріат СНГ)<br>
               Telegram: <a href="https://t.me/GurtkyNMU" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">@GurtkyNMU</a><br>
               Email: <a href="mailto:snt.bogomolets@gmail.com" style="color: var(--accent-cyan-light); text-decoration: none;">snt.bogomolets@gmail.com</a>

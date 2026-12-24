@@ -1,0 +1,32 @@
+# Render.com Free Blueprint (No Credit Card Required!)
+# Pairs with Neon.tech Free PostgreSQL + Backblaze B2 (10 GB Free) + GitHub Pages Frontend
+services:
+  - type: web
+    name: kysil-snt-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: PUBLIC_BASE_URL
+        value: https://kysil-snt-api.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID
+        sync: false
+      - key: S3_ENDPOINT_URL
+        value: https://s3.eu-central-003.backblazeb2.com
+      - key: S3_REGION
+        value: eu-central-003
+      - key: S3_BUCKET_NAME
+        value: kysil-snt-nmu-files
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false

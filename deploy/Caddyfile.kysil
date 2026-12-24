@@ -1,0 +1,6 @@
+# If your GCP VM uses Caddy instead of Nginx, simply append this block to your existing Caddyfile
+# and run `sudo systemctl reload caddy` — Caddy issues automatic HTTPS (Let's Encrypt)!
+
+kysil-snt.duckdns.org {
+    reverse_proxy 127.0.0.1:8090
+}

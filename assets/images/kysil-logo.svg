@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" aria-labelledby="title desc">
+  <title id="title">СНТ ім. О.А. Киселя • НМУ</title>
+  <desc id="desc">Офіційна емблема Студентського наукового товариства імені О.А. Киселя НМУ імені О.О. Богомольця</desc>
+  <g id="KYSIL-SNT-NMU-Logo">
+    <!-- Clean Cobalt Icon Badge (Untitled UI / Swiss Academic Style) -->
+    <rect x="2" y="8" width="48" height="48" rx="12" fill="#1d4ed8"/>
+    <rect x="2.75" y="8.75" width="46.5" height="46.5" rx="11.25" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
+    <!-- Minimalist medical/academic mark -->
+    <path d="M26 19v26M16 32h20" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="26" cy="32" r="14" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <!-- Crisp wordmark -->
+    <text x="62" y="30" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#0f172a" letter-spacing="-0.03em">СНТ КИСЕЛЯ</text>
+    <text x="62" y="47" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#1d4ed8" letter-spacing="0.04em">НМУ • EST. 1881</text>
+  </g>
+</svg>

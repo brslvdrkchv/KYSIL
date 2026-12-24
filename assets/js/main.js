@@ -461,7 +461,7 @@ function initNewsViews() {
           <img src="${toRoot(article.image)}" alt="${article.title}">
         </div>
         <div class="article-prose">
-          <p style="font-size: 1.12rem; color: #ffffff; font-weight: 600;">${article.lead}</p>
+          <p style="font-size: 1.08rem; color: var(--text-primary); font-weight: 600;">${article.lead}</p>
           ${hydratedContent}
           <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
             <a href="${toRoot(article.ctaUrl)}" class="btn-hero-main">${article.ctaText} →</a>
@@ -548,8 +548,8 @@ function initCirclesCatalog() {
           </h3>
           <div class="circle-base-text">📍 ${c.base}</div>
           <div class="circle-people-box" style="margin: 0.75rem 0;">
-            <div><strong style="color: #fff;">Староста СНГ:</strong> ${c.elder}</div>
-            <div><strong style="color: #fff;">Науковий керівник:</strong> ${c.supervisor}</div>
+            <div><strong style="color: var(--text-primary);">Староста СНГ:</strong> ${c.elder}</div>
+            <div><strong style="color: var(--text-primary);">Науковий керівник:</strong> ${c.supervisor}</div>
           </div>
           <p class="circle-desc">${c.description}</p>
         </div>
@@ -633,10 +633,10 @@ function initSingleCirclePage() {
         <span class="badge-label">БЛОК 1 • ПАСПОРТ ГУРТКА ТА КОНТАКТИ</span>
         <h2 class="font-druk" style="font-size: 1.08rem;">КЕРІВНИЦТВО ТА ЛОКАЦІЯ КАФЕДРИ</h2>
         <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.92rem; color: var(--text-secondary);">
-          <div><strong style="color: #fff;">Клінічна / навчальна база:</strong><br>${circle.base}</div>
-          <div><strong style="color: #fff;">Завідувач кафедри:</strong><br>${circle.head}</div>
-          <div><strong style="color: #fff;">Науковий керівник СНГ:</strong><br>${circle.supervisor}</div>
-          <div><strong style="color: #fff;">Чинний староста гуртка:</strong><br><span style="color: var(--accent-cyan-light); font-weight: 700;">${circle.elder}</span> (Заступник старости — координатор ЦНКК 1–3 курсів)</div>
+          <div><strong style="color: var(--text-primary);">Клінічна / навчальна база:</strong><br>${circle.base}</div>
+          <div><strong style="color: var(--text-primary);">Завідувач кафедри:</strong><br>${circle.head}</div>
+          <div><strong style="color: var(--text-primary);">Науковий керівник СНГ:</strong><br>${circle.supervisor}</div>
+          <div><strong style="color: var(--text-primary);">Чинний староста гуртка:</strong><br><span style="color: var(--accent-blue); font-weight: 700;">${circle.elder}</span> (Заступник старости — координатор ЦНКК 1–3 курсів)</div>
         </div>
         <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.5rem;">
           <a href="${circle.elderTelegram || 'https://t.me/GurtkyNMU'}" target="_blank" rel="noopener" class="btn-doc-download">
@@ -653,10 +653,10 @@ function initSingleCirclePage() {
         <span class="badge-label">БЛОК 2 • КАЛЕНДАРНИЙ ПЛАН СЕМЕСТРУ</span>
         <h2 class="font-druk" style="font-size: 1.08rem;">ГРАФІК ТА МЕТОДОЛОГІЧНІ ЗАСІДАННЯ</h2>
         <p style="font-size: 0.9rem; color: var(--text-secondary);">
-          <strong style="color: #fff;">Регулярність та формат:</strong> ${circle.schedule} (очно на клінічній базі / гібридний Zoom-формат для теоретичних розборів).
+          <strong style="color: var(--text-primary);">Регулярність та формат:</strong> ${circle.schedule} (очно на клінічній базі / гібридний Zoom-формат для теоретичних розборів).
         </p>
         <div style="display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.85rem;">
-          <div style="padding: 0.7rem 0.9rem; background: rgba(6,182,212,0.08); border-left: 3px solid var(--accent-cyan-light); border-radius: 6px;">
+          <div style="padding: 0.7rem 0.9rem; background: var(--accent-blue-soft); border-left: 3px solid var(--accent-blue); border-radius: 6px;">
             <strong>Засідання 1 (Методологічний блок):</strong> Дизайн дослідження на кафедрі, стандарт IMRAD та академічна доброчесність.
           </div>
           <div style="padding: 0.7rem 0.9rem; background: rgba(37,99,235,0.08); border-left: 3px solid var(--accent-blue-light); border-radius: 6px;">
@@ -684,7 +684,7 @@ function initSingleCirclePage() {
           При кафедрі діють спеціалізовані підгрупи для набору клінічного матеріалу та написання спільних публікацій:
         </p>
         <ul style="padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.55rem; color: var(--text-secondary); font-size: 0.9rem;">
-          ${tngList.map((g) => `<li><strong style="color: #fff;">${g}</strong> — відкритий набір студентів-співдослідників.</li>`).join('')}
+          ${tngList.map((g) => `<li><strong style="color: var(--text-primary);">${g}</strong> — відкритий набір студентів-співдослідників.</li>`).join('')}
         </ul>
       </div>
 
@@ -820,8 +820,8 @@ function handleActiveSubmission(formEl, selectId, resultBoxId) {
   if (resBox) {
     resBox.innerHTML = `
       <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45); font-size: 0.88rem;">
-        <strong style="color: #6ee7b7; display: block; margin-bottom: 0.35rem;">✓ Заявку успішно маршрутизовано керівнику відділу!</strong>
-        Отримувач: <strong>${dept.headPerson}</strong> (${dept.name}). Заявка вже відображена у <a href="${toRoot('cabinet/?role=admin')}" style="color: var(--accent-cyan-light);">Кабінеті Ради СНТ</a>.
+        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.35rem;">✓ Заявку успішно маршрутизовано керівнику відділу!</strong>
+        Отримувач: <strong>${dept.headPerson}</strong> (${dept.name}). Заявка вже відображена у <a href="${toRoot('cabinet.html?role=admin')}" style="color: var(--accent-cyan-light);">Кабінеті Ради СНТ</a>.
         <div style="margin-top: 0.75rem;">
           <a href="${dept.headTelegram}" target="_blank" rel="noopener" class="btn-doc-download" style="display: inline-flex;">
             Відкрити Telegram відділу (${dept.headHandle}) ↗
@@ -862,14 +862,14 @@ function handleCircleSubmission(formEl, selectId, resultBoxId) {
   const resBox = document.getElementById(resultBoxId);
   if (resBox) {
     resBox.innerHTML = `
-      <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.45); font-size: 0.88rem;">
-        <strong style="color: var(--accent-cyan-light); display: block; margin-bottom: 0.35rem;">✓ Заявку направлено старості наукового гуртка!</strong>
-        Отримувач: <strong>${circle.elder}</strong> (${circle.name}). Заявка вже доступна у <a href="${toRoot('cabinet/?role=elder')}" style="color: #6ee7b7;">Кабінеті старости СНГ</a>.
+      <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: var(--accent-emerald-soft); border: 1px solid #a7f3d0; font-size: 0.88rem;">
+        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.35rem;">✓ Заявку направлено старості наукового гуртка!</strong>
+        Отримувач: <strong>${circle.elder}</strong> (${circle.name}). Заявка вже доступна у <a href="${toRoot('cabinet.html?role=elder')}" style="color: var(--accent-blue); font-weight: 600;">Кабінеті старости СНГ</a>.
         <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
           <a href="${circle.elderTelegram}" target="_blank" rel="noopener" class="btn-doc-download">
             Telegram гуртків СНТ ↗
           </a>
-          <a href="${toRoot('cabinet/?role=elder')}" class="btn-doc-download">
+          <a href="${toRoot('cabinet.html?role=elder')}" class="btn-doc-download">
             Перевірити в Кабінеті старости →
           </a>
         </div>
@@ -1139,9 +1139,9 @@ function renderCabinetInboxes() {
       elderInbox.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Нових заявок із сайту поки немає. Коли студент запишеться у гурток через каталог або сторінку «Вступ», його анкета миттєво з’явиться тут.</div>`;
     } else {
       elderInbox.innerHTML = items.map((a) => `
-        <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+        <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: var(--accent-blue-soft); border: 1px solid var(--accent-blue-border); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
           <div>
-            <strong style="color: #fff;">${a.studentName}</strong> <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan-light);">(${a.courseFaculty})</span>
+            <strong style="color: var(--text-primary);">${a.studentName}</strong> <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-blue);">(${a.courseFaculty})</span>
             <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">Гурток: ${a.circleName} • Староста: ${a.recipientElder}</div>
             <div style="font-size: 0.78rem; color: var(--text-muted);">Контакт: ${a.telegram} • ${a.email}</div>
           </div>
@@ -1159,9 +1159,9 @@ function renderCabinetInboxes() {
       adminInbox.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Нових заявок до Активу відділів поки немає. Спробуйте подати тестову заявку на сторінці «Вступ» → «В Актив СНТ».</div>`;
     } else {
       adminInbox.innerHTML = items.map((a) => `
-        <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.32); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+        <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: var(--accent-gold-soft); border: 1px solid #fde68a; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
           <div>
-            <strong style="color: #fff;">${a.studentName}</strong> <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #fcd34d;">(${a.courseFaculty})</span>
+            <strong style="color: var(--text-primary);">${a.studentName}</strong> <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-gold);">(${a.courseFaculty})</span>
             <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">Відділ: <strong>${a.departmentName}</strong> → Керівник: ${a.recipientHead}</div>
             <div style="font-size: 0.78rem; color: var(--text-muted);">Контакт: ${a.telegram} • ${a.motivation}</div>
           </div>
@@ -1178,11 +1178,11 @@ function activateElderToken() {
   if (!input || !msg) return;
   const val = input.value.trim().toUpperCase();
   if (val.length < 6) {
-    msg.style.color = '#f87171';
+    msg.style.color = 'var(--accent-red)';
     msg.textContent = 'Помилка: введіть коректний кафедральний ключ (напр. SURG-HEPATO-2026).';
     return;
   }
-  msg.style.color = '#6ee7b7';
+  msg.style.color = 'var(--accent-emerald)';
   msg.textContent = `✓ Токен ${val} верифіковано! Повноваження старости кафедри активовано.`;
   showToast('Права управління кафедральним гуртком активовано!');
 }
@@ -1232,3 +1232,82 @@ window.submitMonthlyReport = submitMonthlyReport;
 window.generateNewDepartmentToken = generateNewDepartmentToken;
 window.copyToClipboard = copyToClipboard;
 window.showToast = showToast;
+
+/* ==========================================================================
+   11. SUMVIA CONFERENCE COUNTDOWN & BACKEND API BRIDGE (GCP / CLOUD STORAGE)
+   ========================================================================== */
+const SNT_API_BASE = window.SNT_API_BASE || (
+  window.location.hostname.endsWith('github.io')
+    ? 'https://kysil-snt-api.onrender.com/api'
+    : '/api'
+);
+
+function initSumviaCountdown() {
+  const el = document.getElementById('ayms-countdown');
+  if (!el) return;
+  const target = new Date(el.dataset.target || '2027-04-15T09:00:00+03:00').getTime();
+  const update = () => {
+    const diff = Math.max(0, target - Date.now());
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    const set = (k, v) => {
+      const node = el.querySelector(`[data-cd="${k}"]`);
+      if (node) node.textContent = String(v).padStart(2, '0');
+    };
+    set('days', days);
+    set('hours', hours);
+    set('mins', mins);
+    set('secs', secs);
+  };
+  update();
+  setInterval(update, 1000);
+}
+
+async function uploadAnnualPlanFile(input) {
+  const file = input?.files?.[0];
+  const statusEl = document.getElementById('plan-upload-status');
+  if (!file) return;
+  if (statusEl) statusEl.textContent = `Завантаження ${file.name} у хмарне сховище...`;
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('category', 'annual_plan');
+    const res = await fetch(`${SNT_API_BASE}/files/upload`, { method: 'POST', body: fd });
+    if (!res.ok) throw new Error('API offline');
+    const data = await res.json();
+    if (statusEl) {
+      statusEl.style.color = 'var(--accent-emerald)';
+      statusEl.textContent = `✓ Збережено в хмарі: ${data.filename}`;
+    }
+    showToast(`Файл "${file.name}" завантажено у зовнішнє хмарне сховище!`);
+  } catch (_) {
+    if (statusEl) {
+      statusEl.style.color = 'var(--accent-blue)';
+      statusEl.textContent = `✓ Демо-режим: файл "${file.name}" прийнято (для збереження в GCS/R2 розгорніть backend)`;
+    }
+    showToast(`Демо: файл "${file.name}" готовий до відправки в хмарне сховище.`);
+  }
+}
+
+async function exportSummaryExcel() {
+  try {
+    const res = await fetch(`${SNT_API_BASE}/admin/export/excel`);
+    if (!res.ok) throw new Error('API offline');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'SNT_KYSIL_Monthly_Summary.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Зведену таблицю Excel (.xlsx) згенеровано та завантажено!');
+  } catch (_) {
+    showToast('Демо-режим: на сервері GCP кнопка завантажує реальний файл Excel (.xlsx) з PostgreSQL.');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initSumviaCountdown);
+window.uploadAnnualPlanFile = uploadAnnualPlanFile;
+window.exportSummaryExcel = exportSummaryExcel;

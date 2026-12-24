@@ -353,6 +353,27 @@
 
   <section class="section">
     <div class="container">
+      <!-- Sumvia-Style High-Impact Flagship Conference Countdown Bar -->
+      <div class="sumvia-countdown-bar" aria-label="Зворотний відлік до AYMSConf">
+        <div>
+          <span class="badge-label"><span class="pulse-dot"></span>FLAGSHIP SUMMIT • КИЇВ, НМУ ІМ. О.О. БОГОМОЛЬЦЯ</span>
+          <h2 style="font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -0.03em; color: #ffffff; margin-bottom: 0.45rem;">AYMSCONF 2026 — МІЖНАРОДНИЙ КОНГРЕС МОЛОДИХ ВЧЕНИХ</h2>
+          <p style="font-size: 0.9rem; color: #cbd5e1;">8 наукових кластерів • Українська та англійська секції • Публікація тез із DOI в журналі «УНММЖ».</p>
+        </div>
+        <div>
+          <div class="sumvia-countdown-grid" id="ayms-countdown" data-target="2027-04-15T09:00:00+03:00">
+            <div class="sumvia-time-box"><div class="sumvia-time-num" data-cd="days">--</div><div class="sumvia-time-lbl">Днів</div></div>
+            <div class="sumvia-time-box"><div class="sumvia-time-num" data-cd="hours">--</div><div class="sumvia-time-lbl">Годин</div></div>
+            <div class="sumvia-time-box"><div class="sumvia-time-num" data-cd="mins">--</div><div class="sumvia-time-lbl">Хвилин</div></div>
+            <div class="sumvia-time-box"><div class="sumvia-time-num" data-cd="secs">--</div><div class="sumvia-time-lbl">Секунд</div></div>
+          </div>
+          <div style="display: flex; gap: 0.6rem; margin-top: 0.9rem; flex-wrap: wrap;">
+            <a href="#flagships" class="btn-hero-main" style="flex: 1;">Програма та секції →</a>
+            <button type="button" class="btn-hero-secondary" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); color: #ffffff;" onclick="openActiveJoinModal('conferences')">В оргкомітет</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 4.1 Річний стратегічний план подій -->
       <div style="background: var(--bg-card); border: 1px solid var(--border-highlight); border-radius: var(--radius-xl); padding: 2.3rem; margin-bottom: 3.5rem;">
         <div class="section-head-split" style="margin-bottom: 1.2rem;">
@@ -370,23 +391,23 @@
         </p>
 
         <div class="academic-schedule-grid">
-          <div style="padding: 1.25rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-md); border-left: 3px solid var(--accent-cyan-light);">
+          <div style="padding: 1.25rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); border-left: 3px solid var(--accent-cyan-light);">
             <span style="font-family: var(--font-mono); font-size: 0.73rem; color: var(--accent-cyan-light);">ВЕРЕСЕНЬ – ДО 5 ЖОВТНЯ</span>
             <h3 class="font-druk" style="font-size: 0.86rem; margin: 0.35rem 0;">ПЛАНИ РОБОТИ ГУРТКІВ ТА ОНБОРДИНГ</h3>
             <p style="font-size: 0.8rem; color: var(--text-muted);">Фіксований дедлайн подачі річних планів СНГ із підписом завідувачів кафедр та установча сесія Асамблеї.</p>
           </div>
-          <div style="padding: 1.25rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-md); border-left: 3px solid var(--accent-rose);">
-            <span style="font-family: var(--font-mono); font-size: 0.73rem; color: #f472b6;">ЛИСТОПАД – ГРУДЕНЬ</span>
+          <div style="padding: 1.25rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); border-left: 3px solid var(--accent-rose);">
+            <span style="font-family: var(--font-mono); font-size: 0.73rem; color: var(--accent-rose);">ЛИСТОПАД – ГРУДЕНЬ</span>
             <h3 class="font-druk" style="font-size: 0.86rem; margin: 0.35rem 0;">КОНФЕРЕНЦІЯ «CASE» ТА ОЛІМПІАДИ</h3>
             <p style="font-size: 0.8rem; color: var(--text-muted);">Всеукраїнська конференція клінічних випадків, хірургічні форуми та І етап предметних олімпіад.</p>
           </div>
-          <div style="padding: 1.25rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-md); border-left: 3px solid var(--accent-gold);">
-            <span style="font-family: var(--font-mono); font-size: 0.73rem; color: #fcd34d;">БЕРЕЗЕНЬ – КВІТЕНЬ</span>
+          <div style="padding: 1.25rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); border-left: 3px solid var(--accent-gold);">
+            <span style="font-family: var(--font-mono); font-size: 0.73rem; color: var(--accent-gold);">БЕРЕЗЕНЬ – КВІТЕНЬ</span>
             <h3 class="font-druk" style="font-size: 0.86rem; margin: 0.35rem 0;">МІЖНАРОДНИЙ КОНГРЕС AYMSCONF</h3>
             <p style="font-size: 0.8rem; color: var(--text-muted);">Головний науковий форум молодих вчених, англомовні секції, постерні сесії та захист конкурсних робіт.</p>
           </div>
-          <div style="padding: 1.25rem; background: rgba(255,255,255,0.035); border-radius: var(--radius-md); border-left: 3px solid var(--accent-emerald);">
-            <span style="font-family: var(--font-mono); font-size: 0.73rem; color: #6ee7b7;">ТРАВЕНЬ – ЧЕРВЕНЬ</span>
+          <div style="padding: 1.25rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); border-left: 3px solid var(--accent-emerald);">
+            <span style="font-family: var(--font-mono); font-size: 0.73rem; color: var(--accent-emerald);">ТРАВЕНЬ – ЧЕРВЕНЬ</span>
             <h3 class="font-druk" style="font-size: 0.86rem; margin: 0.35rem 0;">SPRING SESSION & ЗВІТНА АСАМБЛЕЯ</h3>
             <p style="font-size: 0.8rem; color: var(--text-muted);">Весняна наукова сесія, підбиття підсумків рейтингу кафедр та вручення ректорських відзнак.</p>
           </div>
@@ -469,7 +490,7 @@
             <div class="footer-crest">
               <img src="./assets/images/snt-logo-transparent.png" alt="СНТ імені О.А. Киселя">
             </div>
-            <img src="./assets/images/nmu-logo-white.svg" alt="НМУ імені О.О. Богомольця" style="height: 44px; width: auto;">
+            <svg class="footer-nmu-svg" width="44" height="44" viewBox="0 0 60 40" aria-hidden="true"><use href="./assets/images/kysil-favicon.svg#KYSIL-Favicon"></use></svg>
           </div>
           <p class="footer-motto">ЧЕСТЬ • МИЛОСЕРДЯ • СЛАВА</p>
           <p class="footer-text">
@@ -495,13 +516,13 @@
           <h4 class="footer-col-title">ГОЛОВА ТА СЕКРЕТАР РАДИ СНТ</h4>
           <div class="footer-text" style="display: flex; flex-direction: column; gap: 0.85rem;">
             <div>
-              <strong style="color: #fff;">Голова Ради СНТ:</strong><br>
+              <strong style="color: var(--text-primary);">Голова Ради СНТ:</strong><br>
               Сирватка Роман Ігорович<br>
               Тел: <a href="tel:+380973299322" style="color: var(--accent-cyan-light); text-decoration: none;">+380 (97) 329-93-22</a><br>
               Telegram: <a href="https://t.me/areskaro" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">@areskaro</a>
             </div>
             <div>
-              <strong style="color: #fff;">Генеральний секретар Ради СНТ:</strong><br>
+              <strong style="color: var(--text-primary);">Генеральний секретар Ради СНТ:</strong><br>
               Гриценко Вікторія (Секретаріат СНГ)<br>
               Telegram: <a href="https://t.me/GurtkyNMU" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">@GurtkyNMU</a><br>
               Email: <a href="mailto:snt.bogomolets@gmail.com" style="color: var(--accent-cyan-light); text-decoration: none;">snt.bogomolets@gmail.com</a>

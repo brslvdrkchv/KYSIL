@@ -1,0 +1,130 @@
+from datetime import datetime, timezone
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Integer,
+    String,
+    Text,
+    create_engine,
+)
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+from .config import settings
+
+
+def _normalize_db_url(raw_url: str) -> str:
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
+engine = create_engine(_normalize_db_url(settings.database_url), pool_pre_ping=True)
+SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    telegram_id = Column(String(64), unique=True, index=True, nullable=True)
+    telegram_username = Column(String(128), nullable=True)
+    email = Column(String(255), unique=True, index=True, nullable=True)
+    full_name = Column(String(255), nullable=False)
+    role = Column(String(32), default="student", nullable=False)  # student | elder | curator | admin
+    department_code = Column(String(64), nullable=True)
+    union_code = Column(String(64), nullable=True)
+    orcid = Column(String(128), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class DepartmentToken(Base):
+    __tablename__ = "department_tokens"
+
+    id = Column(Integer, primary_key=True)
+    token_code = Column(String(64), unique=True, index=True, nullable=False)
+    department_code = Column(String(64), nullable=False)
+    is_used = Column(Boolean, default=False, nullable=False)
+    used_by_user_id = Column(Integer, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class Application(Base):
+    __tablename__ = "applications"
+
+    id = Column(Integer, primary_key=True)
+    kind = Column(String(32), nullable=False)  # circle | active
+    target_id = Column(String(128), nullable=False)
+    target_name = Column(String(255), nullable=False)
+    recipient_name = Column(String(255), nullable=True)
+    student_name = Column(String(255), nullable=False)
+    course_faculty = Column(String(255), nullable=False)
+    telegram = Column(String(128), nullable=False)
+    email = Column(String(255), nullable=True)
+    motivation = Column(Text, nullable=True)
+    status = Column(String(32), default="new", nullable=False)  # new | approved | rejected
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class MonthlyReport(Base):
+    __tablename__ = "monthly_reports"
+
+    id = Column(Integer, primary_key=True)
+    report_month = Column(String(7), index=True, nullable=False)  # YYYY-MM
+    union_name = Column(String(128), nullable=False)
+    department_name = Column(String(255), nullable=False)
+    meeting_date_location = Column(String(255), nullable=False)
+    topic = Column(String(255), nullable=False)
+    speakers_and_attendance = Column(Text, nullable=False)
+    social_link = Column(String(512), nullable=True)
+    submitted_by = Column(String(255), nullable=True)
+    status = Column(String(32), default="green", nullable=False)  # green | yellow | red
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class Certificate(Base):
+    __tablename__ = "certificates"
+
+    id = Column(Integer, primary_key=True)
+    cert_code = Column(String(64), unique=True, index=True, nullable=False)
+    holder_name = Column(String(255), nullable=False)
+    event_or_status = Column(String(255), nullable=False)
+    credits_hours = Column(String(64), nullable=True)
+    file_url = Column(String(512), nullable=True)
+    issued_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class StoredFile(Base):
+    __tablename__ = "stored_files"
+
+    id = Column(Integer, primary_key=True)
+    category = Column(String(64), nullable=False)  # annual_plan | report_photo | document
+    original_filename = Column(String(255), nullable=False)
+    object_key = Column(String(512), unique=True, nullable=False)
+    public_url = Column(String(512), nullable=False)
+    content_type = Column(String(128), nullable=True)
+    size_bytes = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+def init_db() -> None:
+    Base.metadata.create_all(bind=engine)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
