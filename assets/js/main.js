@@ -1787,7 +1787,111 @@ function initSumviaCountdown() {
   setInterval(update, 1000);
 }
 
-document.addEventListener('DOMContentLoaded', initSumviaCountdown);
+document.addEventListener('DOMContentLoaded', () => {
+  initSumviaCountdown();
+  initSumviaMotion();
+});
+
+/* ==========================================================================
+   12. SUMVIA MOTION ENGINE (SCROLL PROGRESS, STAGGER REVEAL, LIVE COUNTERS)
+   ========================================================================== */
+function initSumviaMotion() {
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. Top Signal-Red Reading Progress Bar + Sticky Navbar Scrolled State
+  const bar = document.createElement('div');
+  bar.className = 'sumvia-scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.prepend(bar);
+
+  const header = document.querySelector('.site-header');
+  const onScroll = () => {
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+    bar.style.width = `${pct}%`;
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 28);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if (reduced || !('IntersectionObserver' in window)) return;
+
+  // 2. Staggered Scroll-Reveal for Editorial Blocks & Cards
+  const revealSelectors = [
+    '.section-head-split',
+    '.section-header',
+    '.bento-kpi-tile',
+    '.nmu-news-card',
+    '.dual-join-card',
+    '.union-nav-card',
+    '.partner-logo-item',
+    '.tree-card',
+    '.pillar-card',
+    '.doc-card',
+    '.structure-card',
+    '.event-subcard',
+    '.conf-hero-card',
+    '.sumvia-countdown-bar',
+    '.sumvia-red-cta',
+    '.sumvia-footer-wordmark'
+  ];
+
+  const targets = document.querySelectorAll(revealSelectors.join(','));
+  targets.forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+    el.classList.add('sv-reveal');
+    const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
+    const idx = Math.max(0, siblings.indexOf(el));
+    el.style.setProperty('--sv-delay', `${Math.min(idx * 65, 360)}ms`);
+  });
+
+  const revealIo = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('sv-visible');
+          revealIo.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+  );
+
+  document.querySelectorAll('.sv-reveal').forEach((el) => revealIo.observe(el));
+
+  // 3. Smooth Sumvia Number Count-Up Animation
+  const numEls = document.querySelectorAll('.bento-kpi-value, .stat-num, .feature-number');
+  const numIo = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        numIo.unobserve(el);
+        const raw = el.textContent.trim();
+        const match = raw.match(/^([\d\s]+)(.*)$/);
+        if (!match) return;
+        const targetVal = parseInt(match[1].replace(/\s+/g, ''), 10);
+        const suffix = match[2] || '';
+        if (!Number.isFinite(targetVal) || targetVal <= 1) return;
+        const useSpace = match[1].includes(' ');
+        const start = performance.now();
+        const dur = 950;
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const cur = Math.round(targetVal * eased);
+          const formatted = useSpace ? cur.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(cur);
+          el.textContent = `${formatted}${suffix}`;
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    },
+    { threshold: 0.25 }
+  );
+  numEls.forEach((el) => numIo.observe(el));
+}
 
 window.handleCabinetLogin = handleCabinetLogin;
 window.logoutCabinet = logoutCabinet;

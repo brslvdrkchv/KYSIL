@@ -806,28 +806,28 @@ def _render_readable_table_html(title: str, subtitle: str, columns: list[str], r
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html_lib.escape(title)} — СНТ ім. О.А. Киселя</title>
   <style>
-    :root {{ --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --blue:#1d4ed8; }}
+    :root {{ --bg:#d3d3d1; --card:#f3f3f1; --ink:#0c0c0c; --muted:#5f5f5d; --line:rgba(12,12,12,0.16); --red:#e3140c; }}
     * {{ box-sizing: border-box; }}
     body {{ margin:0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); padding: 1.5rem; }}
-    .wrap {{ max-width: 1240px; margin: 0 auto; }}
-    .top {{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.4rem 1.6rem; margin-bottom:1.2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }}
-    h1 {{ margin:0 0 0.25rem; font-size:1.35rem; letter-spacing:-0.02em; }}
-    .sub {{ margin:0; color:var(--muted); font-size:0.9rem; }}
+    .wrap {{ max-width: 1260px; margin: 0 auto; }}
+    .top {{ background:var(--ink); color:#f3f3f1; border-radius:24px; padding:1.5rem 1.75rem; margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }}
+    h1 {{ margin:0 0 0.25rem; font-size:1.45rem; text-transform:uppercase; letter-spacing:-0.01em; }}
+    .sub {{ margin:0; color:#9b9b99; font-size:0.88rem; }}
     .tools {{ display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }}
-    input.search {{ padding:0.55rem 0.9rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.88rem; min-width:240px; }}
-    .btn {{ padding:0.55rem 1rem; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:var(--ink); font-weight:600; font-size:0.84rem; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; }}
-    .btn.primary {{ background:var(--blue); border-color:var(--blue); color:#fff; }}
-    .card {{ background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:auto; }}
+    input.search {{ padding:0.58rem 1rem; border:1px solid rgba(243,243,241,0.22); background:#1b1b1b; color:#f3f3f1; border-radius:999px; font-size:0.86rem; min-width:240px; }}
+    .btn {{ padding:0.58rem 1.1rem; border-radius:999px; border:1px solid rgba(12,12,12,0.25); background:#f3f3f1; color:var(--ink); font-weight:700; font-size:0.8rem; text-transform:uppercase; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; }}
+    .btn.primary {{ background:var(--red); border-color:var(--red); color:#f3f3f1; }}
+    .card {{ background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:auto; }}
     table {{ width:100%; border-collapse:collapse; font-size:0.87rem; }}
-    th {{ text-align:left; background:#f1f5f9; color:#334155; font-weight:600; padding:0.85rem 1rem; border-bottom:1px solid var(--line); white-space:nowrap; }}
+    th {{ text-align:left; background:#c2c2c0; color:#0c0c0c; font-weight:700; text-transform:uppercase; font-size:0.76rem; letter-spacing:0.04em; padding:0.9rem 1rem; border-bottom:1px solid var(--line); white-space:nowrap; }}
     td {{ padding:0.85rem 1rem; border-bottom:1px solid var(--line); vertical-align:top; }}
     tr:last-child td {{ border-bottom:none; }}
-    tr:hover td {{ background:#f8fafc; }}
-    .pill {{ display:inline-block; padding:0.2rem 0.6rem; border-radius:999px; font-size:0.75rem; font-weight:600; white-space:nowrap; }}
-    .pill.green {{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }}
-    .pill.yellow {{ background:#fffbeb; color:#92400e; border:1px solid #fde68a; }}
-    .pill.red {{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }}
-    .pill.blue {{ background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }}
+    tr:hover td {{ background:#ffffff; }}
+    .pill {{ display:inline-block; padding:0.2rem 0.65rem; border-radius:999px; font-size:0.74rem; font-weight:700; white-space:nowrap; }}
+    .pill.green {{ background:#e6f4ee; color:#065f46; border:1px solid #86efac; }}
+    .pill.yellow {{ background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }}
+    .pill.red {{ background:#fde8e7; color:#991b1b; border:1px solid #fca5a5; }}
+    .pill.blue {{ background:#0c0c0c; color:#f3f3f1; }}
     @media print {{ body {{ background:#fff; padding:0; }} .tools {{ display:none; }} .top,.card {{ border:none; }} }}
   </style>
 </head>
