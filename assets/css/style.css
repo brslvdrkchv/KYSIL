@@ -394,7 +394,8 @@ a { color: inherit; }
   height: 16px;
   width: auto;
   flex-shrink: 0;
-  opacity: 0.9;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
 }
 
 .topbar-links {
@@ -946,6 +947,8 @@ a { color: inherit; }
   height: 28px;
   width: auto;
   flex-shrink: 0;
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
 }
 
 .crest-meta {
@@ -2603,21 +2606,21 @@ a { color: inherit; }
 .sumvia-footer-wordmark {
   position: relative;
   text-align: center;
-  padding-block: 1.25rem 0.5rem;
+  padding-block: 2.6rem 1.4rem;
   margin-bottom: 1rem;
   user-select: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .sumvia-footer-sun {
   position: absolute;
-  width: clamp(140px, 20vw, 240px);
-  height: clamp(140px, 20vw, 240px);
+  width: clamp(130px, 18vw, 220px);
+  height: clamp(130px, 18vw, 220px);
   border-radius: 50%;
   background: var(--accent-red);
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -52%);
+  transform: translate(-50%, -50%);
   z-index: 0;
 }
 
