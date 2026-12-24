@@ -402,6 +402,7 @@
         <!-- Перемикач вкладок (видимий ТІЛЬКИ Адміністратору) -->
         <div id="admin-role-switcher" class="role-switcher-bar" style="display: none;">
           <button type="button" class="role-switch-btn" data-role="admin">Панель Ради СНТ та акаунти</button>
+          <button type="button" class="role-switch-btn" data-role="directory">📒 Гуртки, старости та керівництво</button>
           <button type="button" class="role-switch-btn" data-role="curator">Звіти кафедр (Куратор)</button>
           <button type="button" class="role-switch-btn" data-role="elder">Кабінет старости гуртка</button>
           <button type="button" class="role-switch-btn" data-role="student">Мій профіль і пароль</button>
@@ -649,10 +650,74 @@
               <div id="issued-cert-result" style="margin-top: 0.85rem;"></div>
             </div>
           </div>
+
+          <!-- ОКРЕМА ПАНЕЛЬ-БАЗА: УСІ ГУРТКИ, СТАРОСТИ, ГОЛОВИ ВІДДІЛІВ ТА КЕРІВНИЦТВО СНТ -->
+          <div id="dash-view-directory" class="role-view">
+            <div class="dash-header-row">
+              <div>
+                <span class="badge-label gold">ЄДИНА БАЗА СТРУКТУРИ ТА КОНТАКТІВ</span>
+                <h2 class="dash-section-title" style="margin-top: 0.3rem;">Гуртки, старости, голови відділів та керівництво</h2>
+                <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 0.25rem;">Будь-яка зміна ПІБ, курсу, контактів чи додавання/видалення гуртка автоматично оновлює каталог і форми вступу на всьому сайті.</p>
+              </div>
+              <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+                <button type="button" class="btn-primary-pill" onclick="openCircleEditor(null)">+ Додати гурток</button>
+                <button type="button" class="btn-doc-download" onclick="openOfficialEditor(null)">+ Додати посадову особу</button>
+              </div>
+            </div>
+
+            <!-- Підвкладки: Гуртки та старости / Керівництво та відділи -->
+            <div class="join-switcher-tabs" style="margin-bottom: 1.25rem;">
+              <button type="button" id="dir-tab-circles" class="join-tab-btn active" onclick="switchDirectoryTab('circles')">🔬 Наукові гуртки та старости (<span id="dir-circles-count">—</span>)</button>
+              <button type="button" id="dir-tab-officials" class="join-tab-btn" onclick="switchDirectoryTab('officials')">🏛️ Рада СНТ, голови відділів та куратори (<span id="dir-officials-count">—</span>)</button>
+            </div>
+
+            <!-- ПІДВКЛАДКА 1: Гуртки та старости -->
+            <div id="dir-panel-circles">
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                <input type="search" id="dir-circles-search" class="form-input" placeholder="Пошук за кафедрою, ПІБ старости, Telegram або базою..." oninput="renderAdminCirclesList()" style="flex: 1; min-width: 240px;">
+                <select id="dir-circles-union-filter" class="form-select" onchange="renderAdminCirclesList()" style="max-width: 280px;">
+                  <option value="all">Усі 8 Спілок</option>
+                  <option value="surgical">Хірургічна спілка</option>
+                  <option value="internal">Спілка внутрішньої медицини</option>
+                  <option value="biomedical">Спілка фундаментальних дисциплін</option>
+                  <option value="diagnostic">Діагностично-лабораторна спілка</option>
+                  <option value="maternal">Педіатрично-акушерська спілка</option>
+                  <option value="mental_public">Психічне здоров’я & Public Health</option>
+                  <option value="dental">Стоматологічний кластер</option>
+                  <option value="pharmacy">Фармацевтичний кластер</option>
+                </select>
+              </div>
+              <div id="admin-circles-list" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
+
+            <!-- ПІДВКЛАДКА 2: Керівництво, голови відділів та куратори -->
+            <div id="dir-panel-officials" style="display: none;">
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                <input type="search" id="dir-officials-search" class="form-input" placeholder="Пошук за ПІБ, посадою, відділом, Telegram або телефоном..." oninput="renderAdminOfficialsList()" style="flex: 1; min-width: 240px;">
+                <select id="dir-officials-cat-filter" class="form-select" onchange="renderAdminOfficialsList()" style="max-width: 260px;">
+                  <option value="all">Усі категорії</option>
+                  <option value="leadership">Рада СНТ (Керівництво)</option>
+                  <option value="department">Голови відділів СНТ</option>
+                  <option value="curator">Куратори Спілок</option>
+                  <option value="other">Інші посадові особи</option>
+                </select>
+              </div>
+              <div id="admin-officials-list" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- МОДАЛЬНЕ ВІКНО РЕДАГУВАННЯ ГУРТКА АБО ПОСАДОВОЇ ОСОБИ -->
+  <dialog id="dir-edit-dialog" class="snt-dialog wide" aria-labelledby="dir-edit-title">
+    <div class="dialog-header">
+      <h3 id="dir-edit-title" class="font-druk" style="font-size: 1.1rem;">Редагування запису</h3>
+      <button type="button" class="dialog-close-btn" onclick="document.getElementById('dir-edit-dialog').close()" aria-label="Закрити">✕</button>
+    </div>
+    <div id="dir-edit-body"></div>
+  </dialog>
 
   <!-- МОДАЛЬНЕ ВІКНО QR-КОДУ ДЛЯ ВХОДУ В БУДЬ-ЯКИЙ АКАУНТ -->
   <dialog id="qr-login-dialog" class="snt-dialog" aria-labelledby="qr-dialog-title">

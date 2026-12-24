@@ -125,6 +125,46 @@ class StoredFile(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
 
+class DirectoryOfficial(Base):
+    __tablename__ = "directory_officials"
+
+    id = Column(Integer, primary_key=True, index=True)
+    category = Column(String(32), index=True, nullable=False)  # leadership | department | curator | other
+    ref_key = Column(String(128), index=True, nullable=True)
+    position_title = Column(String(255), nullable=False)
+    union_name = Column(String(128), nullable=True)
+    full_name = Column(String(255), nullable=False)
+    course_faculty = Column(String(255), nullable=True)
+    telegram_handle = Column(String(128), nullable=True)
+    phone = Column(String(64), nullable=True)
+    email = Column(String(255), nullable=True)
+    notes = Column(Text, nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class CircleDirectory(Base):
+    __tablename__ = "circle_directory"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(128), unique=True, index=True, nullable=False)
+    union_key = Column(String(64), index=True, nullable=False)
+    union_name = Column(String(128), nullable=False)
+    name = Column(String(255), nullable=False)
+    circle_type = Column(String(32), default="СНГ", nullable=False)
+    level = Column(String(128), default="Клінічна практика (4–6 курси)", nullable=False)
+    head_of_dept = Column(String(255), nullable=True)
+    supervisor = Column(String(255), nullable=True)
+    elder_name = Column(String(255), nullable=False)
+    elder_course = Column(String(128), nullable=True)
+    elder_telegram = Column(String(128), nullable=True)
+    elder_phone = Column(String(64), nullable=True)
+    elder_email = Column(String(255), nullable=True)
+    clinical_base = Column(String(255), nullable=True)
+    schedule = Column(String(255), nullable=True)
+    description = Column(Text, nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     # Safe idempotent column migrations for already-created Neon tables

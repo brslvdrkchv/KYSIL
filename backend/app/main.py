@@ -3,7 +3,9 @@ import hashlib
 import hmac
 import html as html_lib
 import io
+import json
 import os
+from pathlib import Path
 import secrets
 from typing import Optional
 from urllib.parse import quote
@@ -22,7 +24,9 @@ from .config import settings
 from .database import (
     Application,
     Certificate,
+    CircleDirectory,
     DepartmentToken,
+    DirectoryOfficial,
     MonthlyReport,
     SessionLocal,
     StoredFile,
@@ -259,10 +263,30 @@ def seed_initial_accounts() -> None:
         db.close()
 
 
+def seed_directory_if_empty() -> None:
+    """Seeds leadership, curators, department heads, and all 68+ circles once from seed_directory.json."""
+    seed_path = Path(__file__).parent / "seed_directory.json"
+    if not seed_path.exists():
+        return
+    data = json.loads(seed_path.read_text(encoding="utf-8"))
+    db = SessionLocal()
+    try:
+        if db.query(DirectoryOfficial).count() == 0:
+            for item in data.get("officials", []):
+                db.add(DirectoryOfficial(**item))
+        if db.query(CircleDirectory).count() == 0:
+            for item in data.get("circles", []):
+                db.add(CircleDirectory(**item))
+        db.commit()
+    finally:
+        db.close()
+
+
 @app.on_event("startup")
 async def on_startup() -> None:
     init_db()
     seed_initial_accounts()
+    seed_directory_if_empty()
     if settings.telegram_bot_token and settings.public_base_url.startswith("https://"):
         webhook_url = f"{settings.public_base_url.rstrip('/')}/api/telegram/webhook"
         try:
@@ -371,6 +395,100 @@ class CertificateCreate(BaseModel):
     credits_hours: Optional[str] = "0.5 ECTS / 15 год."
 
 
+class OfficialUpsert(BaseModel):
+    category: str = "other"  # leadership | department | curator | other
+    ref_key: Optional[str] = None
+    position_title: str
+    union_name: Optional[str] = None
+    full_name: str
+    course_faculty: Optional[str] = None
+    telegram_handle: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class CircleUpsert(BaseModel):
+    slug: Optional[str] = None
+    union_key: str = "surgical"
+    union_name: Optional[str] = None
+    name: str
+    circle_type: str = "СНГ"
+    level: str = "Клінічна практика (4–6 курси)"
+    head_of_dept: Optional[str] = None
+    supervisor: Optional[str] = None
+    elder_name: str
+    elder_course: Optional[str] = None
+    elder_telegram: Optional[str] = "@GurtkyNMU"
+    elder_phone: Optional[str] = None
+    elder_email: Optional[str] = None
+    clinical_base: Optional[str] = None
+    schedule: Optional[str] = "Щомісяця за графіком кафедри"
+    description: Optional[str] = None
+
+
+UNION_NAMES_MAP = {
+    "surgical": "Хірургічна спілка",
+    "internal": "Спілка внутрішньої медицини",
+    "biomedical": "Спілка фундаментальних дисциплін",
+    "diagnostic": "Діагностично-лабораторна спілка",
+    "maternal": "Педіатрично-акушерська спілка",
+    "mental_public": "Спілка психічного здоров’я та Public Health",
+    "dental": "Стоматологічний кластер",
+    "pharmacy": "Фармацевтичний кластер",
+}
+
+OFFICIAL_CAT_LABELS = {
+    "leadership": "Рада СНТ (Керівництво)",
+    "department": "Голова відділу СНТ",
+    "curator": "Куратор Спілки",
+    "other": "Інша посадова особа",
+}
+
+
+def serialize_official(o: DirectoryOfficial) -> dict:
+    return {
+        "id": o.id,
+        "category": o.category,
+        "ref_key": o.ref_key,
+        "position_title": o.position_title,
+        "union_name": o.union_name,
+        "full_name": o.full_name,
+        "course_faculty": o.course_faculty,
+        "telegram_handle": o.telegram_handle,
+        "phone": o.phone,
+        "email": o.email,
+        "notes": o.notes,
+    }
+
+
+def serialize_circle(c: CircleDirectory) -> dict:
+    tg_handle = (c.elder_telegram or "@GurtkyNMU").strip()
+    tg_url = tg_handle if tg_handle.startswith("http") else f"https://t.me/{tg_handle.lstrip('@')}"
+    elder_display = f"{c.elder_name} ({c.elder_course})" if c.elder_course else c.elder_name
+    return {
+        "id": c.id,
+        "slug": c.slug,
+        "union_key": c.union_key,
+        "union_name": c.union_name,
+        "name": c.name,
+        "circle_type": c.circle_type,
+        "level": c.level,
+        "head_of_dept": c.head_of_dept,
+        "supervisor": c.supervisor,
+        "elder_name": c.elder_name,
+        "elder_course": c.elder_course,
+        "elder_display": elder_display,
+        "elder_telegram": tg_handle,
+        "elder_telegram_url": tg_url,
+        "elder_phone": c.elder_phone,
+        "elder_email": c.elder_email,
+        "clinical_base": c.clinical_base,
+        "schedule": c.schedule,
+        "description": c.description,
+    }
+
+
 # ==============================================================================
 # PUBLIC ENDPOINTS (NO LOGIN NEEDED — OPEN FOR ALL VISITORS & APPLICANTS)
 # ==============================================================================
@@ -382,6 +500,30 @@ def health_check():
         "auth_mode": "personal_rbac_accounts",
         "cloud_storage_ready": is_storage_configured(),
         "telegram_bot_ready": bool(settings.telegram_bot_token),
+    }
+
+
+@app.get("/api/public/catalog")
+def public_live_catalog(db: Session = Depends(get_db)):
+    """Public live directory synced from Admin edits: updates circles, elders & department heads across the entire site."""
+    circles = db.query(CircleDirectory).order_by(CircleDirectory.id.asc()).all()
+    officials = db.query(DirectoryOfficial).order_by(DirectoryOfficial.id.asc()).all()
+    return {
+        "circles": [serialize_circle(c) for c in circles],
+        "officials": [
+            {
+                "id": o.id,
+                "category": o.category,
+                "ref_key": o.ref_key,
+                "position_title": o.position_title,
+                "union_name": o.union_name,
+                "full_name": o.full_name,
+                "course_faculty": o.course_faculty,
+                "telegram_handle": o.telegram_handle,
+                "email": o.email,
+            }
+            for o in officials
+        ],
     }
 
 
@@ -784,6 +926,24 @@ def get_readable_database_links(
         },
     ]
     if user.role == "admin":
+        links.insert(
+            0,
+            {
+                "key": "circles",
+                "title": "Реєстр усіх гуртків і старост СНГ",
+                "desc": "Повний перелік кафедр, старост, курсів і контактів (можна додавати та видаляти гуртки)",
+                "url": f"{base}/api/views/circles?token={q}",
+            },
+        )
+        links.insert(
+            0,
+            {
+                "key": "directory",
+                "title": "Контакти керівництва, голів відділів і кураторів",
+                "desc": "ПІБ, посади, курси, Telegram, телефони та пошти всіх посадових осіб СНТ",
+                "url": f"{base}/api/views/directory?token={q}",
+            },
+        )
         links.insert(
             0,
             {
@@ -1346,6 +1506,297 @@ def view_delete_certificate(cert_id: int, token: str = Query(...), db: Session =
     db.delete(cert)
     db.commit()
     return {"deleted": cert_id}
+
+
+# ==============================================================================
+# ADMIN CRUD & READABLE TABLES FOR OFFICIALS + CIRCLES DIRECTORY
+# ==============================================================================
+@app.get("/api/admin/officials")
+def admin_list_officials(
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(DirectoryOfficial).order_by(DirectoryOfficial.category.asc(), DirectoryOfficial.id.asc()).all()
+    return [serialize_official(o) for o in rows]
+
+
+@app.post("/api/admin/officials")
+def admin_create_official(
+    req: OfficialUpsert,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    rec = DirectoryOfficial(**req.model_dump())
+    db.add(rec)
+    db.commit()
+    db.refresh(rec)
+    return {"official": serialize_official(rec)}
+
+
+@app.patch("/api/admin/officials/{official_id}")
+def admin_update_official(
+    official_id: int,
+    req: OfficialUpsert,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    rec = db.query(DirectoryOfficial).filter(DirectoryOfficial.id == official_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Посадову особу не знайдено")
+    for k, v in req.model_dump().items():
+        if k == "ref_key" and v is None:
+            continue
+        setattr(rec, k, v)
+    db.commit()
+    db.refresh(rec)
+    return {"official": serialize_official(rec)}
+
+
+@app.delete("/api/admin/officials/{official_id}")
+def admin_delete_official(
+    official_id: int,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    rec = db.query(DirectoryOfficial).filter(DirectoryOfficial.id == official_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Запис не знайдено")
+    db.delete(rec)
+    db.commit()
+    return {"deleted": official_id}
+
+
+@app.get("/api/admin/circles")
+def admin_list_circles(
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(CircleDirectory).order_by(CircleDirectory.union_key.asc(), CircleDirectory.id.asc()).all()
+    return [serialize_circle(c) for c in rows]
+
+
+@app.post("/api/admin/circles")
+def admin_create_circle(
+    req: CircleUpsert,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    slug = (req.slug or "").strip() or f"{req.union_key}-{secrets.token_hex(3)}"
+    if db.query(CircleDirectory).filter(CircleDirectory.slug == slug).first():
+        slug = f"{slug}-{secrets.token_hex(2)}"
+    data = req.model_dump()
+    data["slug"] = slug
+    data["union_name"] = req.union_name or UNION_NAMES_MAP.get(req.union_key, "Спілка СНТ")
+    rec = CircleDirectory(**data)
+    db.add(rec)
+    db.commit()
+    db.refresh(rec)
+    return {"circle": serialize_circle(rec)}
+
+
+@app.patch("/api/admin/circles/{circle_id}")
+def admin_update_circle(
+    circle_id: int,
+    req: CircleUpsert,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    rec = db.query(CircleDirectory).filter(CircleDirectory.id == circle_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Гурток не знайдено")
+    data = req.model_dump()
+    data.pop("slug", None)
+    data["union_name"] = req.union_name or UNION_NAMES_MAP.get(req.union_key, rec.union_name)
+    for k, v in data.items():
+        setattr(rec, k, v)
+    db.commit()
+    db.refresh(rec)
+    return {"circle": serialize_circle(rec)}
+
+
+@app.delete("/api/admin/circles/{circle_id}")
+def admin_delete_circle(
+    circle_id: int,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    rec = db.query(CircleDirectory).filter(CircleDirectory.id == circle_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Гурток не знайдено")
+    db.delete(rec)
+    db.commit()
+    return {"deleted": circle_id}
+
+
+@app.get("/api/views/directory", response_class=HTMLResponse)
+def view_officials_table(token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    items = db.query(DirectoryOfficial).order_by(DirectoryOfficial.category.asc(), DirectoryOfficial.id.asc()).all()
+    rows = []
+    for o in items:
+        cat_lbl = OFFICIAL_CAT_LABELS.get(o.category, o.category)
+        contacts = " • ".join(x for x in [o.telegram_handle, o.phone, o.email] if x) or "—"
+        rows.append(
+            f"<tr>"
+            f'<td><span class="pill blue">{html_lib.escape(cat_lbl)}</span></td>'
+            f"<td><strong>{html_lib.escape(o.full_name)}</strong><br><small style='color:#5f5f5d'>{html_lib.escape(o.course_faculty or '')}</small></td>"
+            f"<td>{html_lib.escape(o.position_title)}</td>"
+            f"<td>{html_lib.escape(contacts)}</td>"
+            f"<td>{html_lib.escape(o.notes or '—')}</td>"
+            f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'directory\', {o.id}, \'{html_lib.escape(o.full_name)}\')">🗑️ Видалити</button></div></td>'
+            f"</tr>"
+        )
+    add_form = """
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'directory')">
+        <div class="add-grid">
+          <div class="add-field"><label>Категорія *</label>
+            <select name="category">
+              <option value="department">Голова відділу СНТ</option>
+              <option value="curator">Куратор Спілки</option>
+              <option value="leadership">Рада СНТ (Керівництво)</option>
+              <option value="other">Інша посадова особа</option>
+            </select>
+          </div>
+          <div class="add-field"><label>ПІБ *</label><input name="full_name" required placeholder="Коваленко Олена"></div>
+          <div class="add-field"><label>Посада / Відділ *</label><input name="position_title" required placeholder="Керівник медіавідділу"></div>
+          <div class="add-field"><label>Курс і факультет</label><input name="course_faculty" placeholder="4 курс, Мед. №1"></div>
+          <div class="add-field"><label>Telegram</label><input name="telegram_handle" placeholder="@username"></div>
+          <div class="add-field"><label>Телефон</label><input name="phone" placeholder="+380..."></div>
+          <div class="add-field"><label>Email</label><input name="email" placeholder="name@nmu.ua"></div>
+          <div class="add-field"><label>Примітка</label><input name="notes" placeholder="Додаткова інформація"></div>
+        </div>
+        <button type="submit" class="btn primary">Додати особу</button>
+      </form>
+    </div>"""
+    return _render_readable_table_html(
+        "Контакти керівництва, голів відділів та кураторів СНТ",
+        "Усі посадові особи СНТ ім. О.А. Киселя (редагування доступне в Адмін-панелі)",
+        ["Категорія", "ПІБ та курс", "Посада / Відділ", "Контакти (TG / Тел / Email)", "Примітка", "Дії"],
+        "".join(rows),
+        len(items),
+        add_form_html=add_form,
+        token=token,
+    )
+
+
+@app.post("/api/views/directory")
+async def view_add_official(request: Request, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    data = await request.json()
+    rec = DirectoryOfficial(
+        category=data.get("category") or "other",
+        position_title=(data.get("position_title") or "").strip(),
+        full_name=(data.get("full_name") or "").strip(),
+        course_faculty=(data.get("course_faculty") or "").strip() or None,
+        telegram_handle=(data.get("telegram_handle") or "").strip() or None,
+        phone=(data.get("phone") or "").strip() or None,
+        email=(data.get("email") or "").strip() or None,
+        notes=(data.get("notes") or "").strip() or None,
+    )
+    db.add(rec)
+    db.commit()
+    return {"id": rec.id}
+
+
+@app.delete("/api/views/directory/{official_id}")
+def view_delete_official(official_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    rec = db.query(DirectoryOfficial).filter(DirectoryOfficial.id == official_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Запис не знайдено")
+    db.delete(rec)
+    db.commit()
+    return {"deleted": official_id}
+
+
+@app.get("/api/views/circles", response_class=HTMLResponse)
+def view_circles_table(token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    items = db.query(CircleDirectory).order_by(CircleDirectory.union_name.asc(), CircleDirectory.id.asc()).all()
+    rows = []
+    for c in items:
+        contacts = " • ".join(x for x in [c.elder_telegram, c.elder_phone, c.elder_email] if x) or "—"
+        rows.append(
+            f"<tr>"
+            f'<td><span class="pill blue">{html_lib.escape(c.union_name)}</span></td>'
+            f"<td><strong>{html_lib.escape(c.name)}</strong><br><small style='color:#5f5f5d'>{html_lib.escape(c.clinical_base or '')}</small></td>"
+            f"<td><strong>{html_lib.escape(c.elder_name)}</strong><br><small style='color:#5f5f5d'>{html_lib.escape(c.elder_course or '')}</small></td>"
+            f"<td>{html_lib.escape(contacts)}</td>"
+            f"<td>{html_lib.escape(c.supervisor or '—')}</td>"
+            f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'circles\', {c.id}, \'{html_lib.escape(c.name)}\')">🗑️ Видалити</button></div></td>'
+            f"</tr>"
+        )
+    add_form = """
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'circles')">
+        <div class="add-grid">
+          <div class="add-field"><label>Спілка *</label>
+            <select name="union_key">
+              <option value="surgical">Хірургічна спілка</option>
+              <option value="internal">Спілка внутрішньої медицини</option>
+              <option value="biomedical">Спілка фундаментальних дисциплін</option>
+              <option value="diagnostic">Діагностично-лабораторна спілка</option>
+              <option value="maternal">Педіатрично-акушерська спілка</option>
+              <option value="mental_public">Психічне здоров’я & Public Health</option>
+              <option value="dental">Стоматологічний кластер</option>
+              <option value="pharmacy">Фармацевтичний кластер</option>
+            </select>
+          </div>
+          <div class="add-field"><label>Назва кафедри / гуртка *</label><input name="name" required placeholder="Кафедра ..."></div>
+          <div class="add-field"><label>ПІБ старости *</label><input name="elder_name" required placeholder="Мельник Андрій"></div>
+          <div class="add-field"><label>Курс і факультет старости</label><input name="elder_course" placeholder="5 курс, Мед. №1"></div>
+          <div class="add-field"><label>Telegram старости</label><input name="elder_telegram" placeholder="@username"></div>
+          <div class="add-field"><label>Телефон старости</label><input name="elder_phone" placeholder="+380..."></div>
+          <div class="add-field"><label>Науковий керівник</label><input name="supervisor" placeholder="доц. ..."></div>
+          <div class="add-field"><label>Клінічна база</label><input name="clinical_base" placeholder="КМКЛ №..."></div>
+        </div>
+        <button type="submit" class="btn primary">Додати гурток у каталог</button>
+      </form>
+    </div>"""
+    return _render_readable_table_html(
+        "Реєстр усіх наукових гуртків (СНГ) та старост кафедр",
+        "Зміни в цій базі автоматично оновлюють каталог та форми вступу на всьому сайті",
+        ["Спілка", "Кафедра / Гурток", "Староста та курс", "Контакти старости", "Науковий керівник", "Дії"],
+        "".join(rows),
+        len(items),
+        add_form_html=add_form,
+        token=token,
+    )
+
+
+@app.post("/api/views/circles")
+async def view_add_circle(request: Request, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    data = await request.json()
+    uk = data.get("union_key") or "surgical"
+    rec = CircleDirectory(
+        slug=f"{uk}-{secrets.token_hex(3)}",
+        union_key=uk,
+        union_name=UNION_NAMES_MAP.get(uk, "Спілка СНТ"),
+        name=(data.get("name") or "").strip(),
+        elder_name=(data.get("elder_name") or "").strip(),
+        elder_course=(data.get("elder_course") or "").strip() or None,
+        elder_telegram=(data.get("elder_telegram") or "@GurtkyNMU").strip(),
+        elder_phone=(data.get("elder_phone") or "").strip() or None,
+        supervisor=(data.get("supervisor") or "").strip() or None,
+        clinical_base=(data.get("clinical_base") or "").strip() or None,
+        schedule="Щомісяця за графіком кафедри",
+    )
+    db.add(rec)
+    db.commit()
+    return {"id": rec.id}
+
+
+@app.delete("/api/views/circles/{circle_id}")
+def view_delete_circle(circle_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    rec = db.query(CircleDirectory).filter(CircleDirectory.id == circle_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Гурток не знайдено")
+    db.delete(rec)
+    db.commit()
+    return {"deleted": circle_id}
 
 
 @app.patch("/api/admin/users/{user_id}")

@@ -1107,6 +1107,15 @@ const ROLE_LABELS = {
 
 let currentCabinetUser = null;
 let cachedAdminUsers = [];
+let cachedAdminCircles = [];
+let cachedAdminOfficials = [];
+
+const OFFICIAL_CAT_UK = {
+  leadership: 'Рада СНТ (Керівництво)',
+  department: 'Голова відділу СНТ',
+  curator: 'Куратор Спілки',
+  other: 'Інша посадова особа'
+};
 
 function escHtml(str) {
   return String(str ?? '')
@@ -1436,7 +1445,7 @@ async function refreshCabinetData() {
     } catch (_) {}
   }
 
-  // Admin: Personal accounts table
+  // Admin: Personal accounts table + Circles & Officials directory
   if (role === 'admin') {
     try {
       const users = await apiRequest('/admin/users');
@@ -1445,6 +1454,256 @@ async function refreshCabinetData() {
       if (kpiUsers) kpiUsers.textContent = String(users.length);
       renderAdminUsersList(users);
     } catch (_) {}
+
+    try {
+      const [circles, officials] = await Promise.all([
+        apiRequest('/admin/circles'),
+        apiRequest('/admin/officials')
+      ]);
+      cachedAdminCircles = circles || [];
+      cachedAdminOfficials = officials || [];
+      const cCnt = document.getElementById('dir-circles-count');
+      const oCnt = document.getElementById('dir-officials-count');
+      if (cCnt) cCnt.textContent = String(cachedAdminCircles.length);
+      if (oCnt) oCnt.textContent = String(cachedAdminOfficials.length);
+      renderAdminCirclesList();
+      renderAdminOfficialsList();
+    } catch (_) {}
+  }
+}
+
+function switchDirectoryTab(tab) {
+  const cBtn = document.getElementById('dir-tab-circles');
+  const oBtn = document.getElementById('dir-tab-officials');
+  const cPanel = document.getElementById('dir-panel-circles');
+  const oPanel = document.getElementById('dir-panel-officials');
+  if (cBtn) cBtn.classList.toggle('active', tab === 'circles');
+  if (oBtn) oBtn.classList.toggle('active', tab === 'officials');
+  if (cPanel) cPanel.style.display = tab === 'circles' ? 'block' : 'none';
+  if (oPanel) oPanel.style.display = tab === 'officials' ? 'block' : 'none';
+}
+
+function renderAdminCirclesList() {
+  const box = document.getElementById('admin-circles-list');
+  if (!box) return;
+  const q = (document.getElementById('dir-circles-search')?.value || '').trim().toLowerCase();
+  const uf = document.getElementById('dir-circles-union-filter')?.value || 'all';
+  const filtered = cachedAdminCircles.filter((c) => {
+    if (uf !== 'all' && c.union_key !== uf) return false;
+    if (!q) return true;
+    return [c.name, c.union_name, c.elder_name, c.elder_course, c.elder_telegram, c.elder_phone, c.supervisor, c.clinical_base]
+      .filter(Boolean).join(' ').toLowerCase().includes(q);
+  });
+  if (!filtered.length) {
+    box.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-muted);">Гуртків за вашим фільтром не знайдено.</div>';
+    return;
+  }
+  box.innerHTML = filtered.map((c) => `
+    <div style="padding: 0.9rem 1.05rem; border-radius: var(--radius-sm); background: var(--bg-surface); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 240px;">
+        <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.2rem;">
+          <span class="circle-cat-badge">${escHtml(c.union_name)}</span>
+          <strong style="color: var(--text-primary); font-size: 0.94rem;">${escHtml(c.name)}</strong>
+        </div>
+        <div style="font-size: 0.83rem; color: var(--text-secondary);">
+          Староста: <strong>${escHtml(c.elder_name)}</strong>${c.elder_course ? ` (${escHtml(c.elder_course)})` : ''}
+          ${c.elder_telegram ? ` • TG: <code>${escHtml(c.elder_telegram)}</code>` : ''}
+          ${c.elder_phone ? ` • Тел: ${escHtml(c.elder_phone)}` : ''}
+          ${c.elder_email ? ` • ${escHtml(c.elder_email)}` : ''}
+        </div>
+        <div style="font-size: 0.77rem; color: var(--text-muted); margin-top: 0.15rem;">
+          ${c.supervisor ? `Керівник: ${escHtml(c.supervisor)}` : ''}${c.clinical_base ? ` • База: ${escHtml(c.clinical_base)}` : ''}
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        <button type="button" class="btn-doc-download" style="padding: 0.34rem 0.7rem; font-size: 0.75rem;" onclick="openCircleEditor(${c.id})">✏️ Редагувати</button>
+        <button type="button" class="btn-doc-download" style="padding: 0.34rem 0.7rem; font-size: 0.75rem; color: var(--accent-red);" onclick="deleteAdminCircle(${c.id}, '${escHtml(c.name)}')">🗑️ Видалити</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdminOfficialsList() {
+  const box = document.getElementById('admin-officials-list');
+  if (!box) return;
+  const q = (document.getElementById('dir-officials-search')?.value || '').trim().toLowerCase();
+  const cf = document.getElementById('dir-officials-cat-filter')?.value || 'all';
+  const filtered = cachedAdminOfficials.filter((o) => {
+    if (cf !== 'all' && o.category !== cf) return false;
+    if (!q) return true;
+    return [o.full_name, o.position_title, o.course_faculty, o.union_name, o.telegram_handle, o.phone, o.email, o.notes]
+      .filter(Boolean).join(' ').toLowerCase().includes(q);
+  });
+  if (!filtered.length) {
+    box.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-muted);">Посадових осіб за вашим фільтром не знайдено.</div>';
+    return;
+  }
+  box.innerHTML = filtered.map((o) => `
+    <div style="padding: 0.9rem 1.05rem; border-radius: var(--radius-sm); background: var(--bg-surface); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 240px;">
+        <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.2rem;">
+          <span class="circle-cat-badge">${escHtml(OFFICIAL_CAT_UK[o.category] || o.category)}</span>
+          <strong style="color: var(--text-primary); font-size: 0.95rem;">${escHtml(o.full_name)}</strong>
+          ${o.course_faculty ? `<span style="font-size: 0.78rem; color: var(--text-muted);">(${escHtml(o.course_faculty)})</span>` : ''}
+        </div>
+        <div style="font-size: 0.83rem; color: var(--text-secondary);">${escHtml(o.position_title)}</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem;">
+          ${[o.telegram_handle ? 'TG: ' + o.telegram_handle : '', o.phone ? 'Тел: ' + o.phone : '', o.email || ''].filter(Boolean).map(escHtml).join(' • ') || 'Контакти не вказано'}
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        <button type="button" class="btn-doc-download" style="padding: 0.34rem 0.7rem; font-size: 0.75rem;" onclick="openOfficialEditor(${o.id})">✏️ Редагувати</button>
+        <button type="button" class="btn-doc-download" style="padding: 0.34rem 0.7rem; font-size: 0.75rem; color: var(--accent-red);" onclick="deleteAdminOfficial(${o.id}, '${escHtml(o.full_name)}')">🗑️ Видалити</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openCircleEditor(circleId) {
+  const dlg = document.getElementById('dir-edit-dialog');
+  const title = document.getElementById('dir-edit-title');
+  const body = document.getElementById('dir-edit-body');
+  if (!dlg || !body) return;
+  const c = circleId ? cachedAdminCircles.find((x) => x.id === circleId) : null;
+  if (title) title.textContent = c ? `Редагувати гурток: ${c.name}` : 'Додати новий науковий гурток (СНГ)';
+
+  const unions = [
+    ['surgical', 'Хірургічна спілка'],
+    ['internal', 'Спілка внутрішньої медицини'],
+    ['biomedical', 'Спілка фундаментальних дисциплін'],
+    ['diagnostic', 'Діагностично-лабораторна спілка'],
+    ['maternal', 'Педіатрично-акушерська спілка'],
+    ['mental_public', 'Спілка психічного здоров’я та Public Health'],
+    ['dental', 'Стоматологічний кластер'],
+    ['pharmacy', 'Фармацевтичний кластер']
+  ];
+  const uOpts = unions.map(([k, lbl]) => `<option value="${k}" ${(c?.union_key || 'surgical') === k ? 'selected' : ''}>${lbl}</option>`).join('');
+
+  body.innerHTML = `
+    <form onsubmit="saveAdminCircle(event, ${c ? c.id : 'null'})">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Галузева Спілка *</label><select name="union_key" class="form-select">${uOpts}</select></div>
+        <div class="form-group"><label class="form-label">Назва кафедри / гуртка *</label><input name="name" class="form-input" value="${escHtml(c?.name || '')}" required placeholder="Кафедра ..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">ПІБ старости *</label><input name="elder_name" class="form-input" value="${escHtml(c?.elder_name || '')}" required placeholder="Олійник Марія"></div>
+        <div class="form-group"><label class="form-label">Курс і факультет старости</label><input name="elder_course" class="form-input" value="${escHtml(c?.elder_course || '')}" placeholder="5 курс, Мед. №1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Telegram старости</label><input name="elder_telegram" class="form-input" value="${escHtml(c?.elder_telegram || '@GurtkyNMU')}" placeholder="@username"></div>
+        <div class="form-group"><label class="form-label">Телефон старости</label><input name="elder_phone" class="form-input" value="${escHtml(c?.elder_phone || '')}" placeholder="+380..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email старости</label><input name="elder_email" class="form-input" value="${escHtml(c?.elder_email || '')}" placeholder="name@nmu.ua"></div>
+        <div class="form-group"><label class="form-label">Тип і рівень курсів</label><input name="level" class="form-input" value="${escHtml(c?.level || 'Клінічна практика (4–6 курси)')}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Завідувач кафедри</label><input name="head_of_dept" class="form-input" value="${escHtml(c?.head_of_dept || '')}"></div>
+        <div class="form-group"><label class="form-label">Науковий керівник СНГ</label><input name="supervisor" class="form-input" value="${escHtml(c?.supervisor || '')}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Клінічна / навчальна база</label><input name="clinical_base" class="form-input" value="${escHtml(c?.clinical_base || '')}"></div>
+        <div class="form-group"><label class="form-label">Графік засідань</label><input name="schedule" class="form-input" value="${escHtml(c?.schedule || 'Щомісяця за графіком кафедри')}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Короткий опис напряму</label><textarea name="description" class="form-textarea" rows="2">${escHtml(c?.description || '')}</textarea></div>
+      <button type="submit" class="btn-submit-form">${c ? 'Зберегти зміни гуртка' : '+ Додати гурток на сайт'}</button>
+    </form>
+  `;
+  dlg.showModal();
+}
+
+async function saveAdminCircle(e, circleId) {
+  e.preventDefault();
+  const payload = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    if (circleId) {
+      await apiRequest(`/admin/circles/${circleId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      showToast('Дані гуртка та старости оновлено на всьому сайті!');
+    } else {
+      await apiRequest('/admin/circles', { method: 'POST', body: JSON.stringify(payload) });
+      showToast('Новий гурток додано до каталогу сайту!');
+    }
+    document.getElementById('dir-edit-dialog')?.close();
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function deleteAdminCircle(circleId, name) {
+  if (!window.confirm(`Видалити гурток «${name}» із каталогу сайту назавжди?`)) return;
+  try {
+    await apiRequest(`/admin/circles/${circleId}`, { method: 'DELETE' });
+    showToast(`Гурток «${name}» видалено.`);
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+function openOfficialEditor(officialId) {
+  const dlg = document.getElementById('dir-edit-dialog');
+  const title = document.getElementById('dir-edit-title');
+  const body = document.getElementById('dir-edit-body');
+  if (!dlg || !body) return;
+  const o = officialId ? cachedAdminOfficials.find((x) => x.id === officialId) : null;
+  if (title) title.textContent = o ? `Редагувати: ${o.full_name}` : 'Додати посадову особу СНТ';
+
+  const cats = Object.entries(OFFICIAL_CAT_UK)
+    .map(([k, lbl]) => `<option value="${k}" ${(o?.category || 'department') === k ? 'selected' : ''}>${lbl}</option>`)
+    .join('');
+
+  body.innerHTML = `
+    <form onsubmit="saveAdminOfficial(event, ${o ? o.id : 'null'})">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Категорія *</label><select name="category" class="form-select">${cats}</select></div>
+        <div class="form-group"><label class="form-label">ПІБ *</label><input name="full_name" class="form-input" value="${escHtml(o?.full_name || '')}" required placeholder="Мельник Дарина"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Посада / Відділ *</label><input name="position_title" class="form-input" value="${escHtml(o?.position_title || '')}" required placeholder="Керівник прес-служби та медіавідділу СНТ"></div>
+        <div class="form-group"><label class="form-label">Курс і факультет</label><input name="course_faculty" class="form-input" value="${escHtml(o?.course_faculty || '')}" placeholder="3 курс, Мед. №2"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Telegram</label><input name="telegram_handle" class="form-input" value="${escHtml(o?.telegram_handle || '@sntnmu')}" placeholder="@username"></div>
+        <div class="form-group"><label class="form-label">Телефон</label><input name="phone" class="form-input" value="${escHtml(o?.phone || '')}" placeholder="+380..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label><input name="email" class="form-input" value="${escHtml(o?.email || 'snt.bogomolets@gmail.com')}" placeholder="name@nmu.ua"></div>
+        <div class="form-group"><label class="form-label">Спілка / Підрозділ</label><input name="union_name" class="form-input" value="${escHtml(o?.union_name || '')}" placeholder="Відділи Активу СНТ"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Примітка</label><textarea name="notes" class="form-textarea" rows="2">${escHtml(o?.notes || '')}</textarea></div>
+      <button type="submit" class="btn-submit-form">${o ? 'Зберегти зміни' : '+ Додати в базу'}</button>
+    </form>
+  `;
+  dlg.showModal();
+}
+
+async function saveAdminOfficial(e, officialId) {
+  e.preventDefault();
+  const payload = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    if (officialId) {
+      await apiRequest(`/admin/officials/${officialId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      showToast('Дані посадової особи оновлено!');
+    } else {
+      await apiRequest('/admin/officials', { method: 'POST', body: JSON.stringify(payload) });
+      showToast('Посадову особу додано в базу!');
+    }
+    document.getElementById('dir-edit-dialog')?.close();
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function deleteAdminOfficial(officialId, fullName) {
+  if (!window.confirm(`Видалити «${fullName}» з бази посадових осіб?`)) return;
+  try {
+    await apiRequest(`/admin/officials/${officialId}`, { method: 'DELETE' });
+    showToast(`Запис «${fullName}» видалено.`);
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
   }
 }
 
@@ -1790,7 +2049,65 @@ function initSumviaCountdown() {
 document.addEventListener('DOMContentLoaded', () => {
   initSumviaCountdown();
   initSumviaMotion();
+  syncLivePublicCatalog();
 });
+
+/* Live sync of Circles & Department Heads from backend so Admin edits reflect site-wide */
+async function syncLivePublicCatalog() {
+  try {
+    const res = await fetch(`${SNT_API_BASE}/public/catalog`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (Array.isArray(data.circles) && data.circles.length && typeof SNT_CIRCLES !== 'undefined') {
+      SNT_CIRCLES.length = 0;
+      data.circles.forEach((c) => {
+        SNT_CIRCLES.push({
+          id: c.slug,
+          union: c.union_key,
+          unionName: c.union_name,
+          name: c.name,
+          type: c.circle_type || 'СНГ',
+          level: c.level || 'Клінічна практика (4–6 курси)',
+          head: c.head_of_dept || '',
+          supervisor: c.supervisor || '',
+          elder: c.elder_display || c.elder_name,
+          elderTelegram: c.elder_telegram_url || 'https://t.me/GurtkyNMU',
+          base: c.clinical_base || '',
+          schedule: c.schedule || 'Щомісяця за графіком кафедри',
+          desc: c.description || ''
+        });
+      });
+    }
+
+    if (Array.isArray(data.officials) && typeof SNT_DEPARTMENTS !== 'undefined') {
+      data.officials
+        .filter((o) => o.category === 'department' && o.ref_key)
+        .forEach((o) => {
+          const dept = SNT_DEPARTMENTS.find((d) => d.id === o.ref_key);
+          if (dept) {
+            dept.headPerson = o.course_faculty ? `${o.full_name} (${o.course_faculty})` : o.full_name;
+            if (o.telegram_handle) {
+              dept.headHandle = o.telegram_handle.startsWith('@') ? o.telegram_handle : '@' + o.telegram_handle.replace(/^https?:\/\/t\.me\//, '');
+              dept.headTelegram = `https://t.me/${dept.headHandle.replace(/^@/, '')}`;
+            }
+            if (o.email) dept.headEmail = o.email;
+          }
+        });
+    }
+
+    // Re-render live catalog, circle profile, or join selects if present on the current page
+    if (typeof initCirclesCatalog === 'function' && document.getElementById('circles-grid')) {
+      initCirclesCatalog();
+    }
+    if (typeof initSingleCirclePage === 'function' && document.getElementById('circle-profile-root')) {
+      initSingleCirclePage();
+    }
+    if (typeof initDualRegistrationPage === 'function' && document.getElementById('join-page-root')) {
+      initDualRegistrationPage();
+    }
+  } catch (_) {}
+}
 
 /* ==========================================================================
    12. SUMVIA MOTION ENGINE (SCROLL PROGRESS, STAGGER REVEAL, LIVE COUNTERS)
@@ -1906,6 +2223,15 @@ window.openUserQrModal = openUserQrModal;
 window.toggleUserActive = toggleUserActive;
 window.resetUserPassword = resetUserPassword;
 window.deleteUserAccount = deleteUserAccount;
+window.switchDirectoryTab = switchDirectoryTab;
+window.renderAdminCirclesList = renderAdminCirclesList;
+window.renderAdminOfficialsList = renderAdminOfficialsList;
+window.openCircleEditor = openCircleEditor;
+window.saveAdminCircle = saveAdminCircle;
+window.deleteAdminCircle = deleteAdminCircle;
+window.openOfficialEditor = openOfficialEditor;
+window.saveAdminOfficial = saveAdminOfficial;
+window.deleteAdminOfficial = deleteAdminOfficial;
 window.issueQrCertificate = issueQrCertificate;
 window.uploadAnnualPlanFile = uploadAnnualPlanFile;
 window.exportSummaryExcel = exportSummaryExcel;
