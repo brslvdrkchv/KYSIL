@@ -796,9 +796,22 @@ def get_readable_database_links(
     return {"links": links, "expires_days": 7}
 
 
-def _render_readable_table_html(title: str, subtitle: str, columns: list[str], rows_html: str, count: int) -> str:
-    th_html = "".join(f"<th>{html_lib.escape(c)}</th>" for c in columns)
-    body_html = rows_html or f'<tr><td colspan="{len(columns)}" style="text-align:center;color:#64748b;padding:2rem;">Записів поки немає</td></tr>'
+def _render_readable_table_html(
+    title: str,
+    subtitle: str,
+    columns: list[str],
+    rows_html: str,
+    count: int,
+    add_form_html: str = "",
+    token: str = "",
+) -> str:
+    th_html = "".join(
+        f'<th class="{"no-print" if c == "Дії" else ""}">{html_lib.escape(c)}</th>'
+        for c in columns
+    )
+    body_html = rows_html or f'<tr><td colspan="{len(columns)}" style="text-align:center;color:#5f5f5d;padding:2rem;">Записів поки немає</td></tr>'
+    add_btn = '<button type="button" class="btn" onclick="toggleAddPanel()">+ Додати вручну</button>' if add_form_html else ""
+    safe_tok_js = token.replace("\\", "\\\\").replace("'", "\\'")
     return f"""<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -810,25 +823,36 @@ def _render_readable_table_html(title: str, subtitle: str, columns: list[str], r
     * {{ box-sizing: border-box; }}
     body {{ margin:0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); padding: 1.5rem; }}
     .wrap {{ max-width: 1260px; margin: 0 auto; }}
-    .top {{ background:var(--ink); color:#f3f3f1; border-radius:24px; padding:1.5rem 1.75rem; margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }}
-    h1 {{ margin:0 0 0.25rem; font-size:1.45rem; text-transform:uppercase; letter-spacing:-0.01em; }}
-    .sub {{ margin:0; color:#9b9b99; font-size:0.88rem; }}
-    .tools {{ display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }}
-    input.search {{ padding:0.58rem 1rem; border:1px solid rgba(243,243,241,0.22); background:#1b1b1b; color:#f3f3f1; border-radius:999px; font-size:0.86rem; min-width:240px; }}
-    .btn {{ padding:0.58rem 1.1rem; border-radius:999px; border:1px solid rgba(12,12,12,0.25); background:#f3f3f1; color:var(--ink); font-weight:700; font-size:0.8rem; text-transform:uppercase; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; }}
+    .top {{ background:var(--ink); color:#f3f3f1; border-radius:24px; padding:1.45rem 1.75rem; margin-bottom:1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }}
+    h1 {{ margin:0 0 0.25rem; font-size:1.4rem; text-transform:uppercase; letter-spacing:-0.01em; }}
+    .sub {{ margin:0; color:#9b9b99; font-size:0.86rem; }}
+    .tools {{ display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center; }}
+    input.search {{ padding:0.55rem 1rem; border:1px solid rgba(243,243,241,0.22); background:#1b1b1b; color:#f3f3f1; border-radius:999px; font-size:0.84rem; min-width:210px; }}
+    .btn {{ padding:0.52rem 1rem; border-radius:999px; border:1px solid rgba(12,12,12,0.25); background:#f3f3f1; color:var(--ink); font-weight:700; font-size:0.76rem; text-transform:uppercase; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; white-space:nowrap; }}
+    .btn:hover {{ background:#ffffff; }}
     .btn.primary {{ background:var(--red); border-color:var(--red); color:#f3f3f1; }}
+    .btn.primary:hover {{ background:#b80f08; }}
+    .btn.danger {{ background:#fde8e7; border-color:#fca5a5; color:#991b1b; padding:0.36rem 0.72rem; font-size:0.72rem; }}
+    .btn.danger:hover {{ background:#e3140c; border-color:#e3140c; color:#fff; }}
+    .btn.sm {{ padding:0.36rem 0.72rem; font-size:0.72rem; }}
+    .add-panel {{ display:none; background:var(--card); border:2px solid var(--ink); border-radius:20px; padding:1.35rem 1.5rem; margin-bottom:1.15rem; }}
+    .add-panel.open {{ display:block; }}
+    .add-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.75rem; margin-bottom:0.9rem; }}
+    .add-field label {{ display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--muted); margin-bottom:0.25rem; }}
+    .add-field input, .add-field select {{ width:100%; padding:0.55rem 0.8rem; border:1px solid rgba(12,12,12,0.25); border-radius:10px; background:#fff; color:var(--ink); font-size:0.86rem; font-family:inherit; }}
     .card {{ background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:auto; }}
-    table {{ width:100%; border-collapse:collapse; font-size:0.87rem; }}
-    th {{ text-align:left; background:#c2c2c0; color:#0c0c0c; font-weight:700; text-transform:uppercase; font-size:0.76rem; letter-spacing:0.04em; padding:0.9rem 1rem; border-bottom:1px solid var(--line); white-space:nowrap; }}
-    td {{ padding:0.85rem 1rem; border-bottom:1px solid var(--line); vertical-align:top; }}
+    table {{ width:100%; border-collapse:collapse; font-size:0.86rem; }}
+    th {{ text-align:left; background:#c2c2c0; color:#0c0c0c; font-weight:700; text-transform:uppercase; font-size:0.74rem; letter-spacing:0.04em; padding:0.88rem 0.95rem; border-bottom:1px solid var(--line); white-space:nowrap; }}
+    td {{ padding:0.82rem 0.95rem; border-bottom:1px solid var(--line); vertical-align:middle; }}
     tr:last-child td {{ border-bottom:none; }}
     tr:hover td {{ background:#ffffff; }}
-    .pill {{ display:inline-block; padding:0.2rem 0.65rem; border-radius:999px; font-size:0.74rem; font-weight:700; white-space:nowrap; }}
+    .actions-cell {{ display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center; }}
+    .pill {{ display:inline-block; padding:0.2rem 0.62rem; border-radius:999px; font-size:0.73rem; font-weight:700; white-space:nowrap; }}
     .pill.green {{ background:#e6f4ee; color:#065f46; border:1px solid #86efac; }}
     .pill.yellow {{ background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }}
     .pill.red {{ background:#fde8e7; color:#991b1b; border:1px solid #fca5a5; }}
     .pill.blue {{ background:#0c0c0c; color:#f3f3f1; }}
-    @media print {{ body {{ background:#fff; padding:0; }} .tools {{ display:none; }} .top,.card {{ border:none; }} }}
+    @media print {{ body {{ background:#fff; padding:0; }} .tools, .add-panel, .no-print {{ display:none !important; }} .top,.card {{ border:none; }} }}
   </style>
 </head>
 <body>
@@ -836,13 +860,15 @@ def _render_readable_table_html(title: str, subtitle: str, columns: list[str], r
     <div class="top">
       <div>
         <h1>{html_lib.escape(title)}</h1>
-        <p class="sub">{html_lib.escape(subtitle)} • Усього записів: <strong>{count}</strong></p>
+        <p class="sub">{html_lib.escape(subtitle)} • Усього записів: <strong id="row-count">{count}</strong></p>
       </div>
       <div class="tools">
         <input type="search" class="search" id="tbl-search" placeholder="Пошук по таблиці..." oninput="filterRows(this.value)">
-        <button type="button" class="btn primary" onclick="window.print()">🖨️ Друкувати / Зберегти PDF</button>
+        {add_btn}
+        <button type="button" class="btn primary" onclick="window.print()">🖨️ Друкувати / PDF</button>
       </div>
     </div>
+    {add_form_html}
     <div class="card">
       <table>
         <thead><tr>{th_html}</tr></thead>
@@ -851,11 +877,55 @@ def _render_readable_table_html(title: str, subtitle: str, columns: list[str], r
     </div>
   </div>
   <script>
+    const VIEW_TOKEN = '{safe_tok_js}';
+    function toggleAddPanel() {{
+      const p = document.getElementById('add-panel');
+      if (p) p.classList.toggle('open');
+    }}
     function filterRows(q) {{
       const s = q.trim().toLowerCase();
       document.querySelectorAll('#tbl-body tr').forEach(tr => {{
         tr.style.display = tr.textContent.toLowerCase().includes(s) ? '' : 'none';
       }});
+    }}
+    async function deleteRecord(kind, id, label) {{
+      if (!confirm('Видалити запис «' + label + '» назавжди?')) return;
+      const res = await fetch(`/api/views/${{kind}}/${{id}}?token=${{encodeURIComponent(VIEW_TOKEN)}}`, {{ method: 'DELETE' }});
+      if (!res.ok) {{
+        const t = await res.text();
+        alert('Помилка видалення: ' + t);
+        return;
+      }}
+      location.reload();
+    }}
+    async function submitAddForm(e, kind) {{
+      e.preventDefault();
+      const form = e.target;
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) {{ btn.disabled = true; btn.textContent = 'Зберігаємо...'; }}
+      try {{
+        let res;
+        if (kind === 'files') {{
+          const fd = new FormData(form);
+          res = await fetch(`/api/views/files?token=${{encodeURIComponent(VIEW_TOKEN)}}`, {{ method: 'POST', body: fd }});
+        }} else {{
+          const fd = new FormData(form);
+          const payload = Object.fromEntries(fd.entries());
+          res = await fetch(`/api/views/${{kind}}?token=${{encodeURIComponent(VIEW_TOKEN)}}`, {{
+            method: 'POST',
+            headers: {{ 'Content-Type': 'application/json' }},
+            body: JSON.stringify(payload)
+          }});
+        }}
+        if (!res.ok) {{
+          const d = await res.json().catch(() => ({{}}));
+          throw new Error(d.detail || 'Не вдалося додати запис');
+        }}
+        location.reload();
+      }} catch (err) {{
+        alert(err.message);
+        if (btn) {{ btn.disabled = false; btn.textContent = 'Зберегти запис'; }}
+      }}
     }}
   </script>
 </body>
@@ -864,11 +934,15 @@ def _render_readable_table_html(title: str, subtitle: str, columns: list[str], r
 
 @app.get("/api/views/users", response_class=HTMLResponse)
 def view_users_table(token: str = Query(...), db: Session = Depends(get_db)):
-    verify_view_token(token, db, allowed_roles=("admin",))
+    me = verify_view_token(token, db, allowed_roles=("admin",))
     users = db.query(User).order_by(User.id.asc()).all()
     rows = []
     for u in users:
         st_pill = '<span class="pill green">Активний</span>' if u.is_active else '<span class="pill red">Вимкнено</span>'
+        del_btn = (
+            f'<button type="button" class="btn danger" onclick="deleteRecord(\'users\', {u.id}, \'{html_lib.escape(u.username or u.full_name)}\')">🗑️ Видалити</button>'
+            if u.id != me.id else '<span style="font-size:0.75rem;color:#5f5f5d;">Ваш акаунт</span>'
+        )
         rows.append(
             f"<tr>"
             f"<td><strong>{html_lib.escape(u.full_name)}</strong></td>"
@@ -877,15 +951,72 @@ def view_users_table(token: str = Query(...), db: Session = Depends(get_db)):
             f"<td>{html_lib.escape(u.union_code or '—')}</td>"
             f"<td>{html_lib.escape(u.department_code or '—')}</td>"
             f"<td>{st_pill}</td>"
+            f'<td class="no-print"><div class="actions-cell">{del_btn}</div></td>'
             f"</tr>"
         )
+    add_form = """
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'users')">
+        <div class="add-grid">
+          <div class="add-field"><label>ПІБ *</label><input name="full_name" required placeholder="Коваленко Олена"></div>
+          <div class="add-field"><label>Логін *</label><input name="username" required placeholder="elder_neuro"></div>
+          <div class="add-field"><label>Пароль *</label><input name="password" required minlength="6" placeholder="Мін. 6 символів"></div>
+          <div class="add-field"><label>Повноваження *</label>
+            <select name="role">
+              <option value="elder">Староста гуртка</option>
+              <option value="curator">Куратор Спілки</option>
+              <option value="student">Дійсний член СНТ</option>
+              <option value="admin">Рада СНТ (Адмін)</option>
+            </select>
+          </div>
+          <div class="add-field"><label>Спілка</label><input name="union_code" placeholder="Хірургічна спілка"></div>
+          <div class="add-field"><label>Кафедра / Відділ</label><input name="department_code" placeholder="Кафедра нейрохірургії"></div>
+        </div>
+        <button type="submit" class="btn primary">Зберегти запис</button>
+      </form>
+    </div>"""
     return _render_readable_table_html(
         "База виданих акаунтів СНТ ім. О.А. Киселя",
         "Перелік усіх персональних доступів та повноважень",
-        ["ПІБ", "Логін", "Повноваження", "Спілка", "Кафедра / Відділ", "Статус"],
+        ["ПІБ", "Логін", "Повноваження", "Спілка", "Кафедра / Відділ", "Статус", "Дії"],
         "".join(rows),
         len(users),
+        add_form_html=add_form,
+        token=token,
     )
+
+
+@app.post("/api/views/users")
+def view_add_user(req: AdminUserCreate, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    uname = req.username.strip().lower()
+    if db.query(User).filter(User.username == uname).first():
+        raise HTTPException(status_code=409, detail=f"Логін '{uname}' вже існує")
+    u = User(
+        username=uname,
+        password_hash=hash_password(req.password),
+        is_active=True,
+        full_name=req.full_name.strip(),
+        role=req.role if req.role in ("student", "elder", "curator", "admin") else "student",
+        union_code=req.union_code,
+        department_code=req.department_code,
+    )
+    db.add(u)
+    db.commit()
+    return {"id": u.id}
+
+
+@app.delete("/api/views/users/{user_id}")
+def view_delete_user(user_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    me = verify_view_token(token, db, allowed_roles=("admin",))
+    if user_id == me.id:
+        raise HTTPException(status_code=400, detail="Не можна видалити власний акаунт")
+    u = db.query(User).filter(User.id == user_id).first()
+    if not u:
+        raise HTTPException(status_code=404, detail="Не знайдено")
+    db.delete(u)
+    db.commit()
+    return {"deleted": user_id}
 
 
 @app.get("/api/views/applications", response_class=HTMLResponse)
@@ -905,20 +1036,68 @@ def view_applications_table(token: str = Query(...), db: Session = Depends(get_d
             f"<tr>"
             f"<td>{dt}</td>"
             f'<td><span class="pill blue">{kind_lbl}</span></td>'
-            f"<td><strong>{html_lib.escape(a.student_name)}</strong><br><small style='color:#64748b'>{html_lib.escape(a.course_faculty)}</small></td>"
+            f"<td><strong>{html_lib.escape(a.student_name)}</strong><br><small style='color:#5f5f5d'>{html_lib.escape(a.course_faculty)}</small></td>"
             f"<td>{html_lib.escape(a.target_name)}</td>"
-            f"<td>{html_lib.escape(a.telegram)}<br><small style='color:#64748b'>{html_lib.escape(a.email or '')}</small></td>"
+            f"<td>{html_lib.escape(a.telegram)}<br><small style='color:#5f5f5d'>{html_lib.escape(a.email or '')}</small></td>"
             f"<td>{html_lib.escape(a.motivation or '—')}</td>"
             f"<td>{st_map.get(a.status, st_map['new'])}</td>"
+            f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'applications\', {a.id}, \'{html_lib.escape(a.student_name)}\')">🗑️ Видалити</button></div></td>'
             f"</tr>"
         )
+    add_form = """
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'applications')">
+        <div class="add-grid">
+          <div class="add-field"><label>ПІБ студента *</label><input name="student_name" required placeholder="Іваненко Петро"></div>
+          <div class="add-field"><label>Курс і факультет *</label><input name="course_faculty" required placeholder="Мед. №1, 3 курс"></div>
+          <div class="add-field"><label>Напрям *</label>
+            <select name="kind"><option value="circle">Науковий гурток (СНГ)</option><option value="active">Актив СНТ</option></select>
+          </div>
+          <div class="add-field"><label>Гурток або відділ *</label><input name="target_name" required placeholder="Кафедра хірургії №1"></div>
+          <div class="add-field"><label>Telegram *</label><input name="telegram" required placeholder="@username"></div>
+          <div class="add-field"><label>Коментар</label><input name="motivation" placeholder="Додано вручну"></div>
+        </div>
+        <button type="submit" class="btn primary">Зберегти запис</button>
+      </form>
+    </div>"""
     return _render_readable_table_html(
         "Реєстр заявок студентів (СНГ та Актив СНТ)",
-        "Усі анкети, подані через сайт без реєстрації",
-        ["Дата", "Напрям", "Студент", "Гурток / Відділ", "Контакти", "Коментар", "Статус"],
+        "Усі анкети, подані через сайт або додані вручну",
+        ["Дата", "Напрям", "Студент", "Гурток / Відділ", "Контакти", "Коментар", "Статус", "Дії"],
         "".join(rows),
         len(apps),
+        add_form_html=add_form,
+        token=token,
     )
+
+
+@app.post("/api/views/applications")
+async def view_add_application(request: Request, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    data = await request.json()
+    rec = Application(
+        kind=data.get("kind") or "circle",
+        target_id="manual",
+        target_name=(data.get("target_name") or "").strip(),
+        student_name=(data.get("student_name") or "").strip(),
+        course_faculty=(data.get("course_faculty") or "").strip(),
+        telegram=(data.get("telegram") or "").strip(),
+        motivation=(data.get("motivation") or "").strip() or None,
+    )
+    db.add(rec)
+    db.commit()
+    return {"id": rec.id}
+
+
+@app.delete("/api/views/applications/{app_id}")
+def view_delete_application(app_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    rec = db.query(Application).filter(Application.id == app_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Заявку не знайдено")
+    db.delete(rec)
+    db.commit()
+    return {"deleted": app_id}
 
 
 @app.get("/api/views/reports", response_class=HTMLResponse)
@@ -938,18 +1117,67 @@ def view_reports_table(token: str = Query(...), db: Session = Depends(get_db)):
             f"<td>{html_lib.escape(r.union_name)}</td>"
             f"<td><strong>{html_lib.escape(r.department_name)}</strong></td>"
             f"<td>{html_lib.escape(r.meeting_date_location)}</td>"
-            f"<td>{html_lib.escape(r.topic)}<br><small style='color:#64748b'>{html_lib.escape(r.speakers_and_attendance)}</small></td>"
+            f"<td>{html_lib.escape(r.topic)}<br><small style='color:#5f5f5d'>{html_lib.escape(r.speakers_and_attendance)}</small></td>"
             f"<td>{link_html}</td>"
             f"<td>{pill}</td>"
+            f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'reports\', {r.id}, \'{html_lib.escape(r.department_name)}\')">🗑️ Видалити</button></div></td>'
             f"</tr>"
         )
+    cur_month = datetime.now(timezone.utc).strftime("%Y-%m")
+    add_form = f"""
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'reports')">
+        <div class="add-grid">
+          <div class="add-field"><label>Місяць *</label><input name="report_month" value="{cur_month}" required></div>
+          <div class="add-field"><label>Спілка *</label><input name="union_name" required placeholder="Хірургічна спілка"></div>
+          <div class="add-field"><label>Кафедра / СНГ *</label><input name="department_name" required placeholder="Кафедра хірургії №1"></div>
+          <div class="add-field"><label>Дата та база *</label><input name="meeting_date_location" required placeholder="18 числа, КМКЛ №10"></div>
+          <div class="add-field"><label>Тема засідання *</label><input name="topic" required placeholder="Клінічний розбір / IMRAD"></div>
+          <div class="add-field"><label>Доповіді та присутні *</label><input name="speakers_and_attendance" required placeholder="2 доповіді, 24 студенти"></div>
+        </div>
+        <button type="submit" class="btn primary">Зберегти запис</button>
+      </form>
+    </div>"""
     return _render_readable_table_html(
         "Зведена таблиця щомісячних звітів гуртків («Світлофор»)",
         "Актуальні звіти старост кафедр СНТ ім. О.А. Киселя",
-        ["Місяць", "Спілка", "Кафедра / СНГ", "Дата та база", "Тема і присутні", "Фотозвіт", "Світлофор"],
+        ["Місяць", "Спілка", "Кафедра / СНГ", "Дата та база", "Тема і присутні", "Фотозвіт", "Світлофор", "Дії"],
         "".join(rows),
         len(reps),
+        add_form_html=add_form,
+        token=token,
     )
+
+
+@app.post("/api/views/reports")
+async def view_add_report(request: Request, token: str = Query(...), db: Session = Depends(get_db)):
+    user = verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    data = await request.json()
+    now = datetime.now(timezone.utc)
+    rep = MonthlyReport(
+        report_month=(data.get("report_month") or f"{now:%Y-%m}").strip(),
+        union_name=(data.get("union_name") or user.union_code or "Спілка СНТ").strip(),
+        department_name=(data.get("department_name") or "").strip(),
+        meeting_date_location=(data.get("meeting_date_location") or "").strip(),
+        topic=(data.get("topic") or "").strip(),
+        speakers_and_attendance=(data.get("speakers_and_attendance") or "").strip(),
+        submitted_by=f"{user.full_name} (вручну)",
+        status="green",
+    )
+    db.add(rep)
+    db.commit()
+    return {"id": rep.id}
+
+
+@app.delete("/api/views/reports/{report_id}")
+def view_delete_report(report_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    rep = db.query(MonthlyReport).filter(MonthlyReport.id == report_id).first()
+    if not rep:
+        raise HTTPException(status_code=404, detail="Звіт не знайдено")
+    db.delete(rep)
+    db.commit()
+    return {"deleted": report_id}
 
 
 @app.get("/api/views/files", response_class=HTMLResponse)
@@ -969,16 +1197,75 @@ def view_files_table(token: str = Query(...), db: Session = Depends(get_db)):
             f"<td><strong>{html_lib.escape(f.original_filename)}</strong></td>"
             f"<td>{html_lib.escape(f.uploaded_by or '—')}</td>"
             f"<td>{kb} КБ</td>"
-            f'<td><a class="btn primary" href="{dl_url}" target="_blank">Відкрити / Завантажити ↗</a></td>'
+            f'<td class="no-print"><div class="actions-cell">'
+            f'<a class="btn sm primary" href="{dl_url}" target="_blank">Відкрити ↗</a>'
+            f'<button type="button" class="btn danger" onclick="deleteRecord(\'files\', {f.id}, \'{html_lib.escape(f.original_filename)}\')">🗑️ Видалити</button>'
+            f'</div></td>'
             f"</tr>"
         )
+    add_form = """
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'files')">
+        <div class="add-grid">
+          <div class="add-field"><label>Файл (PDF / фото до 20 МБ) *</label><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" required></div>
+          <div class="add-field"><label>Категорія</label>
+            <select name="category"><option value="annual_plan">План роботи кафедри</option><option value="document">Офіційний документ</option><option value="report_photo">Фотозвіт</option></select>
+          </div>
+        </div>
+        <button type="submit" class="btn primary">Завантажити в архів</button>
+      </form>
+    </div>"""
     return _render_readable_table_html(
         "Архів завантажених документів та планів кафедр",
-        "Усі скани погоджень і документи, збережені у хмарному сховищі СНТ",
-        ["Дата", "Назва файлу", "Хто завантажив", "Розмір", "Дія"],
+        "Усі скани погоджень і документи СНТ",
+        ["Дата", "Назва файлу", "Хто завантажив", "Розмір", "Дії"],
         "".join(rows),
         len(files),
+        add_form_html=add_form,
+        token=token,
     )
+
+
+@app.post("/api/views/files")
+async def view_upload_file(
+    file: UploadFile = File(...),
+    category: str = Form("document"),
+    token: str = Query(...),
+    db: Session = Depends(get_db),
+):
+    user = verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    data = await file.read()
+    if len(data) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Максимум 20 МБ")
+    object_key, public_url = upload_bytes_to_cloud(
+        data=data,
+        original_filename=file.filename or "document.pdf",
+        category=category,
+        content_type=file.content_type or "application/octet-stream",
+    )
+    rec = StoredFile(
+        category=category,
+        original_filename=file.filename or "document.pdf",
+        object_key=object_key,
+        public_url=public_url,
+        content_type=file.content_type,
+        size_bytes=len(data),
+        uploaded_by=user.username,
+    )
+    db.add(rec)
+    db.commit()
+    return {"id": rec.id}
+
+
+@app.delete("/api/views/files/{file_id}")
+def view_delete_file(file_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    rec = db.query(StoredFile).filter(StoredFile.id == file_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Файл не знайдено")
+    db.delete(rec)
+    db.commit()
+    return {"deleted": file_id}
 
 
 @app.get("/api/views/files/{file_id}/download")
@@ -1008,16 +1295,57 @@ def view_certificates_table(token: str = Query(...), db: Session = Depends(get_d
             f"<td>{html_lib.escape(c.event_or_status)}</td>"
             f"<td>{html_lib.escape(c.credits_hours or '—')}</td>"
             f"<td>{dt}</td>"
-            f'<td><a class="btn" href="{qrurl}" target="_blank">QR ↗</a></td>'
+            f'<td><a class="btn sm" href="{qrurl}" target="_blank">QR ↗</a></td>'
+            f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'certificates\', {c.id}, \'{html_lib.escape(c.cert_code)}\')">🗑️ Видалити</button></div></td>'
             f"</tr>"
         )
+    add_form = """
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'certificates')">
+        <div class="add-grid">
+          <div class="add-field"><label>ПІБ власника *</label><input name="holder_name" required placeholder="Шевченко Богдан Олександрович"></div>
+          <div class="add-field"><label>Подія або статус *</label><input name="event_or_status" required placeholder="AYMSConf 2026 — Доповідач"></div>
+          <div class="add-field"><label>Кредити / години</label><input name="credits_hours" value="0.5 ECTS / 15 год."></div>
+        </div>
+        <button type="submit" class="btn primary">Додати сертифікат і створити QR</button>
+      </form>
+    </div>"""
     return _render_readable_table_html(
         "Реєстр виданих сертифікатів СНТ",
         "Перевірені іменні сертифікати з QR-кодами",
-        ["Код сертифіката", "Власник", "Подія / Статус", "Кредити", "Дата видачі", "QR-код"],
+        ["Код сертифіката", "Власник", "Подія / Статус", "Кредити", "Дата видачі", "QR-код", "Дії"],
         "".join(rows),
         len(certs),
+        add_form_html=add_form,
+        token=token,
     )
+
+
+@app.post("/api/views/certificates")
+async def view_add_certificate(request: Request, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    data = await request.json()
+    cert_code = f"SNT-{datetime.now(timezone.utc).year}-{secrets.token_hex(3).upper()}"
+    cert = Certificate(
+        cert_code=cert_code,
+        holder_name=(data.get("holder_name") or "").strip(),
+        event_or_status=(data.get("event_or_status") or "").strip(),
+        credits_hours=(data.get("credits_hours") or "0.5 ECTS / 15 год.").strip(),
+    )
+    db.add(cert)
+    db.commit()
+    return {"id": cert.id, "cert_code": cert_code}
+
+
+@app.delete("/api/views/certificates/{cert_id}")
+def view_delete_certificate(cert_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    cert = db.query(Certificate).filter(Certificate.id == cert_id).first()
+    if not cert:
+        raise HTTPException(status_code=404, detail="Сертифікат не знайдено")
+    db.delete(cert)
+    db.commit()
+    return {"deleted": cert_id}
 
 
 @app.patch("/api/admin/users/{user_id}")
