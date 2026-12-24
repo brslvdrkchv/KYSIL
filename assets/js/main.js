@@ -1869,7 +1869,7 @@ function initSumviaMotion() {
         const el = entry.target;
         numIo.unobserve(el);
         const raw = el.textContent.trim();
-        const match = raw.match(/^([\d\s]+)(.*)$/);
+        const match = raw.match(/^(\d+(?:\s\d+)*)(\s*.*)$/);
         if (!match) return;
         const targetVal = parseInt(match[1].replace(/\s+/g, ''), 10);
         const suffix = match[2] || '';
