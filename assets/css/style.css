@@ -397,6 +397,15 @@ a {
   min-width: 0;
 }
 
+.nav-logo-img {
+  height: 54px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
 .nav-logo-svg {
   width: 148px;
   height: 46px;
@@ -404,20 +413,20 @@ a {
   display: block;
 }
 
-/* Hide redundant brand text on desktop since SVG already has crisp wordmark */
+/* Hide redundant brand text on desktop since KYSIL logo is self-contained */
 .nav-container .brand-text {
   display: none;
 }
 
 .nav-crest {
-  width: 40px;
-  height: 40px;
+  height: 44px;
+  width: auto;
   flex-shrink: 0;
 }
 
 .nav-crest img {
-  width: 100%;
   height: 100%;
+  width: auto;
   object-fit: contain;
 }
 
@@ -2230,13 +2239,23 @@ a {
 }
 
 .dash-avatar {
-  width: 52px;
-  height: 52px;
+  height: 54px;
+  width: auto;
+  min-width: 54px;
   border-radius: var(--radius-md);
-  background: var(--accent-blue-soft);
-  border: 1px solid var(--accent-blue-border);
-  padding: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 10px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dash-avatar img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
 }
 
 .dash-username,
@@ -2415,8 +2434,14 @@ a {
 }
 
 .footer-crest {
-  width: 44px;
-  height: 44px;
+  height: 70px;
+  width: auto;
+}
+
+.footer-crest img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
 }
 
 .footer-motto {
