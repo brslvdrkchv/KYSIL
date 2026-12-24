@@ -335,227 +335,299 @@
           <li><a href="index.html">Головна</a></li><li class="sep" aria-hidden="true">/</li><li><span aria-current="page">Особистий кабінет</span></li>
         </ol>
       </nav>
-      <span class="badge-label"><span class="pulse-dot"></span>РОЗДІЛ 6 • ДЕБЮРОКРАТИЗАЦІЯ УНІВЕРСИТЕТСЬКОЇ НАУКИ</span>
-      <h1 class="page-hero-title">ОСОБИСТИЙ КАБІНЕТ ТА ЦИФРОВИЙ ДАШБОРД</h1>
-      <p class="page-hero-desc">Безбар’єрна авторизація через Telegram або Google без очікування корпоративного домену та гібридна верифікація повноважень старост кафедр.</p>
-      
+      <span class="badge-label"><span class="pulse-dot"></span>РОЗДІЛ 6 • ПЕРСОНАЛЬНІ КАБІНЕТИ З РОЗМЕЖУВАННЯМ ПОВНОВАЖЕНЬ</span>
+      <h1 class="page-hero-title">ПЕРСОНАЛЬНИЙ КАБІНЕТ СНТ</h1>
+      <p class="page-hero-desc">Закрита робоча система для дійсних членів, старост СНГ, кураторів Спілок та Ради СНТ. Доступи видаються персонально адміністратором. Для відвідувачів та подачі заявки на вступ акаунт не потрібен.</p>
     </div>
   </section>
 
   <section class="section" style="padding-top: 2.5rem;">
     <div class="container">
-      <!-- 6.1 Fast Auth Bar -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.25rem 1.6rem; margin-bottom: 1.8rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-        <div>
-          <span style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-cyan-light);">6.1 • ШЛЮЗИ ШВИДКОЇ АВТОРИЗАЦІЇ (FAST AUTH):</span>
-          <div style="font-size: 0.88rem; color: var(--text-secondary);">Автоматична прив’язка до telegram_id для сповіщень або вхід із будь-якої пошти Gmail.</div>
-          <div id="cabinet-auth-provider-label" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-emerald); margin-top: 0.35rem;">Демо-режим: оберіть шлюз входу або перемикайте ролі нижче</div>
-        </div>
-        <div style="display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center;">
-          <button type="button" class="btn-primary-pill" onclick="unlockCabinet('Telegram ID')">Увійти через Telegram</button>
-          <button type="button" class="btn-doc-download" onclick="unlockCabinet('Google OAuth')">Увійти через Google</button>
-          <button type="button" class="btn-doc-download" onclick="lockCabinet()" style="border-color: #fecaca; color: var(--accent-red);">Вийти</button>
-        </div>
-      </div>
+      <!-- ЕКРАН ВХОДУ (ТІЛЬКИ ДЛЯ ПЕРСОНАЛЬНИХ АКАУНТІВ) -->
+      <div id="cabinet-auth-gate" style="max-width: 500px; margin: 0 auto;">
+        <div class="dashboard-frame" style="padding: 2rem;">
+          <span class="badge-label" style="margin-bottom: 0.65rem;">ПЕРСОНАЛЬНИЙ ДОСТУП (RBAC)</span>
+          <h2 class="dash-section-title" style="margin-bottom: 0.4rem;">Вхід в особистий кабінет</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.4rem;">
+            Введіть логін та пароль, видані вам Радою СНТ відповідно до ваших повноважень.
+          </p>
 
-      <!-- Перемикач 4 рівнів ролей -->
-      <div class="role-switcher-bar">
-        <button type="button" class="role-switch-btn active" data-role="student">6.2 Рівень 1: Студент-гуртківець</button>
-        <button type="button" class="role-switch-btn" data-role="elder">6.3 Рівень 2: Староста гуртка</button>
-        <button type="button" class="role-switch-btn" data-role="curator">6.4 Рівень 3: Куратор Спілки</button>
-        <button type="button" class="role-switch-btn" data-role="admin">6.5 Рівень 4: Рада СНТ & Адмін</button>
-      </div>
-
-      <div class="dashboard-frame">
-        <!-- РІВЕНЬ 1: Студент -->
-        <div id="dash-view-student" class="role-view active">
-          <div class="dash-header-row">
-            <div class="dash-user-info">
-              <div class="dash-avatar"><img src="./assets/images/snt-logo-transparent.png" alt="Профіль дослідника"></div>
-              <div>
-                <h2 class="dash-username">ПРОФІЛЬ СТУДЕНТА-ДОСЛІДНИКА</h2>
-                <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan-light);">Медичний факультет №1 • 4 курс • Синхронізовано з Telegram</span>
-              </div>
-            </div>
-            <span class="traffic-badge green">● СТАТУС: ДІЙСНИЙ ЧЛЕН СНТ</span>
-          </div>
-
-          <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">ТРЕКЕР АКАДЕМІЧНОГО СТАТУСУ (ЧЕК-ІНИ ВІДВІДУВАНЬ ГУРТКА):</div>
-          <div class="progress-track-steps">
-            <div class="progress-step done">✓ 1. СЛУХАЧ (реєстрація в СНГ)</div>
-            <div class="progress-step done">✓ 2. ПРЕТЕНДЕНТ (2+ засідання / семестр)</div>
-            <div class="progress-step done">✓ 3. ДІЙСНИЙ ЧЛЕН СНТ (доповідь + заява)</div>
-          </div>
-
-          <div class="dash-kpi-grid">
-            <div class="kpi-card"><div class="kpi-num text-gradient-cyan">6</div><div class="kpi-label">Чек-інів засідань СНГ</div></div>
-            <div class="kpi-card"><div class="kpi-num text-gradient">2</div><div class="kpi-label">Публікації / Тези</div></div>
-            <div class="kpi-card"><div class="kpi-num text-gradient-gold">2</div><div class="kpi-label">Сертифікати AYMS / CASE</div></div>
-            <div class="kpi-card"><div class="kpi-num" style="color: var(--accent-emerald);">ORCID</div><div class="kpi-label">Профіль верифіковано</div></div>
-          </div>
-
-          <div class="form-row">
+          <form id="cabinet-login-form" onsubmit="handleCabinetLogin(event)">
             <div class="form-group">
-              <label class="form-label">Ваш ORCID iD у портфоліо дослідника</label>
-              <input type="text" class="form-input" value="https://orcid.org/0009-0004-1234-5678">
+              <label class="form-label" for="login-username">Персональний логін *</label>
+              <input type="text" id="login-username" class="form-input" placeholder="напр. elder_surg або admin" autocomplete="username" required>
             </div>
             <div class="form-group">
-              <label class="form-label">Електронна заява на членство (розд. 4.3 Положення)</label>
-              <button type="button" class="btn-submit-form" onclick="showToast('Електронну заяву передано на затвердження Ради СНТ!')">ПОДАТИ ЕЛЕКТРОННУ ЗАЯВУ В РАДУ СНТ</button>
+              <label class="form-label" for="login-password">Пароль *</label>
+              <input type="password" id="login-password" class="form-input" placeholder="Введіть виданий пароль" autocomplete="current-password" required>
             </div>
-          </div>
-        </div>
-
-        <!-- РІВЕНЬ 2: Староста гуртка -->
-        <div id="dash-view-elder" class="role-view">
-          <div class="dash-header-row">
-            <div>
-              <span class="badge-label">DEBUREAUCRATIZATION HUB</span>
-              <h2 class="dash-section-title" style="margin-top: 0.4rem;">КАБІНЕТ СТАРОСТИ СНГ КАФЕДРИ</h2>
-            </div>
-            <span id="report-status-badge" class="traffic-badge yellow">● Світлофор: Очікуємо звіт до 5 числа</span>
-          </div>
-
-          <!-- Гібридна верифікація: Шлях А (Токен) + Шлях Б (Ручне підтвердження) -->
-          <div style="background: var(--accent-blue-soft); border: 1px solid var(--accent-blue-border); border-radius: var(--radius-md); padding: 1.4rem; margin-bottom: 1.8rem;">
-            <h3 class="font-druk" style="font-size: 0.88rem; color: var(--accent-cyan-light); margin-bottom: 0.5rem;">ГІБРИДНА ВЕРИФІКАЦІЯ ПРАВ СТАРОСТИ (ШЛЯХ А — ТОКЕН / ШЛЯХ Б — МОДЕРАЦІЯ)</h3>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-              <input type="text" id="elder-token-input" class="form-input" placeholder="Шлях А: введіть токен кафедри (напр. SURG-HEPATO-2026)" style="max-width: 380px;">
-              <button type="button" class="btn-primary-pill" onclick="activateElderToken()">Активувати токеном</button>
-              <button type="button" class="btn-doc-download" onclick="requestManualElderVerification()">Шлях Б: Запит на ручне підтвердження Радою</button>
-            </div>
-            <span id="token-msg" style="font-family: var(--font-mono); font-size: 0.76rem; display: block; margin-top: 0.5rem;"></span>
-          </div>
-
-          <!-- Живі вхідні заявки студентів на цей гурток -->
-          <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem; margin-bottom: 1.8rem;">
-            <h3 class="font-druk" style="font-size: 0.88rem; margin-bottom: 0.75rem;">ВХІДНІ ЗАЯВКИ СТУДЕНТІВ НА ВСТУП ДО ГУРТКА (З САЙТУ):</h3>
-            <div id="elder-applications-inbox" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
-          </div>
-
-          <!-- Щомісячний звіт до 5 числа -->
-          <form onsubmit="submitMonthlyReport(event)" style="margin-bottom: 2rem;">
-            <h3 class="font-druk" style="font-size: 0.92rem; margin-bottom: 0.9rem;">1. МОДУЛЬ «ШВИДКИЙ ЩОМІСЯЧНИЙ ЗВІТ» (ДО 5 ЧИСЛА)</h3>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Дата та локація проведення засідання *</label>
-                <input type="text" class="form-input" value="18 грудня, клінічна база КМКЛ №10" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Тема (1 із 6 методологічних тем Положення або клінічна) *</label>
-                <select class="form-select">
-                  <option>Методологічна тема 1: Стандарт IMRAD та дизайн дослідження</option>
-                  <option>Методологічна тема 2: Пошук у Scopus, WoS та PubMed MeSH</option>
-                  <option>Методологічна тема 3: Практична біостатистика та обсяг вибірки</option>
-                  <option>Методологічна тема 4: Клінічний випадок за протоколом CARE</option>
-                  <option>Методологічна тема 5: Систематичні огляди за PRISMA</option>
-                  <option>Методологічна тема 6: Біоетика, доброчесність та Zotero</option>
-                  <option>Профільна клінічна / експериментальна тематика кафедри</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Перелік спікерів, доповідей та к-сть присутніх *</label>
-                <input type="text" class="form-input" placeholder="2 доповіді, 26 студентів присутні" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Посилання на пост у соцмережах / фотозвіт</label>
-                <input type="url" class="form-input" placeholder="https://t.me/GurtkyNMU/...">
-              </div>
-            </div>
-            <button type="submit" class="btn-submit-form" style="max-width: 340px;">НАДІСЛАТИ ЗВІТ (ОНОВИТИ СВІТЛОФОР) →</button>
+            <div id="login-error-msg" style="display: none; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); background: var(--accent-red-soft); border: 1px solid #fecaca; color: #991b1b; font-size: 0.84rem; margin-bottom: 1rem;"></div>
+            <button type="submit" id="login-submit-btn" class="btn-submit-form">Увійти в кабінет →</button>
           </form>
 
-          <!-- План роботи на навчальний рік до 5 жовтня -->
-          <div style="padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
-            <h3 class="font-druk" style="font-size: 0.92rem; margin-bottom: 0.6rem;">2. МОДУЛЬ «ПЛАН РОБОТИ НА НАВЧАЛЬНИЙ РІК» (ДО 5 ЖОВТНЯ)</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem;">6 обов’язкових методологічних тем Положення вже інтегровані у сітку за замовчуванням — додайте профільні клінічні засідання та скан погодження завідувача кафедри (зберігається у зовнішньому хмарному сховищі GCS / R2).</p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-              <input type="file" id="plan-pdf-input" accept=".pdf,.png,.jpg,.jpeg" style="display: none;" onchange="uploadAnnualPlanFile(this)">
-              <button type="button" class="btn-doc-download" onclick="document.getElementById('plan-pdf-input').click()">📎 Завантажити скан погодження завідувача кафедри (PDF)</button>
-              <span id="plan-upload-status" style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);"></span>
+          <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 0.65rem;">
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              <strong>Бажаєте вступити в СНТ або записатися у гурток?</strong><br>
+              Особистий кабінет для цього не потрібен — подайте заявку вільно без реєстрації.
+            </div>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+              <a href="join.html" class="btn-doc-download">Подати заявку на вступ →</a>
+              <a href="circles.html" class="btn-doc-download">Каталог 73+ гуртків</a>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- РІВЕНЬ 3: Галузевий куратор Спілки -->
-        <div id="dash-view-curator" class="role-view">
-          <div class="dash-header-row">
+      <!-- ЗАХИЩЕНА РОБОЧА ОБЛАСТЬ (ВІДКРИВАЄТЬСЯ ЛИШЕ ПІСЛЯ ПЕРЕВІРКИ НА СЕРВЕРІ) -->
+      <div id="cabinet-dashboard-workspace" style="display: none;">
+        <!-- Панель активної персональної сесії -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.15rem 1.5rem; margin-bottom: 1.4rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-xs);">
+          <div style="display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;">
             <div>
-              <span class="badge-label">SUPERVISION BOARD</span>
-              <h2 class="dash-section-title" style="margin-top: 0.4rem;">КАБІНЕТ КУРАТОРА ХІРУРГІЧНОЇ СПІЛКИ (13 КАФЕДР)</h2>
-            </div>
-            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-              <button type="button" class="btn-primary-pill" onclick="showToast('Створено картку спільного міждисциплінарного консиліуму (Хірургія + Радіологія + Онкологія)!')">+ Міждисциплінарне засідання</button>
-              <button type="button" class="btn-doc-download" onclick="showToast('Семестровий звіт Спілки (п. 6.14.6.4 Положення) згенеровано!')">Семестрове зведення Спілки</button>
+              <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
+                <strong id="session-user-name" style="font-size: 1rem; color: var(--text-primary);">—</strong>
+                <span id="session-role-badge" class="traffic-badge green">—</span>
+              </div>
+              <div id="session-scope-label" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem;">—</div>
             </div>
           </div>
-
-          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
-              <span>Кафедра хірургії з курсом гепатобіліарної та судинної хірургії</span>
-              <span class="traffic-badge green">● Звіт є (подано вчасно)</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
-              <span>Кафедра нейрохірургії</span>
-              <span class="traffic-badge green">● Звіт є (подано вчасно)</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
-              <span>Кафедра анестезіології та інтенсивної терапії</span>
-              <span class="traffic-badge yellow">● Очікуємо до 5 числа</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
-              <span>Кафедра урології</span>
-              <span class="traffic-badge red">● Прострочено звіт</span>
-            </div>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="btn-doc-download" onclick="refreshCabinetData()">↻ Оновити дані</button>
+            <button type="button" class="btn-doc-download" onclick="logoutCabinet()" style="border-color: #fecaca; color: var(--accent-red);">Вийти</button>
           </div>
         </div>
 
-        <!-- РІВЕНЬ 4: Рада СНТ та Адміністрація -->
-        <div id="dash-view-admin" class="role-view">
-          <div class="dash-header-row">
-            <div>
-              <span class="badge-label gold">EXECUTIVE DASHBOARD</span>
-              <h2 class="dash-section-title" style="margin-top: 0.4rem;">ПАНЕЛЬ РАДИ СНТ, СЕКРЕТАРІАТУ ТА РЕКТОРАТУ</h2>
-            </div>
-            <button type="button" class="btn-hero-main" style="padding: 0.65rem 1.2rem; font-size: 0.8rem;" onclick="exportSummaryExcel()">📥 Експорт зведеної таблиці (Excel)</button>
-          </div>
+        <!-- Перемикач рівнів (ВИДИМИЙ ТІЛЬКИ АДМІНІСТРАТОРУ; інші ролі бачать ЛИШЕ свій кабінет!) -->
+        <div id="admin-role-switcher" class="role-switcher-bar" style="display: none;">
+          <button type="button" class="role-switch-btn" data-role="admin">Рівень 4: Рада СНТ & Видача акаунтів</button>
+          <button type="button" class="role-switch-btn" data-role="curator">Рівень 3: Куратор Спілки</button>
+          <button type="button" class="role-switch-btn" data-role="elder">Рівень 2: Староста гуртка</button>
+          <button type="button" class="role-switch-btn" data-role="student">Рівень 1: Профіль дослідника</button>
+        </div>
 
-          <div class="dash-kpi-grid">
-            <div class="kpi-card"><div class="kpi-num text-gradient-cyan">73</div><div class="kpi-label">Кафедр у реєстрі СНТ</div></div>
-            <div class="kpi-card"><div class="kpi-num" style="color: var(--accent-emerald);">68</div><div class="kpi-label">Звітів здано вчасно</div></div>
-            <div class="kpi-card"><div class="kpi-num text-gradient-gold">8</div><div class="kpi-label">Галузевих Спілок</div></div>
-            <div class="kpi-card"><div class="kpi-num text-gradient">93%</div><div class="kpi-label">Активність СНГ</div></div>
-          </div>
-
-          <!-- Генератор кафедральних токенів + Ручна модерація -->
-          <div class="pillars-grid" style="margin-bottom: 1.8rem;">
-            <div class="pillar-card">
-              <span class="pillar-num">ГЕНЕРАТОР ТОКЕНІВ (75 КАФЕДР)</span>
-              <h3 class="pillar-title">КЛЮЧІ ДОСТУПУ ДЛЯ НОВИХ СТАРОСТ</h3>
-              <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.4rem;">
-                <input type="text" id="generated-token-field" class="form-input" value="SURG-NMU-2026-K9X2" readonly style="max-width: 240px;">
-                <button type="button" class="btn-primary-pill" onclick="generateNewDepartmentToken()">Згенерувати</button>
-                <button type="button" class="btn-doc-download" onclick="copyToClipboard(document.getElementById('generated-token-field').value, 'Токен старости скопійовано!')">Копіювати</button>
+        <div class="dashboard-frame">
+          <!-- РІВЕНЬ 1: Персональний кабінет дійсного члена СНТ -->
+          <div id="dash-view-student" class="role-view">
+            <div class="dash-header-row">
+              <div class="dash-user-info">
+                <div class="dash-avatar"><img src="./assets/images/snt-logo-transparent.png" alt="Профіль дослідника"></div>
+                <div>
+                  <h2 id="student-profile-name" class="dash-username">ПРОФІЛЬ ДОСЛІДНИКА СНТ</h2>
+                  <span id="student-profile-meta" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-blue);">—</span>
+                </div>
               </div>
+              <span class="traffic-badge green">● СТАТУС: ВЕРИФІКОВАНИЙ ЧЛЕН СНТ</span>
             </div>
 
-            <div class="pillar-card">
-              <span class="pillar-num">РУЧНА МОДЕРАЦІЯ ТА НАКАЗИ</span>
-              <h3 class="pillar-title">ПІДТВЕРДЖЕННЯ ПРАВ ТА РЕКТОРСЬКІ ВІДЗНАКИ</h3>
-              <p style="font-size: 0.84rem; color: var(--text-secondary);">Очікує верифікації: Шевченко Б. (Староста СНГ абдомінальної хірургії).</p>
-              <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.4rem;">
-                <button type="button" class="btn-primary-pill" onclick="showToast('Права старости підтверджено в 1 клік!')">Підтвердити права</button>
-                <button type="button" class="btn-doc-download" onclick="showToast('Сформовано проєкт наказу та подання на університетські відзнаки!')">Сформувати подання</button>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">АКАДЕМІЧНИЙ СТАТУС ЧЛЕНА СНТ:</div>
+            <div class="progress-track-steps">
+              <div class="progress-step done">✓ 1. СЛУХАЧ (реєстрація в СНГ)</div>
+              <div class="progress-step done">✓ 2. ПРЕТЕНДЕНТ (2+ засідання / семестр)</div>
+              <div class="progress-step done">✓ 3. ДІЙСНИЙ ЧЛЕН СНТ (виданий акаунт)</div>
+            </div>
+
+            <form onsubmit="saveMyProfile(event)" style="margin-top: 1.5rem;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="my-orcid-input">Ваш ORCID iD у портфоліо дослідника</label>
+                  <input type="text" id="my-orcid-input" class="form-input" placeholder="https://orcid.org/0009-0000-0000-0000">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="my-new-pass-input">Змінити власний пароль (за бажанням)</label>
+                  <input type="password" id="my-new-pass-input" class="form-input" placeholder="Новий пароль (мін. 6 символів)">
+                </div>
               </div>
+              <button type="submit" class="btn-submit-form" style="max-width: 300px;">Зберегти зміни профілю</button>
+            </form>
+          </div>
+
+          <!-- РІВЕНЬ 2: Персональний кабінет Старости гуртка (СНГ) -->
+          <div id="dash-view-elder" class="role-view">
+            <div class="dash-header-row">
+              <div>
+                <span class="badge-label">КАБІНЕТ СТАРОСТИ СНГ</span>
+                <h2 id="elder-dept-heading" class="dash-section-title" style="margin-top: 0.35rem;">Управління науковим гуртком</h2>
+              </div>
+              <span id="report-status-badge" class="traffic-badge yellow">● Світлофор: Очікуємо звіт до 5 числа</span>
+            </div>
+
+            <!-- Живі вхідні заявки студентів з сайту (з Neon PostgreSQL) -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem; margin-bottom: 1.8rem;">
+              <h3 class="font-druk" style="font-size: 0.92rem; margin-bottom: 0.8rem;">Вхідні заявки студентів на вступ до гуртка (з бази даних)</h3>
+              <div id="elder-applications-inbox" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
+
+            <!-- Щомісячний звіт до 5 числа -> реально записується в Neon PostgreSQL -->
+            <form id="monthly-report-form" onsubmit="submitMonthlyReport(event)" style="margin-bottom: 2rem;">
+              <h3 class="font-druk" style="font-size: 0.95rem; margin-bottom: 0.9rem;">1. Швидкий щомісячний звіт СНГ (до 5 числа)</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="rep-dept-name">Кафедра / назва гуртка *</label>
+                  <input type="text" id="rep-dept-name" class="form-input" placeholder="Кафедра хірургії №1" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rep-date-loc">Дата та локація проведення засідання *</label>
+                  <input type="text" id="rep-date-loc" class="form-input" placeholder="18 числа, клінічна база КМКЛ №10" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="rep-topic">Тема засідання *</label>
+                  <select id="rep-topic" class="form-select">
+                    <option>Методологічна тема 1: Стандарт IMRAD та дизайн дослідження</option>
+                    <option>Методологічна тема 2: Пошук у Scopus, WoS та PubMed MeSH</option>
+                    <option>Методологічна тема 3: Практична біостатистика та обсяг вибірки</option>
+                    <option>Методологічна тема 4: Клінічний випадок за протоколом CARE</option>
+                    <option>Методологічна тема 5: Систематичні огляди за PRISMA</option>
+                    <option>Методологічна тема 6: Біоетика, доброчесність та Zotero</option>
+                    <option>Профільна клінічна / експериментальна тематика кафедри</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rep-attendance">Спікери, доповіді та кількість присутніх *</label>
+                  <input type="text" id="rep-attendance" class="form-input" placeholder="2 доповіді, 26 студентів присутні" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rep-link">Посилання на пост у соцмережах / фотозвіт</label>
+                <input type="url" id="rep-link" class="form-input" placeholder="https://t.me/GurtkyNMU/...">
+              </div>
+              <button type="submit" class="btn-submit-form" style="max-width: 340px;">Надіслати звіт у базу СНТ →</button>
+            </form>
+
+            <!-- Завантаження скану річного плану у Backblaze B2 -->
+            <div style="padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
+              <h3 class="font-druk" style="font-size: 0.95rem; margin-bottom: 0.5rem;">2. Річний план роботи СНГ (хмарне сховище Backblaze B2)</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem;">Завантажте скан погодження завідувача кафедри (PDF або зображення до 20 МБ) — файл зберігається у захищеному хмарному бакеті.</p>
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                <input type="file" id="plan-pdf-input" accept=".pdf,.png,.jpg,.jpeg" style="display: none;" onchange="uploadAnnualPlanFile(this)">
+                <button type="button" class="btn-doc-download" onclick="document.getElementById('plan-pdf-input').click()">📎 Завантажити скан плану (PDF / JPG)</button>
+                <span id="plan-upload-status" style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);"></span>
+              </div>
+              <div id="elder-files-list" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;"></div>
             </div>
           </div>
 
-          <!-- Вхідні заявки в Актив відділів СНТ -->
-          <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem;">
-            <h3 class="font-druk" style="font-size: 0.88rem; margin-bottom: 0.75rem;">ВХІДНІ ЗАЯВКИ ДО АКТИВУ ВІДДІЛІВ СНТ (МАРШРУТИЗОВАНІ ГОЛОВАМ ВІДДІЛІВ):</h3>
-            <div id="admin-active-inbox" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+          <!-- РІВЕНЬ 3: Персональний кабінет Куратора Спілки -->
+          <div id="dash-view-curator" class="role-view">
+            <div class="dash-header-row">
+              <div>
+                <span class="badge-label">SUPERVISION BOARD</span>
+                <h2 id="curator-union-heading" class="dash-section-title" style="margin-top: 0.35rem;">Кабінет куратора Спілки</h2>
+              </div>
+              <button type="button" class="btn-hero-main" style="padding: 0.6rem 1.1rem; font-size: 0.82rem;" onclick="exportSummaryExcel()">📥 Експорт зведеної Excel</button>
+            </div>
+
+            <h3 class="font-druk" style="font-size: 0.92rem; margin-bottom: 0.85rem;">Живий «Світлофор» зданих звітів кафедр (з Neon PostgreSQL)</h3>
+            <div id="curator-reports-list" style="display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.8rem;"></div>
+          </div>
+
+          <!-- РІВЕНЬ 4: Панель Ради СНТ та Видача персональних акаунтів (ТІЛЬКИ ДЛЯ ADMIN) -->
+          <div id="dash-view-admin" class="role-view">
+            <div class="dash-header-row">
+              <div>
+                <span class="badge-label gold">EXECUTIVE ADMIN DASHBOARD</span>
+                <h2 class="dash-section-title" style="margin-top: 0.35rem;">Рада СНТ: керування акаунтами, заявками та звітністю</h2>
+              </div>
+              <button type="button" class="btn-hero-main" style="padding: 0.65rem 1.2rem; font-size: 0.82rem;" onclick="exportSummaryExcel()">📥 Експорт зведеної таблиці (Excel)</button>
+            </div>
+
+            <div class="dash-kpi-grid">
+              <div class="kpi-card"><div id="kpi-users-count" class="kpi-num text-gradient-cyan">—</div><div class="kpi-label">Виданих персональних акаунтів</div></div>
+              <div class="kpi-card"><div id="kpi-reports-count" class="kpi-num" style="color: var(--accent-emerald);">—</div><div class="kpi-label">Зданих звітів у базі</div></div>
+              <div class="kpi-card"><div id="kpi-apps-count" class="kpi-num text-gradient-gold">—</div><div class="kpi-label">Заявок із сайту (СНГ + Актив)</div></div>
+              <div class="kpi-card"><div id="kpi-files-count" class="kpi-num text-gradient">—</div><div class="kpi-label">Файлів у хмарі Backblaze B2</div></div>
+            </div>
+
+            <!-- ВИДАЧА ПЕРСОНАЛЬНОГО АКАУНТА -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.8rem;">
+              <span class="badge-label">БАЗА ПЕРСОНАЛЬНИХ ДОСТУПІВ</span>
+              <h3 class="font-druk" style="font-size: 1rem; margin-bottom: 0.35rem;">Створити та видати новий персональний акаунт</h3>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1.15rem;">Ви задаєте людині конкретні повноваження, логін і пароль, після чого копіюєте готові дані та передаєте особисто.</p>
+
+              <form id="admin-create-user-form" onsubmit="adminCreateUser(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="new-user-name">ПІБ людини *</label>
+                    <input type="text" id="new-user-name" class="form-input" placeholder="Коваленко Олена Сергіївна" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="new-user-role">Клас повноважень *</label>
+                    <select id="new-user-role" class="form-select">
+                      <option value="elder">Рівень 2: Староста наукового гуртка (СНГ)</option>
+                      <option value="curator">Рівень 3: Куратор галузевої Спілки</option>
+                      <option value="student">Рівень 1: Дійсний член СНТ (Дослідник)</option>
+                      <option value="admin">Рівень 4: Рада СНТ & Адміністратор</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="new-user-union">Галузева Спілка</label>
+                    <select id="new-user-union" class="form-select">
+                      <option value="Хірургічна спілка">Хірургічна спілка</option>
+                      <option value="Спілка внутрішньої медицини">Спілка внутрішньої медицини</option>
+                      <option value="Спілка фундаментальних дисциплін">Спілка фундаментальних дисциплін</option>
+                      <option value="Діагностично-лабораторна спілка">Діагностично-лабораторна спілка</option>
+                      <option value="Педіатрично-акушерська спілка">Педіатрично-акушерська спілка</option>
+                      <option value="Спілка психічного здоров’я та Public Health">Спілка психічного здоров’я та Public Health</option>
+                      <option value="Стоматологічний кластер">Стоматологічний кластер</option>
+                      <option value="Фармацевтичний кластер">Фармацевтичний кластер</option>
+                      <option value="Усі 8 Спілок">Усі 8 Спілок (Рада СНТ)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="new-user-dept">Кафедра / Відділ</label>
+                    <input type="text" id="new-user-dept" class="form-input" placeholder="напр. Кафедра нейрохірургії">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="new-user-login">Логін (латиницею) *</label>
+                    <input type="text" id="new-user-login" class="form-input" placeholder="напр. elder_neuro" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="new-user-pass">Пароль *</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <input type="text" id="new-user-pass" class="form-input" placeholder="Мін. 6 символів" required>
+                      <button type="button" class="btn-doc-download" onclick="fillRandomPassword('new-user-pass')">🎲 Згенерувати</button>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="btn-submit-form" style="max-width: 320px;">+ Створити персональний акаунт</button>
+              </form>
+
+              <div id="newly-created-credentials" style="display: none; margin-top: 1.15rem; padding: 1.1rem; border-radius: var(--radius-md); background: var(--accent-emerald-soft); border: 1px solid #a7f3d0;"></div>
+
+              <h4 class="font-druk" style="font-size: 0.88rem; margin: 1.5rem 0 0.75rem;">Усі видані персональні акаунти в базі даних:</h4>
+              <div id="admin-users-list" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+            </div>
+
+            <!-- ВИПУСК QR-СЕРТИФІКАТА -->
+            <div class="pillar-card" style="margin-bottom: 1.8rem;">
+              <span class="pillar-num">QR-ВЕРИФІКАЦІЯ ДОКУМЕНТІВ СНТ</span>
+              <h3 class="pillar-title">Випустити іменний верифікований сертифікат</h3>
+              <form onsubmit="issueQrCertificate(event)" style="margin-top: 0.4rem;">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="cert-holder">ПІБ отримувача *</label>
+                    <input type="text" id="cert-holder" class="form-input" placeholder="Шевченко Богдан Олександрович" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cert-event">Захід або статус *</label>
+                    <input type="text" id="cert-event" class="form-input" placeholder="AYMSConf 2026 — Доповідач секції хірургії" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary-pill">Випустити сертифікат із QR-кодом</button>
+              </form>
+              <div id="issued-cert-result" style="margin-top: 0.85rem;"></div>
+            </div>
+
+            <!-- Вхідні заявки в Актив відділів СНТ -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem;">
+              <h3 class="font-druk" style="font-size: 0.92rem; margin-bottom: 0.8rem;">Вхідні заявки до Активу відділів СНТ (з бази Neon PostgreSQL)</h3>
+              <div id="admin-active-inbox" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
           </div>
         </div>
       </div>

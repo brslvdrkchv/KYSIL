@@ -7,6 +7,7 @@ from sqlalchemy import (
     String,
     Text,
     create_engine,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -38,14 +39,19 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(128), unique=True, index=True, nullable=True)
+    password_hash = Column(String(255), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
     telegram_id = Column(String(64), unique=True, index=True, nullable=True)
     telegram_username = Column(String(128), nullable=True)
     email = Column(String(255), unique=True, index=True, nullable=True)
     full_name = Column(String(255), nullable=False)
     role = Column(String(32), default="student", nullable=False)  # student | elder | curator | admin
-    department_code = Column(String(64), nullable=True)
-    union_code = Column(String(64), nullable=True)
+    department_code = Column(String(128), nullable=True)
+    union_code = Column(String(128), nullable=True)
+    faculty_course = Column(String(255), nullable=True)
     orcid = Column(String(128), nullable=True)
+    notes = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
 
@@ -54,7 +60,7 @@ class DepartmentToken(Base):
 
     id = Column(Integer, primary_key=True)
     token_code = Column(String(64), unique=True, index=True, nullable=False)
-    department_code = Column(String(64), nullable=False)
+    department_code = Column(String(128), nullable=False)
     is_used = Column(Boolean, default=False, nullable=False)
     used_by_user_id = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
@@ -109,17 +115,34 @@ class StoredFile(Base):
     __tablename__ = "stored_files"
 
     id = Column(Integer, primary_key=True)
-    category = Column(String(64), nullable=False)  # annual_plan | report_photo | document
+    category = Column(String(64), nullable=False)
     original_filename = Column(String(255), nullable=False)
     object_key = Column(String(512), unique=True, nullable=False)
     public_url = Column(String(512), nullable=False)
     content_type = Column(String(128), nullable=True)
     size_bytes = Column(Integer, default=0)
+    uploaded_by = Column(String(128), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
 
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
+    # Safe idempotent column migrations for already-created Neon tables
+    migrations = [
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(128)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS faculty_course VARCHAR(255)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS notes TEXT",
+        "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)",
+        "ALTER TABLE stored_files ADD COLUMN IF NOT EXISTS uploaded_by VARCHAR(128)",
+    ]
+    with engine.begin() as conn:
+        for sql in migrations:
+            try:
+                conn.execute(text(sql))
+            except Exception:
+                pass
 
 
 def get_db():

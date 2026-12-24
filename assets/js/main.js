@@ -816,12 +816,29 @@ function handleActiveSubmission(formEl, selectId, resultBoxId) {
     typeof SNT_ROUTING_WEBHOOKS !== 'undefined' ? SNT_ROUTING_WEBHOOKS.activeDepartmentWebhookUrl : ''
   );
 
+  // Send real public application directly to Neon PostgreSQL via Render API (no account needed!)
+  fetch(`${SNT_API_BASE}/applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      kind: 'active',
+      target_id: dept.id,
+      target_name: dept.name,
+      recipient_name: `${dept.headPerson} (${dept.headName})`,
+      student_name: record.studentName,
+      course_faculty: record.courseFaculty,
+      telegram: record.telegram,
+      email: record.email,
+      motivation: record.motivation
+    })
+  }).catch(() => {});
+
   const resBox = document.getElementById(resultBoxId);
   if (resBox) {
     resBox.innerHTML = `
-      <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45); font-size: 0.88rem;">
-        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.35rem;">✓ Заявку успішно маршрутизовано керівнику відділу!</strong>
-        Отримувач: <strong>${dept.headPerson}</strong> (${dept.name}). Заявка вже відображена у <a href="${toRoot('cabinet.html?role=admin')}" style="color: var(--accent-cyan-light);">Кабінеті Ради СНТ</a>.
+      <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: var(--accent-emerald-soft); border: 1px solid #a7f3d0; font-size: 0.88rem;">
+        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.35rem;">✓ Заявку збережено в базі СНТ та маршрутизовано керівнику відділу!</strong>
+        Отримувач: <strong>${dept.headPerson}</strong> (${dept.name}). Реєстрація або вхід у кабінет не потрібні — з вами зв’яжуться у Telegram.
         <div style="margin-top: 0.75rem;">
           <a href="${dept.headTelegram}" target="_blank" rel="noopener" class="btn-doc-download" style="display: inline-flex;">
             Відкрити Telegram відділу (${dept.headHandle}) ↗
@@ -859,18 +876,32 @@ function handleCircleSubmission(formEl, selectId, resultBoxId) {
     typeof SNT_ROUTING_WEBHOOKS !== 'undefined' ? SNT_ROUTING_WEBHOOKS.circleElderWebhookUrl : ''
   );
 
+  // Send real public application directly to Neon PostgreSQL via Render API (no account needed!)
+  fetch(`${SNT_API_BASE}/applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      kind: 'circle',
+      target_id: circle.id,
+      target_name: circle.name,
+      recipient_name: circle.elder,
+      student_name: record.studentName,
+      course_faculty: record.courseFaculty,
+      telegram: record.telegram,
+      email: record.email,
+      motivation: record.motivation
+    })
+  }).catch(() => {});
+
   const resBox = document.getElementById(resultBoxId);
   if (resBox) {
     resBox.innerHTML = `
       <div style="margin-top: 1.1rem; padding: 1.2rem; border-radius: var(--radius-md); background: var(--accent-emerald-soft); border: 1px solid #a7f3d0; font-size: 0.88rem;">
-        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.35rem;">✓ Заявку направлено старості наукового гуртка!</strong>
-        Отримувач: <strong>${circle.elder}</strong> (${circle.name}). Заявка вже доступна у <a href="${toRoot('cabinet.html?role=elder')}" style="color: var(--accent-blue); font-weight: 600;">Кабінеті старости СНГ</a>.
+        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.35rem;">✓ Заявку збережено в базі СНТ та направлено старості гуртка!</strong>
+        Отримувач: <strong>${circle.elder}</strong> (${circle.name}). Реєстрація в особистому кабінеті не потрібна — староста зв’яжеться з вами у Telegram.
         <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap;">
           <a href="${circle.elderTelegram}" target="_blank" rel="noopener" class="btn-doc-download">
             Telegram гуртків СНТ ↗
-          </a>
-          <a href="${toRoot('cabinet.html?role=elder')}" class="btn-doc-download">
-            Перевірити в Кабінеті старости →
           </a>
         </div>
       </div>
@@ -1062,152 +1093,535 @@ function initScientificHubTools() {
 }
 
 /* ==========================================================================
-   10. 4-LEVEL PERSONAL CABINET WITH FAST AUTH LOGIN GATE (/cabinet/)
+   10. INDIVIDUAL ROLE-BASED PERSONAL CABINETS (LIVE RENDER API + NEON + B2)
    ========================================================================== */
-function unlockCabinet(providerLabel = 'Telegram ID', targetRole = null) {
+const SNT_API_BASE = window.SNT_API_BASE || 'https://kysil-snt-api.onrender.com/api';
+const SNT_TOKEN_KEY = 'snt_jwt_token';
+
+const ROLE_LABELS = {
+  student: 'Рівень 1: Дійсний член СНТ',
+  elder: 'Рівень 2: Староста гуртка (СНГ)',
+  curator: 'Рівень 3: Куратор Спілки',
+  admin: 'Рівень 4: Рада СНТ & Адмін'
+};
+
+let currentCabinetUser = null;
+
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getAuthToken() {
+  try { return localStorage.getItem(SNT_TOKEN_KEY) || ''; } catch (_) { return ''; }
+}
+
+function setAuthToken(tok) {
+  try {
+    if (tok) localStorage.setItem(SNT_TOKEN_KEY, tok);
+    else localStorage.removeItem(SNT_TOKEN_KEY);
+  } catch (_) {}
+}
+
+async function apiRequest(path, options = {}) {
+  const token = getAuthToken();
+  const headers = Object.assign({}, options.headers || {});
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (!(options.body instanceof FormData) && options.body && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  const res = await fetch(`${SNT_API_BASE}${path}`, { ...options, headers });
+  if (res.status === 401) {
+    setAuthToken('');
+    showLoginGate();
+  }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+  if (!res.ok) {
+    throw new Error((data && data.detail) ? data.detail : `Помилка сервера (${res.status})`);
+  }
+  return data;
+}
+
+function showLoginGate() {
+  currentCabinetUser = null;
   const gate = document.getElementById('cabinet-auth-gate');
   const workspace = document.getElementById('cabinet-dashboard-workspace');
-  const providerBadge = document.getElementById('cabinet-auth-provider-label');
+  if (gate) gate.style.display = 'block';
+  if (workspace) workspace.style.display = 'none';
+}
 
+function activateRoleView(role) {
+  document.querySelectorAll('#admin-role-switcher .role-switch-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.role === role);
+  });
+  document.querySelectorAll('.role-view').forEach((v) => {
+    v.classList.toggle('active', v.id === `dash-view-${role}`);
+  });
+}
+
+function applyAuthenticatedUser(user) {
+  currentCabinetUser = user;
+  const gate = document.getElementById('cabinet-auth-gate');
+  const workspace = document.getElementById('cabinet-dashboard-workspace');
+  const switcher = document.getElementById('admin-role-switcher');
   if (gate) gate.style.display = 'none';
   if (workspace) workspace.style.display = 'block';
-  if (providerBadge) providerBadge.textContent = `Сесія активна: ${providerLabel}`;
 
-  try { sessionStorage.setItem('snt_cabinet_unlocked', providerLabel); } catch (_) {}
-
-  if (targetRole) {
-    const btn = document.querySelector(`.role-switch-btn[data-role="${targetRole}"]`);
-    if (btn) btn.click();
+  const nameEl = document.getElementById('session-user-name');
+  const roleBadge = document.getElementById('session-role-badge');
+  const scopeEl = document.getElementById('session-scope-label');
+  if (nameEl) nameEl.textContent = user.full_name;
+  if (roleBadge) roleBadge.textContent = `● ${ROLE_LABELS[user.role] || user.role}`;
+  if (scopeEl) {
+    const parts = [`@${user.username}`, user.union_code, user.department_code].filter(Boolean);
+    scopeEl.textContent = parts.join(' • ');
   }
-  renderCabinetInboxes();
-  showToast(`Вхід у кабінет виконано (${providerLabel})`);
+
+  // Only Admin sees the multi-level switcher; everyone else sees ONLY their assigned personal cabinet!
+  if (switcher) {
+    switcher.style.display = user.role === 'admin' ? 'flex' : 'none';
+  }
+  activateRoleView(user.role);
+
+  // Fill personal profile fields
+  const stName = document.getElementById('student-profile-name');
+  const stMeta = document.getElementById('student-profile-meta');
+  const orcidIn = document.getElementById('my-orcid-input');
+  if (stName) stName.textContent = user.full_name;
+  if (stMeta) stMeta.textContent = [user.faculty_course, user.department_code].filter(Boolean).join(' • ') || 'Персональний профіль СНТ';
+  if (orcidIn) orcidIn.value = user.orcid || '';
+
+  const elderHeading = document.getElementById('elder-dept-heading');
+  const repDept = document.getElementById('rep-dept-name');
+  if (elderHeading && user.department_code) elderHeading.textContent = `Кабінет старости: ${user.department_code}`;
+  if (repDept && user.department_code && !repDept.value) repDept.value = user.department_code;
+
+  const curHeading = document.getElementById('curator-union-heading');
+  if (curHeading && user.union_code) curHeading.textContent = `Куратор: ${user.union_code}`;
+
+  refreshCabinetData();
 }
 
-function lockCabinet() {
+async function handleCabinetLogin(e) {
+  e.preventDefault();
+  const username = document.getElementById('login-username')?.value?.trim();
+  const password = document.getElementById('login-password')?.value || '';
+  const errBox = document.getElementById('login-error-msg');
+  const btn = document.getElementById('login-submit-btn');
+  if (errBox) errBox.style.display = 'none';
+  if (btn) { btn.disabled = true; btn.textContent = 'Перевірка доступу на сервері...'; }
+
+  try {
+    const data = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+    setAuthToken(data.access_token);
+    document.getElementById('cabinet-login-form')?.reset();
+    applyAuthenticatedUser(data.user);
+    showToast(`Вітаємо, ${data.user.full_name}!`);
+  } catch (err) {
+    if (errBox) {
+      errBox.textContent = err.message || 'Не вдалося увійти. Перевірте логін і пароль.';
+      errBox.style.display = 'block';
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Увійти в кабінет →'; }
+  }
+}
+
+function logoutCabinet() {
+  setAuthToken('');
+  showLoginGate();
+  showToast('Ви вийшли з персонального кабінету.');
+}
+
+async function initDashboard() {
   const gate = document.getElementById('cabinet-auth-gate');
-  const workspace = document.getElementById('cabinet-dashboard-workspace');
-  try { sessionStorage.removeItem('snt_cabinet_unlocked'); } catch (_) {}
-  if (workspace) workspace.style.display = 'none';
-  if (gate) gate.style.display = 'block';
-  showToast('Ви вийшли з сесії особистого кабінету.');
-}
+  if (!gate) return;
 
-window.unlockCabinet = unlockCabinet;
-window.lockCabinet = lockCabinet;
-
-function initDashboard() {
-  const roleBtns = document.querySelectorAll('.role-switch-btn');
-  const roleViews = document.querySelectorAll('.role-view');
-  if (!roleBtns.length) return;
-
-  function activateRole(role) {
-    roleBtns.forEach((b) => b.classList.toggle('active', b.dataset.role === role));
-    roleViews.forEach((v) => v.classList.toggle('active', v.id === `dash-view-${role}`));
-    renderCabinetInboxes();
-  }
-
-  roleBtns.forEach((btn) => {
-    btn.addEventListener('click', () => activateRole(btn.dataset.role));
+  document.querySelectorAll('#admin-role-switcher .role-switch-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (currentCabinetUser && currentCabinetUser.role === 'admin') {
+        activateRoleView(btn.dataset.role);
+      }
+    });
   });
 
-  const params = new URLSearchParams(window.location.search);
-  const urlRole = params.get('role');
-  let savedSession = null;
-  try { savedSession = sessionStorage.getItem('snt_cabinet_unlocked'); } catch (_) {}
-
-  if (urlRole && ['student', 'elder', 'curator', 'admin'].includes(urlRole)) {
-    unlockCabinet(savedSession || 'Прямий перехід із форми', urlRole);
-  } else if (savedSession) {
-    const gate = document.getElementById('cabinet-auth-gate');
-    const workspace = document.getElementById('cabinet-dashboard-workspace');
-    const providerBadge = document.getElementById('cabinet-auth-provider-label');
-    if (gate) gate.style.display = 'none';
-    if (workspace) workspace.style.display = 'block';
-    if (providerBadge) providerBadge.textContent = `Сесія активна: ${savedSession}`;
-    renderCabinetInboxes();
-  } else {
-    renderCabinetInboxes();
-  }
-}
-
-function renderCabinetInboxes() {
-  const elderInbox = document.getElementById('elder-applications-inbox');
-  if (elderInbox) {
-    let items = [];
-    try { items = JSON.parse(localStorage.getItem('snt_circle_applications') || '[]'); } catch (_) {}
-    if (!items.length) {
-      elderInbox.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Нових заявок із сайту поки немає. Коли студент запишеться у гурток через каталог або сторінку «Вступ», його анкета миттєво з’явиться тут.</div>`;
-    } else {
-      elderInbox.innerHTML = items.map((a) => `
-        <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: var(--accent-blue-soft); border: 1px solid var(--accent-blue-border); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
-          <div>
-            <strong style="color: var(--text-primary);">${a.studentName}</strong> <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-blue);">(${a.courseFaculty})</span>
-            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">Гурток: ${a.circleName} • Староста: ${a.recipientElder}</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">Контакт: ${a.telegram} • ${a.email}</div>
-          </div>
-          <span class="traffic-badge green">${a.timestamp}</span>
-        </div>
-      `).join('');
-    }
-  }
-
-  const adminInbox = document.getElementById('admin-active-inbox');
-  if (adminInbox) {
-    let items = [];
-    try { items = JSON.parse(localStorage.getItem('snt_active_applications') || '[]'); } catch (_) {}
-    if (!items.length) {
-      adminInbox.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Нових заявок до Активу відділів поки немає. Спробуйте подати тестову заявку на сторінці «Вступ» → «В Актив СНТ».</div>`;
-    } else {
-      adminInbox.innerHTML = items.map((a) => `
-        <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: var(--accent-gold-soft); border: 1px solid #fde68a; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
-          <div>
-            <strong style="color: var(--text-primary);">${a.studentName}</strong> <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-gold);">(${a.courseFaculty})</span>
-            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">Відділ: <strong>${a.departmentName}</strong> → Керівник: ${a.recipientHead}</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">Контакт: ${a.telegram} • ${a.motivation}</div>
-          </div>
-          <span class="traffic-badge yellow">${a.timestamp}</span>
-        </div>
-      `).join('');
-    }
-  }
-}
-
-function activateElderToken() {
-  const input = document.getElementById('elder-token-input');
-  const msg = document.getElementById('token-msg');
-  if (!input || !msg) return;
-  const val = input.value.trim().toUpperCase();
-  if (val.length < 6) {
-    msg.style.color = 'var(--accent-red)';
-    msg.textContent = 'Помилка: введіть коректний кафедральний ключ (напр. SURG-HEPATO-2026).';
+  if (!getAuthToken()) {
+    showLoginGate();
     return;
   }
-  msg.style.color = 'var(--accent-emerald)';
-  msg.textContent = `✓ Токен ${val} верифіковано! Повноваження старости кафедри активовано.`;
-  showToast('Права управління кафедральним гуртком активовано!');
-}
 
-function requestManualElderVerification() {
-  showToast('Запит на ручну верифікацію старости передано Голові та Секретарю Ради СНТ!');
-}
-
-function submitMonthlyReport(e) {
-  e.preventDefault();
-  const badge = document.getElementById('report-status-badge');
-  if (badge) {
-    badge.className = 'traffic-badge green';
-    badge.textContent = '● Звіт подано вчасно (Світлофор: ЗЕЛЕНИЙ)';
+  try {
+    const data = await apiRequest('/auth/me');
+    applyAuthenticatedUser(data.user);
+  } catch (_) {
+    showLoginGate();
   }
-  showToast('Щомісячний звіт СНГ успішно внесено до зведеної бази СНТ!');
 }
 
-function generateNewDepartmentToken() {
-  const out = document.getElementById('generated-token-field');
-  const prefixes = ['SURG', 'INTM', 'BIOM', 'DIAG', 'PEDI', 'MENT', 'DENT', 'PHAR'];
-  const p = prefixes[Math.floor(Math.random() * prefixes.length)];
-  const code = `${p}-NMU-2026-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-  if (out) out.value = code;
-  showToast(`Згенеровано новий одноразовий токен старости: ${code}`);
+function statusPillHtml(status) {
+  if (status === 'approved') return '<span class="traffic-badge green">✓ Прийнято</span>';
+  if (status === 'rejected') return '<span class="traffic-badge red">✕ Відхилено</span>';
+  return '<span class="traffic-badge yellow">● Нова заявка</span>';
+}
+
+async function refreshCabinetData() {
+  if (!currentCabinetUser) return;
+  const role = currentCabinetUser.role;
+
+  // Applications (elder / curator / admin)
+  if (['elder', 'curator', 'admin'].includes(role)) {
+    try {
+      const apps = await apiRequest('/applications');
+      const circleApps = apps.filter((a) => a.kind === 'circle');
+      const activeApps = apps.filter((a) => a.kind === 'active');
+
+      const kpiApps = document.getElementById('kpi-apps-count');
+      if (kpiApps) kpiApps.textContent = String(apps.length);
+
+      const elderInbox = document.getElementById('elder-applications-inbox');
+      if (elderInbox) {
+        if (!circleApps.length) {
+          elderInbox.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-muted);">Нових заявок до гуртків поки немає.</div>';
+        } else {
+          elderInbox.innerHTML = circleApps.map((a) => `
+            <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+              <div>
+                <strong style="color: var(--text-primary);">${escHtml(a.student_name)}</strong>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-blue);">(${escHtml(a.course_faculty)})</span>
+                <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">Гурток: <strong>${escHtml(a.target_name)}</strong></div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Telegram: ${escHtml(a.telegram)} ${a.email ? '• ' + escHtml(a.email) : ''}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                ${statusPillHtml(a.status)}
+                <button type="button" class="btn-doc-download" style="padding: 0.3rem 0.65rem; font-size: 0.75rem;" onclick="updateAppStatus(${a.id}, 'approved')">✓ Прийняти</button>
+                <button type="button" class="btn-doc-download" style="padding: 0.3rem 0.65rem; font-size: 0.75rem; color: var(--accent-red);" onclick="updateAppStatus(${a.id}, 'rejected')">✕</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      const adminInbox = document.getElementById('admin-active-inbox');
+      if (adminInbox) {
+        if (!activeApps.length) {
+          adminInbox.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-muted);">Нових заявок до Активу відділів поки немає.</div>';
+        } else {
+          adminInbox.innerHTML = activeApps.map((a) => `
+            <div style="padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+              <div>
+                <strong style="color: var(--text-primary);">${escHtml(a.student_name)}</strong>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-gold);">(${escHtml(a.course_faculty)})</span>
+                <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">Відділ: <strong>${escHtml(a.target_name)}</strong></div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Telegram: ${escHtml(a.telegram)} ${a.motivation ? '• ' + escHtml(a.motivation) : ''}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                ${statusPillHtml(a.status)}
+                <button type="button" class="btn-doc-download" style="padding: 0.3rem 0.65rem; font-size: 0.75rem;" onclick="updateAppStatus(${a.id}, 'approved')">✓ Прийняти</button>
+                <button type="button" class="btn-doc-download" style="padding: 0.3rem 0.65rem; font-size: 0.75rem; color: var(--accent-red);" onclick="updateAppStatus(${a.id}, 'rejected')">✕</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    } catch (_) {}
+
+    // Reports / Traffic Light
+    try {
+      const reports = await apiRequest('/reports');
+      const kpiRep = document.getElementById('kpi-reports-count');
+      if (kpiRep) kpiRep.textContent = String(reports.length);
+
+      const badge = document.getElementById('report-status-badge');
+      if (badge && reports.length > 0) {
+        badge.className = 'traffic-badge green';
+        badge.textContent = `● Світлофор: Звіт подано (${reports[0].report_month})`;
+      }
+
+      const curList = document.getElementById('curator-reports-list');
+      if (curList) {
+        if (!reports.length) {
+          curList.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-muted);">Зданих звітів у базі ще немає. Щойно староста надішле звіт, він з’явиться тут із зеленим або жовтим світлофором.</div>';
+        } else {
+          curList.innerHTML = reports.map((r) => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.95rem 1.2rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.6rem;">
+              <div>
+                <strong style="color: var(--text-primary);">${escHtml(r.department_name)}</strong>
+                <span style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted);"> • ${escHtml(r.union_name)} • ${escHtml(r.report_month)}</span>
+                <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">${escHtml(r.topic)} — ${escHtml(r.speakers_and_attendance)}</div>
+              </div>
+              <span class="traffic-badge ${r.status === 'green' ? 'green' : 'yellow'}">● ${r.status === 'green' ? 'Вчасно (до 5 числа)' : 'Подано після 5 числа'}</span>
+            </div>
+          `).join('');
+        }
+      }
+    } catch (_) {}
+
+    // Uploaded files in Backblaze B2
+    try {
+      const files = await apiRequest('/files');
+      const kpiFiles = document.getElementById('kpi-files-count');
+      if (kpiFiles) kpiFiles.textContent = String(files.length);
+
+      const fList = document.getElementById('elder-files-list');
+      if (fList && files.length) {
+        fList.innerHTML = files.map((f) => `
+          <div style="font-size: 0.8rem; color: var(--text-secondary); padding: 0.5rem 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); display: flex; justify-content: space-between; gap: 0.5rem;">
+            <span>📄 <strong>${escHtml(f.filename)}</strong> (${Math.max(1, Math.round((f.size_bytes || 0) / 1024))} КБ)</span>
+            <span style="font-family: var(--font-mono); color: var(--accent-emerald);">Backblaze B2 ✓</span>
+          </div>
+        `).join('');
+      }
+    } catch (_) {}
+  }
+
+  // Admin: Personal accounts table
+  if (role === 'admin') {
+    try {
+      const users = await apiRequest('/admin/users');
+      const kpiUsers = document.getElementById('kpi-users-count');
+      if (kpiUsers) kpiUsers.textContent = String(users.length);
+
+      const uList = document.getElementById('admin-users-list');
+      if (uList) {
+        uList.innerHTML = users.map((u) => `
+          <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <strong style="color: var(--text-primary);">${escHtml(u.full_name)}</strong>
+                <code style="font-family: var(--font-mono); font-size: 0.76rem; background: var(--bg-surface); padding: 0.1rem 0.45rem; border-radius: 4px; border: 1px solid var(--border-subtle);">${escHtml(u.username)}</code>
+                <span class="traffic-badge ${u.is_active ? 'green' : 'red'}" style="font-size: 0.7rem;">${escHtml(ROLE_LABELS[u.role] || u.role)} ${u.is_active ? '' : '• ВИМКНЕНО'}</span>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${escHtml([u.union_code, u.department_code].filter(Boolean).join(' • '))}</div>
+            </div>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem;" onclick="resetUserPassword(${u.id}, '${escHtml(u.username)}')">🔑 Новий пароль</button>
+              ${u.id !== currentCabinetUser.id ? `
+                <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem;" onclick="toggleUserActive(${u.id}, ${!u.is_active})">${u.is_active ? 'Вимкнути' : 'Увімкнути'}</button>
+                <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem; color: var(--accent-red);" onclick="deleteUserAccount(${u.id}, '${escHtml(u.username)}')">Видалити</button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    } catch (_) {}
+  }
+}
+
+async function saveMyProfile(e) {
+  e.preventDefault();
+  const orcid = document.getElementById('my-orcid-input')?.value?.trim() || '';
+  const new_password = document.getElementById('my-new-pass-input')?.value || '';
+  try {
+    const data = await apiRequest('/me', {
+      method: 'PATCH',
+      body: JSON.stringify({ orcid, new_password: new_password || null })
+    });
+    currentCabinetUser = data.user;
+    const passIn = document.getElementById('my-new-pass-input');
+    if (passIn) passIn.value = '';
+    showToast('Профіль успішно оновлено в базі даних!');
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function updateAppStatus(appId, status) {
+  try {
+    await apiRequest(`/applications/${appId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
+    showToast(status === 'approved' ? 'Заявку прийнято!' : 'Заявку відхилено.');
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function submitMonthlyReport(e) {
+  e.preventDefault();
+  const payload = {
+    department_name: document.getElementById('rep-dept-name')?.value?.trim(),
+    meeting_date_location: document.getElementById('rep-date-loc')?.value?.trim(),
+    topic: document.getElementById('rep-topic')?.value,
+    speakers_and_attendance: document.getElementById('rep-attendance')?.value?.trim(),
+    social_link: document.getElementById('rep-link')?.value?.trim() || null
+  };
+  try {
+    const res = await apiRequest('/reports', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    document.getElementById('monthly-report-form')?.reset();
+    showToast(`Щомісячний звіт (${res.report_month}) успішно збережено в Neon PostgreSQL!`);
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+function fillRandomPassword(inputId) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@';
+  let pwd = '';
+  for (let i = 0; i < 12; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+  const el = document.getElementById(inputId);
+  if (el) el.value = pwd;
+}
+
+async function adminCreateUser(e) {
+  e.preventDefault();
+  const full_name = document.getElementById('new-user-name')?.value?.trim();
+  const role = document.getElementById('new-user-role')?.value;
+  const union_code = document.getElementById('new-user-union')?.value;
+  const department_code = document.getElementById('new-user-dept')?.value?.trim();
+  const username = document.getElementById('new-user-login')?.value?.trim().toLowerCase();
+  const password = document.getElementById('new-user-pass')?.value || '';
+
+  try {
+    await apiRequest('/admin/users', {
+      method: 'POST',
+      body: JSON.stringify({ full_name, role, union_code, department_code, username, password })
+    });
+    const box = document.getElementById('newly-created-credentials');
+    const shareText = `Персональний доступ до Кабінету СНТ ім. О.А. Киселя:\nПортал: https://brslvdrkchv.github.io/KYSIL/cabinet.html\nРоль: ${ROLE_LABELS[role] || role}\nЛогін: ${username}\nПароль: ${password}`;
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML = `
+        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.4rem;">✓ Персональний акаунт створено в базі даних!</strong>
+        <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-primary); margin-bottom: 0.65rem;">
+          Логін: <strong>${escHtml(username)}</strong> &nbsp;|&nbsp; Пароль: <strong>${escHtml(password)}</strong>
+        </div>
+        <button type="button" class="btn-primary-pill" id="copy-new-creds-btn">📋 Копіювати повідомлення з доступами для передачі людині</button>
+      `;
+      document.getElementById('copy-new-creds-btn')?.addEventListener('click', () => {
+        copyToClipboard(shareText, 'Доступи скопійовано — можна надсилати людині в Telegram!');
+      });
+    }
+    document.getElementById('admin-create-user-form')?.reset();
+    showToast(`Акаунт @${username} створено!`);
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function toggleUserActive(userId, newActive) {
+  try {
+    await apiRequest(`/admin/users/${userId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_active: newActive })
+    });
+    showToast(newActive ? 'Акаунт увімкнено.' : 'Акаунт вимкнено.');
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function resetUserPassword(userId, username) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@';
+  let pwd = '';
+  for (let i = 0; i < 12; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+  try {
+    await apiRequest(`/admin/users/${userId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ password: pwd })
+    });
+    const shareText = `Оновлений пароль до Кабінету СНТ ім. О.А. Киселя:\nПортал: https://brslvdrkchv.github.io/KYSIL/cabinet.html\nЛогін: ${username}\nНовий пароль: ${pwd}`;
+    copyToClipboard(shareText, `Новий пароль для @${username} (${pwd}) збережено і скопійовано!`);
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function deleteUserAccount(userId, username) {
+  if (!window.confirm(`Видалити персональний акаунт @${username}?`)) return;
+  try {
+    await apiRequest(`/admin/users/${userId}`, { method: 'DELETE' });
+    showToast(`Акаунт @${username} видалено.`);
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function issueQrCertificate(e) {
+  e.preventDefault();
+  const holder_name = document.getElementById('cert-holder')?.value?.trim();
+  const event_or_status = document.getElementById('cert-event')?.value?.trim();
+  try {
+    const res = await apiRequest('/certificates', {
+      method: 'POST',
+      body: JSON.stringify({ holder_name, event_or_status })
+    });
+    const box = document.getElementById('issued-cert-result');
+    if (box) {
+      box.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.9rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+          <img src="${escHtml(res.qr_url)}" alt="QR" style="width: 96px; height: 96px; border: 1px solid var(--border-subtle); border-radius: 8px; background: #fff; padding: 4px;">
+          <div style="font-size: 0.84rem;">
+            <strong style="color: var(--accent-emerald);">✓ Сертифікат зареєстровано: ${escHtml(res.cert_code)}</strong><br>
+            <a href="${escHtml(res.verify_url)}" target="_blank" rel="noopener" style="color: var(--accent-blue);">Перевірити в реєстрі ↗</a>
+          </div>
+        </div>
+      `;
+    }
+    showToast(`Сертифікат ${res.cert_code} випущено!`);
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function uploadAnnualPlanFile(input) {
+  const file = input?.files?.[0];
+  const statusEl = document.getElementById('plan-upload-status');
+  if (!file) return;
+  if (statusEl) statusEl.textContent = `Завантаження ${file.name} у Backblaze B2...`;
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('category', 'annual_plan');
+    const data = await apiRequest('/files/upload', { method: 'POST', body: fd });
+    if (statusEl) {
+      statusEl.style.color = 'var(--accent-emerald)';
+      statusEl.textContent = `✓ Збережено в Backblaze B2: ${data.filename}`;
+    }
+    showToast(`Файл "${file.name}" завантажено в хмару Backblaze B2!`);
+    refreshCabinetData();
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = 'var(--accent-red)';
+      statusEl.textContent = `Помилка: ${err.message}`;
+    }
+    showToast(err.message);
+  }
+}
+
+async function exportSummaryExcel() {
+  try {
+    const res = await fetch(`${SNT_API_BASE}/admin/export/excel`, {
+      headers: { Authorization: `Bearer ${getAuthToken()}` }
+    });
+    if (!res.ok) throw new Error('Потрібні права Куратора або Адміністратора');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'SNT_KYSIL_Monthly_Summary.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Зведену таблицю Excel (.xlsx) завантажено з бази Neon!');
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 function copyToClipboard(text, message) {
@@ -1223,25 +1637,12 @@ function showToast(text) {
   toast.textContent = text;
   toast.classList.add('show');
   clearTimeout(window.__sntToastTimer);
-  window.__sntToastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+  window.__sntToastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
 }
 
-window.activateElderToken = activateElderToken;
-window.requestManualElderVerification = requestManualElderVerification;
-window.submitMonthlyReport = submitMonthlyReport;
-window.generateNewDepartmentToken = generateNewDepartmentToken;
-window.copyToClipboard = copyToClipboard;
-window.showToast = showToast;
-
 /* ==========================================================================
-   11. SUMVIA CONFERENCE COUNTDOWN & BACKEND API BRIDGE (GCP / CLOUD STORAGE)
+   11. SUMVIA CONFERENCE COUNTDOWN
    ========================================================================== */
-const SNT_API_BASE = window.SNT_API_BASE || (
-  window.location.hostname.endsWith('github.io')
-    ? 'https://kysil-snt-api.onrender.com/api'
-    : '/api'
-);
-
 function initSumviaCountdown() {
   const el = document.getElementById('ayms-countdown');
   if (!el) return;
@@ -1265,49 +1666,21 @@ function initSumviaCountdown() {
   setInterval(update, 1000);
 }
 
-async function uploadAnnualPlanFile(input) {
-  const file = input?.files?.[0];
-  const statusEl = document.getElementById('plan-upload-status');
-  if (!file) return;
-  if (statusEl) statusEl.textContent = `Завантаження ${file.name} у хмарне сховище...`;
-  try {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('category', 'annual_plan');
-    const res = await fetch(`${SNT_API_BASE}/files/upload`, { method: 'POST', body: fd });
-    if (!res.ok) throw new Error('API offline');
-    const data = await res.json();
-    if (statusEl) {
-      statusEl.style.color = 'var(--accent-emerald)';
-      statusEl.textContent = `✓ Збережено в хмарі: ${data.filename}`;
-    }
-    showToast(`Файл "${file.name}" завантажено у зовнішнє хмарне сховище!`);
-  } catch (_) {
-    if (statusEl) {
-      statusEl.style.color = 'var(--accent-blue)';
-      statusEl.textContent = `✓ Демо-режим: файл "${file.name}" прийнято (для збереження в GCS/R2 розгорніть backend)`;
-    }
-    showToast(`Демо: файл "${file.name}" готовий до відправки в хмарне сховище.`);
-  }
-}
-
-async function exportSummaryExcel() {
-  try {
-    const res = await fetch(`${SNT_API_BASE}/admin/export/excel`);
-    if (!res.ok) throw new Error('API offline');
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'SNT_KYSIL_Monthly_Summary.xlsx';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Зведену таблицю Excel (.xlsx) згенеровано та завантажено!');
-  } catch (_) {
-    showToast('Демо-режим: на сервері GCP кнопка завантажує реальний файл Excel (.xlsx) з PostgreSQL.');
-  }
-}
-
 document.addEventListener('DOMContentLoaded', initSumviaCountdown);
+
+window.handleCabinetLogin = handleCabinetLogin;
+window.logoutCabinet = logoutCabinet;
+window.refreshCabinetData = refreshCabinetData;
+window.saveMyProfile = saveMyProfile;
+window.updateAppStatus = updateAppStatus;
+window.submitMonthlyReport = submitMonthlyReport;
+window.fillRandomPassword = fillRandomPassword;
+window.adminCreateUser = adminCreateUser;
+window.toggleUserActive = toggleUserActive;
+window.resetUserPassword = resetUserPassword;
+window.deleteUserAccount = deleteUserAccount;
+window.issueQrCertificate = issueQrCertificate;
 window.uploadAnnualPlanFile = uploadAnnualPlanFile;
 window.exportSummaryExcel = exportSummaryExcel;
+window.copyToClipboard = copyToClipboard;
+window.showToast = showToast;
