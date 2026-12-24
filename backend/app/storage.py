@@ -68,3 +68,17 @@ def upload_bytes_to_cloud(
             ExpiresIn=3600 * 24 * 7,
         )
     return object_key, url
+
+
+def generate_download_url(object_key: str, expires_seconds: int = 3600) -> str:
+    """Returns a fresh temporary download link for a stored file in cloud storage."""
+    if not is_storage_configured():
+        return ""
+    if settings.s3_public_base_url:
+        return f"{settings.s3_public_base_url.rstrip('/')}/{object_key}"
+    client = _get_s3_client()
+    return client.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": settings.s3_bucket_name, "Key": object_key},
+        ExpiresIn=expires_seconds,
+    )

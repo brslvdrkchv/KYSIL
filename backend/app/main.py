@@ -1,14 +1,16 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import html as html_lib
 import io
 import os
 import secrets
 from typing import Optional
+from urllib.parse import quote
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 import httpx
 import jwt
 from openpyxl import Workbook
@@ -28,7 +30,16 @@ from .database import (
     get_db,
     init_db,
 )
-from .storage import is_storage_configured, upload_bytes_to_cloud
+from .storage import generate_download_url, is_storage_configured, upload_bytes_to_cloud
+
+PORTAL_PUBLIC_URL = os.getenv("PORTAL_PUBLIC_URL", "https://brslvdrkchv.github.io/KYSIL")
+
+ROLE_TITLES_UK = {
+    "student": "Дійсний член СНТ",
+    "elder": "Староста гуртка (СНГ)",
+    "curator": "Куратор Спілки",
+    "admin": "Рада СНТ (Адміністратор)",
+}
 
 app = FastAPI(title=settings.app_name, version="2.0.0")
 
@@ -69,11 +80,62 @@ def issue_jwt(user: User) -> str:
             "username": user.username,
             "role": user.role,
             "name": user.full_name,
+            "purpose": "session",
             "exp": exp,
         },
         settings.jwt_secret,
         algorithm="HS256",
     )
+
+
+def issue_qr_login_bundle(user: User) -> dict:
+    """Generates a 7-day signed QR login link & PNG QR image URL (never exposes raw password)."""
+    exp = datetime.now(timezone.utc) + timedelta(days=7)
+    qr_tok = jwt.encode(
+        {
+            "sub": str(user.id),
+            "username": user.username,
+            "purpose": "qr_login",
+            "exp": exp,
+        },
+        settings.jwt_secret,
+        algorithm="HS256",
+    )
+    login_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/cabinet.html?qr_login={quote(qr_tok, safe='')}"
+    qr_png_url = f"{settings.public_base_url.rstrip('/')}/api/qr/login-image?token={quote(qr_tok, safe='')}"
+    return {
+        "qr_login_url": login_url,
+        "qr_image_url": qr_png_url,
+        "expires_days": 7,
+    }
+
+
+def issue_view_token(user: User, days: int = 7) -> str:
+    exp = datetime.now(timezone.utc) + timedelta(days=days)
+    return jwt.encode(
+        {
+            "sub": str(user.id),
+            "role": user.role,
+            "purpose": "db_view",
+            "exp": exp,
+        },
+        settings.jwt_secret,
+        algorithm="HS256",
+    )
+
+
+def verify_view_token(token: str, db: Session, allowed_roles=("curator", "admin")) -> User:
+    try:
+        payload = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+        if payload.get("purpose") not in ("db_view", "session"):
+            raise ValueError("wrong purpose")
+        user_id = int(payload["sub"])
+    except Exception:
+        raise HTTPException(status_code=401, detail="Посилання застаріло або недійсне. Відкрийте актуальне посилання з кабінету.")
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user or not user.is_active or user.role not in allowed_roles:
+        raise HTTPException(status_code=403, detail="Недостатньо прав для перегляду цієї бази даних.")
+    return user
 
 
 def serialize_user(u: User) -> dict:
@@ -239,6 +301,10 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class QrLoginRequest(BaseModel):
+    qr_token: str
+
+
 class AdminUserCreate(BaseModel):
     username: str
     password: str
@@ -331,6 +397,47 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
         "access_token": issue_jwt(user),
         "user": serialize_user(user),
     }
+
+
+@app.post("/api/auth/qr-login")
+def login_with_qr(req: QrLoginRequest, db: Session = Depends(get_db)):
+    """Logs a user in instantly after scanning their personal QR code issued by Admin."""
+    try:
+        payload = jwt.decode(req.qr_token.strip(), settings.jwt_secret, algorithms=["HS256"])
+        if payload.get("purpose") != "qr_login":
+            raise ValueError("invalid purpose")
+        user_id = int(payload["sub"])
+    except Exception:
+        raise HTTPException(status_code=401, detail="QR-код для входу застарів або недійсний. Попросіть адміністратора згенерувати новий QR.")
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=403, detail="Цей акаунт вимкнено або видалено адміністратором СНТ.")
+    return {
+        "access_token": issue_jwt(user),
+        "user": serialize_user(user),
+    }
+
+
+@app.get("/api/qr/login-image")
+def render_login_qr_png(token: str = Query(...)):
+    """Renders a crisp scannable PNG QR code for instant login into cabinet.html."""
+    try:
+        payload = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+        if payload.get("purpose") != "qr_login":
+            raise ValueError("invalid")
+    except Exception:
+        raise HTTPException(status_code=400, detail="Недійсний QR-токен")
+    login_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/cabinet.html?qr_login={quote(token, safe='')}"
+    img = qrcode.make(login_url)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return StreamingResponse(
+        buf,
+        media_type="image/png",
+        headers={"Content-Disposition": 'inline; filename="kysil_login_qr.png"'},
+    )
 
 
 @app.post("/api/applications")
@@ -624,7 +731,293 @@ def admin_create_user(
     db.add(user)
     db.commit()
     db.refresh(user)
-    return {"user": serialize_user(user)}
+    qr = issue_qr_login_bundle(user)
+    return {"user": serialize_user(user), "qr": qr}
+
+
+@app.post("/api/admin/users/{user_id}/qr")
+def admin_generate_user_qr(
+    user_id: int,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Акаунт не знайдено")
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Спочатку увімкніть цей акаунт, щоб видати QR для входу")
+    return {"user": serialize_user(user), "qr": issue_qr_login_bundle(user)}
+
+
+@app.get("/api/admin/view-links")
+def get_readable_database_links(
+    user: User = Depends(require_roles("curator", "admin")),
+):
+    """Returns direct human-readable HTML table links for viewing SNT databases in any browser."""
+    vtok = issue_view_token(user, days=7)
+    base = settings.public_base_url.rstrip("/")
+    q = quote(vtok, safe="")
+    links = [
+        {
+            "key": "applications",
+            "title": "Усі заявки студентів (Гуртки та Актив)",
+            "desc": "Зручна таблиця всіх анкет із сайту зі статусами та контактами Telegram",
+            "url": f"{base}/api/views/applications?token={q}",
+        },
+        {
+            "key": "reports",
+            "title": "Звіти гуртків («Світлофор» кафедр)",
+            "desc": "Повна історія щомісячних звітів старост із датами, темами та присутніми",
+            "url": f"{base}/api/views/reports?token={q}",
+        },
+        {
+            "key": "files",
+            "title": "Архів документів та планів кафедр",
+            "desc": "Завантажені PDF-скани планів із прямими кнопками для відкриття та скачування",
+            "url": f"{base}/api/views/files?token={q}",
+        },
+        {
+            "key": "certificates",
+            "title": "Реєстр виданих сертифікатів",
+            "desc": "Перелік усіх іменних сертифікатів СНТ із кодами та QR-посиланнями",
+            "url": f"{base}/api/views/certificates?token={q}",
+        },
+    ]
+    if user.role == "admin":
+        links.insert(
+            0,
+            {
+                "key": "users",
+                "title": "База виданих акаунтів СНТ",
+                "desc": "Хто має доступ до кабінетів, яка роль, кафедра та статус (активний / вимкнено)",
+                "url": f"{base}/api/views/users?token={q}",
+            },
+        )
+    return {"links": links, "expires_days": 7}
+
+
+def _render_readable_table_html(title: str, subtitle: str, columns: list[str], rows_html: str, count: int) -> str:
+    th_html = "".join(f"<th>{html_lib.escape(c)}</th>" for c in columns)
+    body_html = rows_html or f'<tr><td colspan="{len(columns)}" style="text-align:center;color:#64748b;padding:2rem;">Записів поки немає</td></tr>'
+    return f"""<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html_lib.escape(title)} — СНТ ім. О.А. Киселя</title>
+  <style>
+    :root {{ --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --blue:#1d4ed8; }}
+    * {{ box-sizing: border-box; }}
+    body {{ margin:0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); padding: 1.5rem; }}
+    .wrap {{ max-width: 1240px; margin: 0 auto; }}
+    .top {{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.4rem 1.6rem; margin-bottom:1.2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }}
+    h1 {{ margin:0 0 0.25rem; font-size:1.35rem; letter-spacing:-0.02em; }}
+    .sub {{ margin:0; color:var(--muted); font-size:0.9rem; }}
+    .tools {{ display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }}
+    input.search {{ padding:0.55rem 0.9rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.88rem; min-width:240px; }}
+    .btn {{ padding:0.55rem 1rem; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:var(--ink); font-weight:600; font-size:0.84rem; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; }}
+    .btn.primary {{ background:var(--blue); border-color:var(--blue); color:#fff; }}
+    .card {{ background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:auto; }}
+    table {{ width:100%; border-collapse:collapse; font-size:0.87rem; }}
+    th {{ text-align:left; background:#f1f5f9; color:#334155; font-weight:600; padding:0.85rem 1rem; border-bottom:1px solid var(--line); white-space:nowrap; }}
+    td {{ padding:0.85rem 1rem; border-bottom:1px solid var(--line); vertical-align:top; }}
+    tr:last-child td {{ border-bottom:none; }}
+    tr:hover td {{ background:#f8fafc; }}
+    .pill {{ display:inline-block; padding:0.2rem 0.6rem; border-radius:999px; font-size:0.75rem; font-weight:600; white-space:nowrap; }}
+    .pill.green {{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }}
+    .pill.yellow {{ background:#fffbeb; color:#92400e; border:1px solid #fde68a; }}
+    .pill.red {{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }}
+    .pill.blue {{ background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }}
+    @media print {{ body {{ background:#fff; padding:0; }} .tools {{ display:none; }} .top,.card {{ border:none; }} }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>{html_lib.escape(title)}</h1>
+        <p class="sub">{html_lib.escape(subtitle)} • Усього записів: <strong>{count}</strong></p>
+      </div>
+      <div class="tools">
+        <input type="search" class="search" id="tbl-search" placeholder="Пошук по таблиці..." oninput="filterRows(this.value)">
+        <button type="button" class="btn primary" onclick="window.print()">🖨️ Друкувати / Зберегти PDF</button>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr>{th_html}</tr></thead>
+        <tbody id="tbl-body">{body_html}</tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    function filterRows(q) {{
+      const s = q.trim().toLowerCase();
+      document.querySelectorAll('#tbl-body tr').forEach(tr => {{
+        tr.style.display = tr.textContent.toLowerCase().includes(s) ? '' : 'none';
+      }});
+    }}
+  </script>
+</body>
+</html>"""
+
+
+@app.get("/api/views/users", response_class=HTMLResponse)
+def view_users_table(token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("admin",))
+    users = db.query(User).order_by(User.id.asc()).all()
+    rows = []
+    for u in users:
+        st_pill = '<span class="pill green">Активний</span>' if u.is_active else '<span class="pill red">Вимкнено</span>'
+        rows.append(
+            f"<tr>"
+            f"<td><strong>{html_lib.escape(u.full_name)}</strong></td>"
+            f"<td><code>{html_lib.escape(u.username or '')}</code></td>"
+            f'<td><span class="pill blue">{html_lib.escape(ROLE_TITLES_UK.get(u.role, u.role))}</span></td>'
+            f"<td>{html_lib.escape(u.union_code or '—')}</td>"
+            f"<td>{html_lib.escape(u.department_code or '—')}</td>"
+            f"<td>{st_pill}</td>"
+            f"</tr>"
+        )
+    return _render_readable_table_html(
+        "База виданих акаунтів СНТ ім. О.А. Киселя",
+        "Перелік усіх персональних доступів та повноважень",
+        ["ПІБ", "Логін", "Повноваження", "Спілка", "Кафедра / Відділ", "Статус"],
+        "".join(rows),
+        len(users),
+    )
+
+
+@app.get("/api/views/applications", response_class=HTMLResponse)
+def view_applications_table(token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    apps = db.query(Application).order_by(Application.created_at.desc()).all()
+    rows = []
+    for a in apps:
+        kind_lbl = "Науковий гурток" if a.kind == "circle" else "Актив СНТ"
+        st_map = {
+            "approved": '<span class="pill green">Прийнято</span>',
+            "rejected": '<span class="pill red">Відхилено</span>',
+            "new": '<span class="pill yellow">Нова</span>',
+        }
+        dt = a.created_at.strftime("%d.%m.%Y %H:%M") if a.created_at else "—"
+        rows.append(
+            f"<tr>"
+            f"<td>{dt}</td>"
+            f'<td><span class="pill blue">{kind_lbl}</span></td>'
+            f"<td><strong>{html_lib.escape(a.student_name)}</strong><br><small style='color:#64748b'>{html_lib.escape(a.course_faculty)}</small></td>"
+            f"<td>{html_lib.escape(a.target_name)}</td>"
+            f"<td>{html_lib.escape(a.telegram)}<br><small style='color:#64748b'>{html_lib.escape(a.email or '')}</small></td>"
+            f"<td>{html_lib.escape(a.motivation or '—')}</td>"
+            f"<td>{st_map.get(a.status, st_map['new'])}</td>"
+            f"</tr>"
+        )
+    return _render_readable_table_html(
+        "Реєстр заявок студентів (СНГ та Актив СНТ)",
+        "Усі анкети, подані через сайт без реєстрації",
+        ["Дата", "Напрям", "Студент", "Гурток / Відділ", "Контакти", "Коментар", "Статус"],
+        "".join(rows),
+        len(apps),
+    )
+
+
+@app.get("/api/views/reports", response_class=HTMLResponse)
+def view_reports_table(token: str = Query(...), db: Session = Depends(get_db)):
+    user = verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    q = db.query(MonthlyReport)
+    if user.role == "curator" and user.union_code:
+        q = q.filter(MonthlyReport.union_name == user.union_code)
+    reps = q.order_by(MonthlyReport.created_at.desc()).all()
+    rows = []
+    for r in reps:
+        pill = '<span class="pill green">Вчасно (до 5 числа)</span>' if r.status == "green" else '<span class="pill yellow">Після 5 числа</span>'
+        link_html = f'<a href="{html_lib.escape(r.social_link)}" target="_blank">Відкрити ↗</a>' if r.social_link else "—"
+        rows.append(
+            f"<tr>"
+            f"<td><strong>{html_lib.escape(r.report_month)}</strong></td>"
+            f"<td>{html_lib.escape(r.union_name)}</td>"
+            f"<td><strong>{html_lib.escape(r.department_name)}</strong></td>"
+            f"<td>{html_lib.escape(r.meeting_date_location)}</td>"
+            f"<td>{html_lib.escape(r.topic)}<br><small style='color:#64748b'>{html_lib.escape(r.speakers_and_attendance)}</small></td>"
+            f"<td>{link_html}</td>"
+            f"<td>{pill}</td>"
+            f"</tr>"
+        )
+    return _render_readable_table_html(
+        "Зведена таблиця щомісячних звітів гуртків («Світлофор»)",
+        "Актуальні звіти старост кафедр СНТ ім. О.А. Киселя",
+        ["Місяць", "Спілка", "Кафедра / СНГ", "Дата та база", "Тема і присутні", "Фотозвіт", "Світлофор"],
+        "".join(rows),
+        len(reps),
+    )
+
+
+@app.get("/api/views/files", response_class=HTMLResponse)
+def view_files_table(token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    files = db.query(StoredFile).order_by(StoredFile.created_at.desc()).all()
+    base = settings.public_base_url.rstrip("/")
+    qtok = quote(token, safe="")
+    rows = []
+    for f in files:
+        dt = f.created_at.strftime("%d.%m.%Y %H:%M") if f.created_at else "—"
+        kb = max(1, round((f.size_bytes or 0) / 1024))
+        dl_url = f"{base}/api/views/files/{f.id}/download?token={qtok}"
+        rows.append(
+            f"<tr>"
+            f"<td>{dt}</td>"
+            f"<td><strong>{html_lib.escape(f.original_filename)}</strong></td>"
+            f"<td>{html_lib.escape(f.uploaded_by or '—')}</td>"
+            f"<td>{kb} КБ</td>"
+            f'<td><a class="btn primary" href="{dl_url}" target="_blank">Відкрити / Завантажити ↗</a></td>'
+            f"</tr>"
+        )
+    return _render_readable_table_html(
+        "Архів завантажених документів та планів кафедр",
+        "Усі скани погоджень і документи, збережені у хмарному сховищі СНТ",
+        ["Дата", "Назва файлу", "Хто завантажив", "Розмір", "Дія"],
+        "".join(rows),
+        len(files),
+    )
+
+
+@app.get("/api/views/files/{file_id}/download")
+def download_stored_file(file_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    f = db.query(StoredFile).filter(StoredFile.id == file_id).first()
+    if not f:
+        raise HTTPException(status_code=404, detail="Файл не знайдено")
+    fresh_url = generate_download_url(f.object_key, expires_seconds=3600) or f.public_url
+    return RedirectResponse(url=fresh_url)
+
+
+@app.get("/api/views/certificates", response_class=HTMLResponse)
+def view_certificates_table(token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    certs = db.query(Certificate).order_by(Certificate.issued_at.desc()).all()
+    base = settings.public_base_url.rstrip("/")
+    rows = []
+    for c in certs:
+        dt = c.issued_at.strftime("%d.%m.%Y") if c.issued_at else "—"
+        vurl = f"{base}/api/verify/{c.cert_code}"
+        qrurl = f"{vurl}/qr.png"
+        rows.append(
+            f"<tr>"
+            f"<td><code><strong>{html_lib.escape(c.cert_code)}</strong></code></td>"
+            f"<td><strong>{html_lib.escape(c.holder_name)}</strong></td>"
+            f"<td>{html_lib.escape(c.event_or_status)}</td>"
+            f"<td>{html_lib.escape(c.credits_hours or '—')}</td>"
+            f"<td>{dt}</td>"
+            f'<td><a class="btn" href="{qrurl}" target="_blank">QR ↗</a></td>'
+            f"</tr>"
+        )
+    return _render_readable_table_html(
+        "Реєстр виданих сертифікатів СНТ",
+        "Перевірені іменні сертифікати з QR-кодами",
+        ["Код сертифіката", "Власник", "Подія / Статус", "Кредити", "Дата видачі", "QR-код"],
+        "".join(rows),
+        len(certs),
+    )
 
 
 @app.patch("/api/admin/users/{user_id}")

@@ -1099,13 +1099,14 @@ const SNT_API_BASE = window.SNT_API_BASE || 'https://kysil-snt-api.onrender.com/
 const SNT_TOKEN_KEY = 'snt_jwt_token';
 
 const ROLE_LABELS = {
-  student: 'Рівень 1: Дійсний член СНТ',
-  elder: 'Рівень 2: Староста гуртка (СНГ)',
-  curator: 'Рівень 3: Куратор Спілки',
-  admin: 'Рівень 4: Рада СНТ & Адмін'
+  student: 'Дійсний член СНТ',
+  elder: 'Староста гуртка',
+  curator: 'Куратор Спілки',
+  admin: 'Рада СНТ (Адмін)'
 };
 
 let currentCabinetUser = null;
+let cachedAdminUsers = [];
 
 function escHtml(str) {
   return String(str ?? '')
@@ -1253,6 +1254,36 @@ async function initDashboard() {
     });
   });
 
+  // Check if opened via personal QR login link (?qr_login=...)
+  const params = new URLSearchParams(window.location.search);
+  const qrTok = params.get('qr_login');
+  if (qrTok) {
+    const banner = document.getElementById('qr-login-banner');
+    const errBox = document.getElementById('login-error-msg');
+    if (banner) banner.style.display = 'block';
+    try {
+      const data = await apiRequest('/auth/qr-login', {
+        method: 'POST',
+        body: JSON.stringify({ qr_token: qrTok })
+      });
+      setAuthToken(data.access_token);
+      window.history.replaceState({}, document.title, window.location.pathname);
+      if (banner) banner.style.display = 'none';
+      applyAuthenticatedUser(data.user);
+      showToast(`Швидкий вхід за QR виконано! Вітаємо, ${data.user.full_name}`);
+      return;
+    } catch (err) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      if (banner) banner.style.display = 'none';
+      if (errBox) {
+        errBox.textContent = err.message || 'QR-код застарів або недійсний. Увійдіть за логіном і паролем.';
+        errBox.style.display = 'block';
+      }
+      showLoginGate();
+      return;
+    }
+  }
+
   if (!getAuthToken()) {
     showLoginGate();
     return;
@@ -1373,12 +1404,35 @@ async function refreshCabinetData() {
       const fList = document.getElementById('elder-files-list');
       if (fList && files.length) {
         fList.innerHTML = files.map((f) => `
-          <div style="font-size: 0.8rem; color: var(--text-secondary); padding: 0.5rem 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); display: flex; justify-content: space-between; gap: 0.5rem;">
+          <div style="font-size: 0.82rem; color: var(--text-secondary); padding: 0.55rem 0.85rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); display: flex; justify-content: space-between; gap: 0.5rem;">
             <span>📄 <strong>${escHtml(f.filename)}</strong> (${Math.max(1, Math.round((f.size_bytes || 0) / 1024))} КБ)</span>
-            <span style="font-family: var(--font-mono); color: var(--accent-emerald);">Backblaze B2 ✓</span>
+            <span style="color: var(--accent-emerald); font-weight: 600;">Збережено в архіві ✓</span>
           </div>
         `).join('');
       }
+    } catch (_) {}
+  }
+
+  // Direct readable database links (curator & admin)
+  if (['curator', 'admin'].includes(role)) {
+    try {
+      const res = await apiRequest('/admin/view-links');
+      const cardsHtml = (res.links || []).map((item) => `
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; box-shadow: var(--shadow-xs);">
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--text-primary); display: block; margin-bottom: 0.25rem;">${escHtml(item.title)}</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.45;">${escHtml(item.desc)}</div>
+          </div>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <a href="${escHtml(item.url)}" target="_blank" rel="noopener" class="btn-primary-pill" style="padding: 0.35rem 0.75rem; min-height: 32px; font-size: 0.76rem;">Відкрити ↗</a>
+            <button type="button" class="btn-doc-download" style="padding: 0.35rem 0.7rem; font-size: 0.76rem;" onclick="copyToClipboard('${escHtml(item.url)}', 'Пряме посилання на таблицю скопійовано!')">Копіювати посилання</button>
+          </div>
+        </div>
+      `).join('');
+      const adminDb = document.getElementById('admin-db-links');
+      const curDb = document.getElementById('curator-db-links');
+      if (adminDb) adminDb.innerHTML = cardsHtml;
+      if (curDb) curDb.innerHTML = cardsHtml;
     } catch (_) {}
   }
 
@@ -1386,32 +1440,86 @@ async function refreshCabinetData() {
   if (role === 'admin') {
     try {
       const users = await apiRequest('/admin/users');
+      cachedAdminUsers = users;
       const kpiUsers = document.getElementById('kpi-users-count');
       if (kpiUsers) kpiUsers.textContent = String(users.length);
-
-      const uList = document.getElementById('admin-users-list');
-      if (uList) {
-        uList.innerHTML = users.map((u) => `
-          <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <strong style="color: var(--text-primary);">${escHtml(u.full_name)}</strong>
-                <code style="font-family: var(--font-mono); font-size: 0.76rem; background: var(--bg-surface); padding: 0.1rem 0.45rem; border-radius: 4px; border: 1px solid var(--border-subtle);">${escHtml(u.username)}</code>
-                <span class="traffic-badge ${u.is_active ? 'green' : 'red'}" style="font-size: 0.7rem;">${escHtml(ROLE_LABELS[u.role] || u.role)} ${u.is_active ? '' : '• ВИМКНЕНО'}</span>
-              </div>
-              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${escHtml([u.union_code, u.department_code].filter(Boolean).join(' • '))}</div>
-            </div>
-            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-              <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem;" onclick="resetUserPassword(${u.id}, '${escHtml(u.username)}')">🔑 Новий пароль</button>
-              ${u.id !== currentCabinetUser.id ? `
-                <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem;" onclick="toggleUserActive(${u.id}, ${!u.is_active})">${u.is_active ? 'Вимкнути' : 'Увімкнути'}</button>
-                <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem; color: var(--accent-red);" onclick="deleteUserAccount(${u.id}, '${escHtml(u.username)}')">Видалити</button>
-              ` : ''}
-            </div>
-          </div>
-        `).join('');
-      }
+      renderAdminUsersList(users);
     } catch (_) {}
+  }
+}
+
+function renderAdminUsersList(users) {
+  const uList = document.getElementById('admin-users-list');
+  if (!uList) return;
+  if (!users.length) {
+    uList.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-muted);">Акаунтів за вашим запитом не знайдено.</div>';
+    return;
+  }
+  uList.innerHTML = users.map((u) => `
+    <div style="padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--bg-surface); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <strong style="color: var(--text-primary);">${escHtml(u.full_name)}</strong>
+          <code style="font-family: var(--font-mono); font-size: 0.76rem; background: var(--bg-card); padding: 0.1rem 0.45rem; border-radius: 4px; border: 1px solid var(--border-subtle);">${escHtml(u.username)}</code>
+          <span class="traffic-badge ${u.is_active ? 'green' : 'red'}" style="font-size: 0.72rem;">${escHtml(ROLE_LABELS[u.role] || u.role)}${u.is_active ? '' : ' • Вимкнено'}</span>
+        </div>
+        <div style="font-size: 0.79rem; color: var(--text-muted); margin-top: 0.2rem;">${escHtml([u.union_code, u.department_code].filter(Boolean).join(' • '))}</div>
+      </div>
+      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        ${u.is_active ? `<button type="button" class="btn-primary-pill" style="padding: 0.32rem 0.65rem; min-height: 30px; font-size: 0.75rem;" onclick="openUserQrModal(${u.id})">📱 QR для входу</button>` : ''}
+        <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem;" onclick="resetUserPassword(${u.id}, '${escHtml(u.username)}')">🔑 Новий пароль</button>
+        ${u.id !== currentCabinetUser.id ? `
+          <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem;" onclick="toggleUserActive(${u.id}, ${!u.is_active})">${u.is_active ? 'Вимкнути' : 'Увімкнути'}</button>
+          <button type="button" class="btn-doc-download" style="padding: 0.32rem 0.65rem; font-size: 0.75rem; color: var(--accent-red);" onclick="deleteUserAccount(${u.id}, '${escHtml(u.username)}')">Видалити</button>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterAdminUsers(query) {
+  const q = (query || '').trim().toLowerCase();
+  if (!q) {
+    renderAdminUsersList(cachedAdminUsers);
+    return;
+  }
+  const filtered = cachedAdminUsers.filter((u) =>
+    [u.full_name, u.username, u.department_code, u.union_code, ROLE_LABELS[u.role]]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  );
+  renderAdminUsersList(filtered);
+}
+
+async function openUserQrModal(userId) {
+  const dialog = document.getElementById('qr-login-dialog');
+  const body = document.getElementById('qr-dialog-body');
+  if (!dialog || !body) return;
+  body.innerHTML = '<div style="padding: 1.5rem; color: var(--text-muted);">Генеруємо персональний QR-код...</div>';
+  dialog.showModal();
+  try {
+    const res = await apiRequest(`/admin/users/${userId}/qr`, { method: 'POST' });
+    const u = res.user;
+    const qr = res.qr;
+    const msgText = `Швидкий вхід у Кабінет СНТ ім. О.А. Киселя (${ROLE_LABELS[u.role] || u.role}):\n${qr.qr_login_url}\n(Посилання та QR діють ${qr.expires_days} днів)`;
+    body.innerHTML = `
+      <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 1rem;">
+        <strong>${escHtml(u.full_name)}</strong> (${escHtml(ROLE_LABELS[u.role] || u.role)})<br>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Людина просто наводить камеру телефону на цей QR і одразу потрапляє у свій кабінет (діє ${qr.expires_days} днів).</span>
+      </p>
+      <img src="${escHtml(qr.qr_image_url)}" alt="QR-код для входу" style="width: 220px; height: 220px; margin: 0 auto 1rem; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 8px; background: #fff;">
+      <div style="display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap;">
+        <a href="${escHtml(qr.qr_image_url)}" download="kysil_qr_${escHtml(u.username)}.png" target="_blank" class="btn-primary-pill">⬇️ Завантажити QR (PNG)</a>
+        <button type="button" class="btn-doc-download" id="qr-modal-copy-link">🔗 Копіювати посилання для входу</button>
+      </div>
+    `;
+    document.getElementById('qr-modal-copy-link')?.addEventListener('click', () => {
+      copyToClipboard(msgText, 'Посилання для миттєвого входу скопійовано!');
+    });
+  } catch (err) {
+    body.innerHTML = `<div style="padding: 1rem; color: var(--accent-red);">${escHtml(err.message)}</div>`;
   }
 }
 
@@ -1461,7 +1569,7 @@ async function submitMonthlyReport(e) {
       body: JSON.stringify(payload)
     });
     document.getElementById('monthly-report-form')?.reset();
-    showToast(`Щомісячний звіт (${res.report_month}) успішно збережено в Neon PostgreSQL!`);
+    showToast(`Щомісячний звіт (${res.report_month}) успішно збережено!`);
     refreshCabinetData();
   } catch (err) {
     showToast(err.message);
@@ -1486,27 +1594,40 @@ async function adminCreateUser(e) {
   const password = document.getElementById('new-user-pass')?.value || '';
 
   try {
-    await apiRequest('/admin/users', {
+    const res = await apiRequest('/admin/users', {
       method: 'POST',
       body: JSON.stringify({ full_name, role, union_code, department_code, username, password })
     });
+    const qr = res.qr || {};
     const box = document.getElementById('newly-created-credentials');
-    const shareText = `Персональний доступ до Кабінету СНТ ім. О.А. Киселя:\nПортал: https://brslvdrkchv.github.io/KYSIL/cabinet.html\nРоль: ${ROLE_LABELS[role] || role}\nЛогін: ${username}\nПароль: ${password}`;
+    const shareText = `Персональний доступ до Кабінету СНТ ім. О.А. Киселя:\nШвидкий вхід (1 клік): ${qr.qr_login_url || 'https://brslvdrkchv.github.io/KYSIL/cabinet.html'}\nАбо вручну:\nПортал: https://brslvdrkchv.github.io/KYSIL/cabinet.html\nРоль: ${ROLE_LABELS[role] || role}\nЛогін: ${username}\nПароль: ${password}`;
     if (box) {
       box.style.display = 'block';
       box.innerHTML = `
-        <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.4rem;">✓ Персональний акаунт створено в базі даних!</strong>
-        <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-primary); margin-bottom: 0.65rem;">
-          Логін: <strong>${escHtml(username)}</strong> &nbsp;|&nbsp; Пароль: <strong>${escHtml(password)}</strong>
+        <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+          ${qr.qr_image_url ? `<img src="${escHtml(qr.qr_image_url)}" alt="QR-код для входу" style="width: 148px; height: 148px; border-radius: 12px; border: 1px solid #a7f3d0; background: #fff; padding: 6px; flex-shrink: 0;">` : ''}
+          <div style="flex: 1; min-width: 230px;">
+            <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.35rem;">✓ Персональний акаунт створено! Можна сканувати QR або передати доступи:</strong>
+            <div style="font-family: var(--font-mono); font-size: 0.84rem; color: var(--text-primary); margin-bottom: 0.7rem;">
+              Логін: <strong>${escHtml(username)}</strong> &nbsp;|&nbsp; Пароль: <strong>${escHtml(password)}</strong>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn-primary-pill" id="copy-new-creds-btn">📋 Копіювати все для передачі</button>
+              ${qr.qr_image_url ? `<a href="${escHtml(qr.qr_image_url)}" download="kysil_qr_${escHtml(username)}.png" target="_blank" class="btn-doc-download">⬇️ Завантажити QR</a>` : ''}
+              ${qr.qr_login_url ? `<button type="button" class="btn-doc-download" id="copy-new-qr-link-btn">🔗 Посилання для входу</button>` : ''}
+            </div>
+          </div>
         </div>
-        <button type="button" class="btn-primary-pill" id="copy-new-creds-btn">📋 Копіювати повідомлення з доступами для передачі людині</button>
       `;
       document.getElementById('copy-new-creds-btn')?.addEventListener('click', () => {
         copyToClipboard(shareText, 'Доступи скопійовано — можна надсилати людині в Telegram!');
       });
+      document.getElementById('copy-new-qr-link-btn')?.addEventListener('click', () => {
+        copyToClipboard(qr.qr_login_url, 'Посилання для швидкого входу скопійовано!');
+      });
     }
     document.getElementById('admin-create-user-form')?.reset();
-    showToast(`Акаунт @${username} створено!`);
+    showToast(`Акаунт ${username} і QR-код для входу готові!`);
     refreshCabinetData();
   } catch (err) {
     showToast(err.message);
@@ -1584,7 +1705,7 @@ async function uploadAnnualPlanFile(input) {
   const file = input?.files?.[0];
   const statusEl = document.getElementById('plan-upload-status');
   if (!file) return;
-  if (statusEl) statusEl.textContent = `Завантаження ${file.name} у Backblaze B2...`;
+  if (statusEl) statusEl.textContent = `Завантаження ${file.name} в архів...`;
   try {
     const fd = new FormData();
     fd.append('file', file);
@@ -1592,9 +1713,9 @@ async function uploadAnnualPlanFile(input) {
     const data = await apiRequest('/files/upload', { method: 'POST', body: fd });
     if (statusEl) {
       statusEl.style.color = 'var(--accent-emerald)';
-      statusEl.textContent = `✓ Збережено в Backblaze B2: ${data.filename}`;
+      statusEl.textContent = `✓ Збережено в архіві СНТ: ${data.filename}`;
     }
-    showToast(`Файл "${file.name}" завантажено в хмару Backblaze B2!`);
+    showToast(`Файл "${file.name}" успішно збережено!`);
     refreshCabinetData();
   } catch (err) {
     if (statusEl) {
@@ -1618,7 +1739,7 @@ async function exportSummaryExcel() {
     a.download = 'SNT_KYSIL_Monthly_Summary.xlsx';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Зведену таблицю Excel (.xlsx) завантажено з бази Neon!');
+    showToast('Зведену таблицю Excel (.xlsx) завантажено!');
   } catch (err) {
     showToast(err.message);
   }
@@ -1676,6 +1797,8 @@ window.updateAppStatus = updateAppStatus;
 window.submitMonthlyReport = submitMonthlyReport;
 window.fillRandomPassword = fillRandomPassword;
 window.adminCreateUser = adminCreateUser;
+window.filterAdminUsers = filterAdminUsers;
+window.openUserQrModal = openUserQrModal;
 window.toggleUserActive = toggleUserActive;
 window.resetUserPassword = resetUserPassword;
 window.deleteUserAccount = deleteUserAccount;
