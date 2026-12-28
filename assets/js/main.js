@@ -27,68 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   1. BIO-PARTICLE AMBIENT CANVAS
+   1. LEGACY CANVAS STUB (REPLACED BY SUMVIA ARCHITECTURAL MOTION ENGINE)
    ========================================================================== */
 function initBackgroundCanvas() {
-  const canvas = document.getElementById('bg-canvas');
-  if (!canvas) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const ctx = canvas.getContext('2d');
-  let width = (canvas.width = window.innerWidth);
-  let height = (canvas.height = window.innerHeight);
-
-  const count = Math.min(Math.floor((width * height) / 24000), 55);
-  const particles = [];
-
-  window.addEventListener('resize', () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  }, { passive: true });
-
-  for (let i = 0; i < count; i++) {
-    particles.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: Math.random() * 1.8 + 0.9,
-      c: Math.random() > 0.45 ? 'rgba(37, 99, 235, 0.38)' : 'rgba(6, 182, 212, 0.36)'
-    });
-  }
-
-  function frame() {
-    ctx.clearRect(0, 0, width, height);
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0 || p.x > width) p.vx *= -1;
-      if (p.y < 0 || p.y > height) p.vy *= -1;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.c;
-      ctx.fill();
-
-      for (let j = i + 1; j < particles.length; j++) {
-        const q = particles[j];
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 125) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 125) * 0.11})`;
-          ctx.lineWidth = 0.7;
-          ctx.stroke();
-        }
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  // Intentionally disabled in Sumvia Neo-Swiss Editorial V6 to keep GPU frames dedicated
+  // to scroll-driven parallax, curtain reveals, and kinetic typography.
 }
 
 /* ==========================================================================
@@ -343,17 +286,29 @@ function initGlobalSearch() {
 }
 
 /* ==========================================================================
-   5. FRONT PAGE HERO CAROUSEL
+   5. FRONT PAGE HERO CAROUSEL (HEAVY CADENCE + ACCESSIBLE PAUSE CONTROL)
    ========================================================================== */
 function initHeroSlider() {
   const slides = document.querySelectorAll('.slide-item');
   const dots = document.querySelectorAll('.slider-dot');
   const prevBtn = document.getElementById('slider-prev');
   const nextBtn = document.getElementById('slider-next');
+  const pauseBtn = document.getElementById('slider-pause');
+  const heroSection = document.querySelector('.hero-slider-section');
 
   if (!slides.length) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = 0;
   let timer = null;
+  let isUserPaused = reduced;
+  let isHoverPaused = false;
+
+  function updatePauseBtn() {
+    if (!pauseBtn) return;
+    pauseBtn.textContent = isUserPaused ? '▶' : '⏸';
+    pauseBtn.setAttribute('aria-label', isUserPaused ? 'Відновити автозміну слайдів' : 'Призупинити автозміну слайдів');
+    pauseBtn.title = isUserPaused ? 'Відтворити' : 'Пауза';
+  }
 
   function showSlide(idx) {
     current = (idx + slides.length) % slides.length;
@@ -363,14 +318,30 @@ function initHeroSlider() {
 
   function startTimer() {
     clearInterval(timer);
-    timer = setInterval(() => showSlide(current + 1), 6500);
+    if (isUserPaused || isHoverPaused) return;
+    timer = setInterval(() => showSlide(current + 1), 9000);
   }
 
   if (prevBtn) prevBtn.addEventListener('click', () => { showSlide(current - 1); startTimer(); });
   if (nextBtn) nextBtn.addEventListener('click', () => { showSlide(current + 1); startTimer(); });
   dots.forEach((dot, idx) => dot.addEventListener('click', () => { showSlide(idx); startTimer(); }));
 
-  startTimer();
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      isUserPaused = !isUserPaused;
+      updatePauseBtn();
+      if (isUserPaused) clearInterval(timer);
+      else startTimer();
+    });
+  }
+
+  if (heroSection) {
+    heroSection.addEventListener('mouseenter', () => { isHoverPaused = true; clearInterval(timer); });
+    heroSection.addEventListener('mouseleave', () => { isHoverPaused = false; startTimer(); });
+  }
+
+  updatePauseBtn();
+  onSumviaPageReady(() => startTimer());
 }
 
 /* ==========================================================================
@@ -2046,10 +2017,32 @@ function initSumviaCountdown() {
   setInterval(update, 1000);
 }
 
+/* Page-Ready Hook (fires right as Sumvia Preloader curtains split open) */
+const __svPageReadyQueue = [];
+function onSumviaPageReady(fn) {
+  if (typeof fn !== 'function') return;
+  if (document.documentElement.classList.contains('sv-page-ready')) {
+    fn();
+  } else {
+    __svPageReadyQueue.push(fn);
+  }
+}
+function flushSumviaPageReady() {
+  document.documentElement.classList.remove('sv-preloading');
+  document.documentElement.classList.add('sv-page-ready');
+  while (__svPageReadyQueue.length) {
+    const fn = __svPageReadyQueue.shift();
+    try { fn(); } catch (_) {}
+  }
+}
+
+let __sntCatalogSyncPromise = null;
+
 document.addEventListener('DOMContentLoaded', () => {
   initSumviaCountdown();
+  __sntCatalogSyncPromise = syncLivePublicCatalog();
+  initSumviaPreloader();
   initSumviaMotion();
-  syncLivePublicCatalog();
 });
 
 /* Live sync of Circles & Department Heads from backend so Admin edits reflect site-wide */
@@ -2110,35 +2103,258 @@ async function syncLivePublicCatalog() {
 }
 
 /* ==========================================================================
-   12. SUMVIA MOTION ENGINE (SCROLL PROGRESS, STAGGER REVEAL, LIVE COUNTERS)
+   12. SUMVIA CINEMATIC ENTRANCE PRELOADER (SLOW-NET ASSET SHIELD)
+   ========================================================================== */
+function initSumviaPreloader() {
+  const preloader = document.getElementById('sumvia-preloader');
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!preloader || reduced) {
+    if (preloader) preloader.remove();
+    if (window.__svPreloaderFailsafe) clearTimeout(window.__svPreloaderFailsafe);
+    flushSumviaPageReady();
+    return;
+  }
+
+  const isFast = preloader.dataset.mode === 'fast';
+  const statusEl = document.getElementById('sv-preloader-status');
+  const pctEl = document.getElementById('sv-preloader-percent');
+  const fillEl = document.getElementById('sv-preloader-fill');
+
+  const startTs = performance.now();
+  const minDuration = isFast ? 620 : 1750;
+  const maxDuration = isFast ? 2800 : 5200;
+
+  let targetPct = 26;
+  let displayPct = 4;
+  let stageLabel = isFast ? 'ПЕРЕХІД ТА ПІДГОТОВКА РОЗДІЛУ...' : 'ПІДГОТОВКА ПОРТАЛУ ТА ШРИФТІВ...';
+  let readinessComplete = false;
+  let finished = false;
+
+  const setMilestone = (pct, label) => {
+    if (pct > targetPct) targetPct = pct;
+    if (label) stageLabel = label;
+  };
+
+  // Real background readiness promises (fonts + critical images + window.load + live catalog race)
+  const fontsPromise = (document.fonts && document.fonts.ready)
+    ? document.fonts.ready.catch(() => {})
+    : Promise.resolve();
+
+  const windowLoadPromise = document.readyState === 'complete'
+    ? Promise.resolve()
+    : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+
+  const criticalImagesPromise = (() => {
+    const imgs = Array.from(document.querySelectorAll('img')).slice(0, 10);
+    if (!imgs.length) return Promise.resolve();
+    const checks = imgs.map((img) => {
+      if (img.complete && img.naturalWidth > 0) {
+        return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        const done = () => {
+          if (typeof img.decode === 'function') img.decode().catch(() => {}).finally(resolve);
+          else resolve();
+        };
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    });
+    return Promise.all(checks);
+  })();
+
+  const catalogRace = __sntCatalogSyncPromise
+    ? Promise.race([
+        __sntCatalogSyncPromise.catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, isFast ? 650 : 1500))
+      ])
+    : Promise.resolve();
+
+  fontsPromise.then(() => setMilestone(54, 'ЗАВАНТАЖЕННЯ МЕДІА ТА ОФОРМЛЕННЯ...'));
+  Promise.all([windowLoadPromise, criticalImagesPromise]).then(() => {
+    setMilestone(84, 'СИНХРОНІЗАЦІЯ КАТАЛОГУ ГУРТКІВ...');
+  });
+
+  const allAssetsReady = Promise.all([
+    fontsPromise,
+    windowLoadPromise,
+    criticalImagesPromise,
+    catalogRace
+  ]);
+
+  const hardCap = new Promise((resolve) => setTimeout(resolve, maxDuration));
+
+  Promise.race([allAssetsReady, hardCap]).then(() => {
+    readinessComplete = true;
+    setMilestone(100, 'ГОТОВО ДО РОБОТИ');
+  });
+
+  function beginExit() {
+    if (finished) return;
+    finished = true;
+    if (window.__svPreloaderFailsafe) clearTimeout(window.__svPreloaderFailsafe);
+    if (pctEl) pctEl.textContent = '100%';
+    if (fillEl) fillEl.style.transform = 'scaleX(1)';
+    if (statusEl) statusEl.textContent = 'ГОТОВО ДО РОБОТИ';
+
+    try { sessionStorage.setItem('kysil_intro_seen', '1'); } catch (_) {}
+
+    setTimeout(() => {
+      preloader.classList.add('sv-preloader--revealing');
+      setTimeout(() => {
+        preloader.classList.add('sv-preloader--done');
+        flushSumviaPageReady();
+        setTimeout(() => {
+          if (preloader.parentNode) preloader.remove();
+        }, 1250);
+      }, 240);
+    }, isFast ? 90 : 170);
+  }
+
+  function tick(now) {
+    if (finished) return;
+    const elapsed = now - startTs;
+
+    // Gentle steady creep while real assets load so slow-net users always see live motion
+    const timeFloor = Math.min(92, (elapsed / Math.max(minDuration, 900)) * 78);
+    const goal = readinessComplete && elapsed >= minDuration
+      ? 100
+      : Math.min(95, Math.max(targetPct, timeFloor));
+
+    const easeStep = goal === 100 ? 0.16 : 0.085;
+    displayPct += (goal - displayPct) * easeStep;
+    if (goal === 100 && displayPct > 99.3) displayPct = 100;
+
+    const shown = Math.min(100, Math.round(displayPct));
+    if (pctEl) pctEl.textContent = `${String(shown).padStart(2, '0')}%`;
+    if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0.02, displayPct / 100)})`;
+    if (statusEl && statusEl.textContent !== stageLabel) statusEl.textContent = stageLabel;
+
+    if (readinessComplete && elapsed >= minDuration && shown >= 100) {
+      beginExit();
+      return;
+    }
+
+    if (elapsed >= maxDuration + 400) {
+      beginExit();
+      return;
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+/* ==========================================================================
+   13. SUMVIA HEAVY MOTION ENGINE (SCROLL-DRIVEN PARALLAX, REVEALS, MAGNETICS)
    ========================================================================== */
 function initSumviaMotion() {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // 1. Top Signal-Red Reading Progress Bar + Sticky Navbar Scrolled State
+  // 1. Compositor-Only Reading Progress Bar (Native CSS Scroll-Timeline + JS scaleX Fallback)
   const bar = document.createElement('div');
   bar.className = 'sumvia-scroll-progress';
   bar.setAttribute('aria-hidden', 'true');
   document.body.prepend(bar);
 
+  const supportsScrollTimeline = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
   const header = document.querySelector('.site-header');
-  const onScroll = () => {
-    const doc = document.documentElement;
-    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
-    bar.style.width = `${pct}%`;
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 28);
+
+  let scrollTicking = false;
+  let lastScrollY = window.scrollY;
+  let scrollVelocity = 0;
+
+  const updateScrollState = () => {
+    scrollTicking = false;
+    const y = window.scrollY;
+    scrollVelocity = Math.min(120, Math.abs(y - lastScrollY));
+    lastScrollY = y;
+
+    if (header) header.classList.toggle('is-scrolled', y > 28);
+
+    if (!supportsScrollTimeline) {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, y / max));
+      bar.style.transform = `scaleX(${ratio})`;
+    }
   };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateScrollState);
+    }
+  }, { passive: true });
+  updateScrollState();
+
+  // 2. Ticker Band Accessible Pause Button + Kinetic Scroll-Velocity Boost
+  const tickerBand = document.querySelector('.sumvia-ticker-band');
+  const tickerTrack = document.querySelector('.sumvia-ticker-track');
+  const tickerPauseBtn = document.getElementById('ticker-pause-btn');
+  let tickerPaused = reduced;
+
+  if (tickerBand && tickerPauseBtn) {
+    const syncTickerPause = () => {
+      tickerBand.classList.toggle('is-paused', tickerPaused);
+      tickerPauseBtn.textContent = tickerPaused ? '▶' : '⏸';
+      tickerPauseBtn.setAttribute('aria-label', tickerPaused ? 'Відновити біжучий рядок' : 'Призупинити біжучий рядок');
+      tickerPauseBtn.title = tickerPaused ? 'Відтворити' : 'Пауза';
+    };
+    tickerPauseBtn.addEventListener('click', () => {
+      tickerPaused = !tickerPaused;
+      syncTickerPause();
+    });
+    syncTickerPause();
+  }
+
+  if (!reduced && tickerTrack && typeof tickerTrack.getAnimations === 'function') {
+    let curRate = 1;
+    let kineticRaf = null;
+    const stepTickerRate = () => {
+      const anim = tickerTrack.getAnimations()[0];
+      if (anim && !tickerPaused) {
+        const targetRate = 1 + Math.min(2.2, scrollVelocity * 0.032);
+        curRate += (targetRate - curRate) * 0.12;
+        scrollVelocity *= 0.86;
+        try { anim.playbackRate = Number(curRate.toFixed(3)); } catch (_) {}
+      }
+      if (Math.abs(curRate - 1) > 0.015 || scrollVelocity > 0.5) {
+        kineticRaf = requestAnimationFrame(stepTickerRate);
+      } else {
+        if (anim) { try { anim.playbackRate = 1; } catch (_) {} }
+        kineticRaf = null;
+      }
+    };
+    window.addEventListener('scroll', () => {
+      if (!kineticRaf && !tickerPaused) kineticRaf = requestAnimationFrame(stepTickerRate);
+    }, { passive: true });
+  }
 
   if (reduced || !('IntersectionObserver' in window)) return;
 
-  // 2. Staggered Scroll-Reveal for Editorial Blocks & Cards
-  const revealSelectors = [
-    '.section-head-split',
+  // 3. Heavy Sustained Editorial Scroll-Reveals (Cards, Masked Headings, Photo Curtain Wipes)
+  const revealIo = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          el.classList.add('sv-visible');
+          el.querySelectorAll('.sv-reveal-photo, .sv-reveal-mask').forEach((child) => {
+            child.classList.add('sv-visible');
+            revealIo.unobserve(child);
+          });
+          revealIo.unobserve(el);
+        }
+      });
+    },
+    { threshold: 0.01, rootMargin: '0px 0px 70px 0px' }
+  );
+
+  const revealCardSelectors = [
     '.section-header',
-    '.bento-kpi-tile',
     '.nmu-news-card',
     '.dual-join-card',
     '.union-nav-card',
@@ -2151,63 +2367,216 @@ function initSumviaMotion() {
     '.conf-hero-card',
     '.sumvia-countdown-bar',
     '.sumvia-red-cta',
-    '.sumvia-footer-wordmark'
+    '.history-hero-box',
+    '.cnkk-banner',
+    '.journal-container',
+    '.calc-card',
+    '.circle-block-card'
   ];
 
-  const targets = document.querySelectorAll(revealSelectors.join(','));
-  targets.forEach((el) => {
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
-    el.classList.add('sv-reveal');
-    const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
-    const idx = Math.max(0, siblings.indexOf(el));
-    el.style.setProperty('--sv-delay', `${Math.min(idx * 65, 360)}ms`);
-  });
+  const revealMaskSelectors = [
+    '.section-title',
+    '.sumvia-red-cta-title',
+    '.journal-heading',
+    '.conf-title-large'
+  ];
 
-  const revealIo = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('sv-visible');
-          revealIo.unobserve(entry.target);
-        }
+  const revealPhotoSelectors = [
+    '.nmu-news-thumb',
+    '.history-portrait-wrap',
+    '.article-cover'
+  ];
+
+  function bindReveals(root = document) {
+    const foldLimit = window.innerHeight * 0.94;
+
+    root.querySelectorAll('.section-head-split').forEach((el) => {
+      if (el.dataset.svBound) return;
+      el.dataset.svBound = '1';
+      if (el.getBoundingClientRect().top < foldLimit) return;
+      el.classList.add('sv-reveal-header');
+      revealIo.observe(el);
+    });
+
+    root.querySelectorAll(revealMaskSelectors.join(',')).forEach((el) => {
+      if (el.dataset.svBound) return;
+      el.dataset.svBound = '1';
+      if (el.getBoundingClientRect().top < foldLimit) return;
+      el.classList.add('sv-reveal-mask');
+      revealIo.observe(el);
+    });
+
+    root.querySelectorAll(revealPhotoSelectors.join(',')).forEach((el) => {
+      if (el.dataset.svBound) return;
+      el.dataset.svBound = '1';
+      if (el.getBoundingClientRect().top < foldLimit) return;
+      el.classList.add('sv-reveal-photo');
+      const card = el.closest('.nmu-news-card');
+      if (card && card.parentElement) {
+        const idx = Array.from(card.parentElement.children).indexOf(card);
+        el.style.setProperty('--sv-delay', `${Math.min(Math.max(0, idx) * 95, 480)}ms`);
+      }
+      revealIo.observe(el);
+    });
+
+    root.querySelectorAll(revealCardSelectors.join(',')).forEach((el) => {
+      if (el.dataset.svBound) return;
+      el.dataset.svBound = '1';
+      if (el.getBoundingClientRect().top < foldLimit) return;
+      el.classList.add('sv-reveal');
+      const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
+      const idx = Math.max(0, siblings.indexOf(el));
+      el.style.setProperty('--sv-delay', `${Math.min(idx * 95, 570)}ms`);
+      revealIo.observe(el);
+    });
+  }
+
+  window.observeSumviaReveals = bindReveals;
+  bindReveals(document);
+
+  // Safety sweep on scroll/hashchange so fast scrolling or anchor jumps never leave an element hidden
+  const sweepAboveFold = () => {
+    const limit = window.innerHeight * 0.98;
+    document.querySelectorAll('.sv-reveal:not(.sv-visible), .sv-reveal-header:not(.sv-visible), .sv-reveal-mask:not(.sv-visible), .sv-reveal-photo:not(.sv-visible)').forEach((el) => {
+      if (el.getBoundingClientRect().top < limit) {
+        el.classList.add('sv-visible');
+        revealIo.unobserve(el);
+      }
+    });
+  };
+  window.addEventListener('scroll', sweepAboveFold, { passive: true });
+  window.addEventListener('hashchange', () => setTimeout(sweepAboveFold, 120));
+
+  // 4. Hero Depth Parallax + Cross-Browser View-Timeline Parallax Fallback
+  const heroOrb = document.querySelector('.sv-hero-orb');
+  const heroOrbit1 = document.querySelector('.sv-orbit-1');
+  const heroOrbit2 = document.querySelector('.sv-orbit-2');
+  const heroSectionEl = document.querySelector('.hero-slider-section');
+
+  const supportsViewTimeline = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+  const footerWordmark = document.querySelector('.sumvia-footer-wordmark');
+  const footerSun = document.querySelector('.sumvia-footer-sun');
+  const footerLetters = document.querySelector('.sumvia-footer-letters');
+
+  let parallaxRaf = null;
+  const runScrollParallax = () => {
+    parallaxRaf = null;
+    const vh = window.innerHeight || 800;
+
+    if (heroSectionEl && (heroOrb || heroOrbit1)) {
+      const r = heroSectionEl.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) {
+        const progress = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height)));
+        if (heroOrb) heroOrb.style.translate = `0 ${Math.round(progress * 74)}px`;
+        if (heroOrbit1) heroOrbit1.style.translate = `${Math.round(progress * -32)}px ${Math.round(progress * 48)}px`;
+        if (heroOrbit2) heroOrbit2.style.translate = `${Math.round(progress * 26)}px ${Math.round(progress * 28)}px`;
+      }
+    }
+
+    // Fallback for browsers without native CSS Scroll-Driven view() timelines
+    if (!supportsViewTimeline && footerWordmark && footerSun && footerLetters) {
+      const fr = footerWordmark.getBoundingClientRect();
+      if (fr.top < vh && fr.bottom > 0) {
+        const p = Math.max(0, Math.min(1, (vh - fr.top) / (vh * 0.72)));
+        footerSun.style.translate = `0 ${Math.round((1 - p) * 70)}px`;
+        footerLetters.style.translate = `0 ${Math.round((1 - p) * 32)}px`;
+      }
+    }
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!parallaxRaf) parallaxRaf = requestAnimationFrame(runScrollParallax);
+  }, { passive: true });
+  runScrollParallax();
+
+  // 5. Heavy Tactile Desktop Interactions (Magnetic Pill CTAs + 3D Architectural Tilt)
+  if (finePointer) {
+    document.querySelectorAll('.btn-hero-main, .btn-hero-secondary, .slider-arrow-btn, .link-view-all').forEach((btn) => {
+      btn.classList.add('sv-magnetic');
+      btn.addEventListener('pointermove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+        const relY = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+        btn.classList.add('is-magnet-active');
+        btn.style.setProperty('--mag-x', `${(relX * 12).toFixed(1)}px`);
+        btn.style.setProperty('--mag-y', `${(relY * 10).toFixed(1)}px`);
       });
-    },
-    { threshold: 0.01, rootMargin: '0px 0px 40px 0px' }
-  );
+      btn.addEventListener('pointerleave', () => {
+        btn.classList.remove('is-magnet-active');
+        btn.style.setProperty('--mag-x', '0px');
+        btn.style.setProperty('--mag-y', '0px');
+      });
+    });
 
-  document.querySelectorAll('.sv-reveal').forEach((el) => revealIo.observe(el));
+    document.querySelectorAll('.hero-main-card, .dual-join-card, .conf-hero-card, .sumvia-red-cta').forEach((card) => {
+      card.classList.add('sv-tilt-card');
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const nx = (x / Math.max(1, rect.width)) - 0.5;
+        const ny = (y / Math.max(1, rect.height)) - 0.5;
+        card.classList.add('is-tilting');
+        card.style.setProperty('--tilt-rx', `${(-ny * 5.2).toFixed(2)}deg`);
+        card.style.setProperty('--tilt-ry', `${(nx * 5.2).toFixed(2)}deg`);
+        card.style.setProperty('--spot-x', `${x.toFixed(0)}px`);
+        card.style.setProperty('--spot-y', `${y.toFixed(0)}px`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('is-tilting');
+        card.style.setProperty('--tilt-rx', '0deg');
+        card.style.setProperty('--tilt-ry', '0deg');
+      });
+    });
+  }
 
-  // 3. Smooth Sumvia Number Count-Up Animation
-  const numEls = document.querySelectorAll('.bento-kpi-value, .stat-num, .feature-number');
+  // 6. Sustained Sumvia Number Count-Up (1650ms Expo Deceleration, Synced after Preloader)
+  function animateNumberEl(el) {
+    if (el.dataset.svCounted) return;
+    el.dataset.svCounted = '1';
+    const raw = el.textContent.trim();
+    const match = raw.match(/^(\d+(?:\s\d+)*)(\s*.*)$/);
+    if (!match) return;
+    const targetVal = parseInt(match[1].replace(/\s+/g, ''), 10);
+    const suffix = match[2] || '';
+    if (!Number.isFinite(targetVal) || targetVal <= 1) return;
+    const useSpace = match[1].includes(' ');
+    const startVal = targetVal >= 1800 && targetVal <= 2100 ? Math.max(0, targetVal - 145) : 0;
+    const start = performance.now();
+    const dur = 1650;
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      const cur = Math.round(startVal + (targetVal - startVal) * eased);
+      const formatted = useSpace ? cur.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(cur);
+      el.textContent = `${formatted}${suffix}`;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   const numIo = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const el = entry.target;
-        numIo.unobserve(el);
-        const raw = el.textContent.trim();
-        const match = raw.match(/^(\d+(?:\s\d+)*)(\s*.*)$/);
-        if (!match) return;
-        const targetVal = parseInt(match[1].replace(/\s+/g, ''), 10);
-        const suffix = match[2] || '';
-        if (!Number.isFinite(targetVal) || targetVal <= 1) return;
-        const useSpace = match[1].includes(' ');
-        const start = performance.now();
-        const dur = 950;
-        const tick = (now) => {
-          const p = Math.min(1, (now - start) / dur);
-          const eased = 1 - Math.pow(1 - p, 3);
-          const cur = Math.round(targetVal * eased);
-          const formatted = useSpace ? cur.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(cur);
-          el.textContent = `${formatted}${suffix}`;
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+        numIo.unobserve(entry.target);
+        animateNumberEl(entry.target);
       });
     },
-    { threshold: 0.25 }
+    { threshold: 0.2 }
   );
-  numEls.forEach((el) => numIo.observe(el));
+
+  onSumviaPageReady(() => {
+    setTimeout(() => {
+      document.querySelectorAll('.bento-kpi-value, .stat-num, .feature-number').forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+          animateNumberEl(el);
+        } else {
+          numIo.observe(el);
+        }
+      });
+    }, 320);
+  });
 }
 
 window.handleCabinetLogin = handleCabinetLogin;

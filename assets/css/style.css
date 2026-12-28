@@ -762,30 +762,63 @@ a { color: inherit; }
   overflow: hidden;
 }
 
-/* Sumvia Signature Giant Red Circle Geometry */
-.hero-slider-section::before {
-  content: '';
+/* Sumvia Architectural Backdrop (Multi-Layer Orb + Counter-Rotating Rings) */
+.sv-hero-backdrop {
   position: absolute;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  background: var(--accent-red);
-  right: -90px;
-  top: -70px;
-  opacity: 0.14;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
+  z-index: 0;
+}
+
+.sv-hero-orb {
+  position: absolute;
+  width: clamp(320px, 34vw, 520px);
+  height: clamp(320px, 34vw, 520px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff473d 0%, var(--accent-red) 55%, #990b06 100%);
+  right: -110px;
+  top: -95px;
+  opacity: 0.16;
+  will-change: transform;
+}
+
+.sv-hero-orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.sv-hero-orbit-ring.sv-orbit-1 {
+  width: clamp(460px, 50vw, 720px);
+  height: clamp(460px, 50vw, 720px);
+  right: -190px;
+  top: -195px;
+  border: 1px dashed rgba(12, 12, 12, 0.16);
+}
+
+.sv-hero-orbit-ring.sv-orbit-2 {
+  width: clamp(640px, 68vw, 960px);
+  height: clamp(640px, 68vw, 960px);
+  right: -300px;
+  top: -315px;
+  border: 1px solid rgba(227, 20, 12, 0.14);
+}
+
+.sv-hero-editorial-rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 56%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 12, 12, 0.1) 20%, rgba(12, 12, 12, 0.1) 80%, transparent 100%);
 }
 
 .slider-track { position: relative; }
 .slide-item { display: none; }
 .slide-item.active {
   display: block;
-  animation: fadeSlideIn 0.32s ease-out;
-}
-
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .slide-grid {
@@ -800,7 +833,7 @@ a { color: inherit; }
   font-size: clamp(2.6rem, 5.4vw, 4.75rem);
   font-weight: 700;
   text-transform: uppercase;
-  line-height: 0.92;
+  line-height: 1.04;
   letter-spacing: -0.01em;
   color: var(--text-primary);
   margin-bottom: 1.25rem;
@@ -809,7 +842,7 @@ a { color: inherit; }
 .hero-title .accent-word {
   display: block;
   color: var(--accent-red);
-  margin-top: 0.12rem;
+  margin-top: 0.2rem;
 }
 
 .hero-desc {
@@ -930,7 +963,8 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.65rem;
   padding-bottom: 0.85rem;
   margin-bottom: 0.85rem;
   border-bottom: 1px solid var(--border-on-dark);
@@ -1080,6 +1114,7 @@ a { color: inherit; }
 
 /* Sumvia Signal-Red Scrolling Marquee Ticker Band */
 .sumvia-ticker-band {
+  position: relative;
   background: var(--accent-red);
   color: var(--text-on-dark);
   padding-block: 1.05rem;
@@ -1091,13 +1126,54 @@ a { color: inherit; }
   display: flex;
   width: max-content;
   gap: 2.2rem;
-  animation: sumviaTicker 28s linear infinite;
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
+  will-change: transform;
+}
+
+.sv-ticker-pause {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 243, 241, 0.32);
+  background: var(--bg-ink);
+  color: var(--text-on-dark);
+  font-size: 0.72rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(12, 12, 12, 0.28);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sv-ticker-pause:hover {
+  background: var(--bg-card);
+  color: var(--bg-ink);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.sumvia-ticker-band.is-paused .sumvia-ticker-track {
+  animation-play-state: paused !important;
+}
+
+.slider-pause-btn {
+  font-size: 0.78rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sumvia-ticker-track {
+    animation: sumviaTicker 34s linear infinite;
+  }
 }
 
 .sumvia-ticker-track span {
@@ -1333,12 +1409,12 @@ a { color: inherit; }
   height: 100%;
   object-fit: cover;
   filter: grayscale(100%) contrast(1.08);
-  transition: filter 0.35s ease, transform 0.35s ease;
+  transition: filter 0.65s cubic-bezier(0.16, 1, 0.3, 1), scale 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nmu-news-card:hover .nmu-news-thumb img {
   filter: grayscale(0%) contrast(1.02);
-  transform: scale(1.04);
+  scale: 1.06;
 }
 
 .nmu-news-body {
@@ -2329,12 +2405,24 @@ a { color: inherit; }
   content: '';
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(243, 243, 241, 0.28);
   pointer-events: none;
 }
 
-.sumvia-red-cta::before { width: 420px; height: 420px; right: -120px; top: -150px; }
-.sumvia-red-cta::after { width: 280px; height: 280px; right: -50px; top: -80px; }
+.sumvia-red-cta::before {
+  width: 440px;
+  height: 440px;
+  right: -130px;
+  top: -160px;
+  border: 1px dashed rgba(243, 243, 241, 0.34);
+}
+
+.sumvia-red-cta::after {
+  width: 280px;
+  height: 280px;
+  right: -50px;
+  top: -80px;
+  border: 1.5px solid rgba(243, 243, 241, 0.28);
+}
 
 .sumvia-red-cta-title {
   font-family: var(--font-display);
@@ -2911,103 +2999,824 @@ dialog.snt-dialog::backdrop { background: rgba(12, 12, 12, 0.62); backdrop-filte
 }
 
 /* ==========================================================================
-   12. SUMVIA MOTION SYSTEM (SCROLL PROGRESS, STAGGER REVEAL, SPRING HOVERS)
+   12. SUMVIA ARCHITECTURAL PRELOADER & HEAVY SUSTAINED MOTION SYSTEM (V6)
    ========================================================================== */
+
+/* --- 12.1 Cinematic Split-Curtain Entrance Preloader --- */
+html.sv-preloading {
+  background-color: var(--bg-ink);
+}
+
+html.sv-preloading,
+html.sv-preloading body {
+  overflow: hidden;
+}
+
+.sv-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: var(--bg-ink);
+  color: var(--text-on-dark);
+  font-family: var(--font-sans);
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+.sv-preloader.sv-preloader--done {
+  background: transparent;
+  pointer-events: none;
+}
+
+.sv-preloader-curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--bg-ink);
+  z-index: 1;
+  will-change: transform;
+  transition: transform 1100ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.sv-preloader[data-mode="fast"] .sv-preloader-curtain {
+  transition-duration: 820ms;
+}
+
+.sv-curtain-top {
+  top: 0;
+  border-bottom: 1px solid rgba(243, 243, 241, 0.08);
+}
+
+.sv-curtain-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(243, 243, 241, 0.08);
+}
+
+.sv-preloader.sv-preloader--done .sv-curtain-top {
+  transform: translateY(-103%);
+}
+
+.sv-preloader.sv-preloader--done .sv-curtain-bottom {
+  transform: translateY(103%);
+}
+
+/* Signal-Red Horizontal Seam Flash along Curtain Split */
+.sv-preloader-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent-red) 20%, #ff473d 50%, var(--accent-red) 80%, transparent 100%);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: center;
+  z-index: 4;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 450ms ease;
+}
+
+.sv-preloader.sv-preloader--revealing .sv-preloader-seam {
+  transform: translateY(-50%) scaleX(1);
+  opacity: 1;
+}
+
+.sv-preloader.sv-preloader--done .sv-preloader-seam {
+  transform: translateY(-50%) scaleX(1.04);
+  opacity: 0;
+  transition-duration: 380ms;
+}
+
+.sv-preloader-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1320px;
+  min-height: 100dvh;
+  padding: clamp(1.35rem, 3.2vw, 2.5rem) clamp(1.25rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  will-change: transform, opacity;
+  transition:
+    opacity 460ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 640ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.sv-preloader.sv-preloader--revealing .sv-preloader-stage,
+.sv-preloader.sv-preloader--done .sv-preloader-stage {
+  opacity: 0;
+  transform: translateY(-28px) scale(0.965);
+}
+
+.sv-preloader-topmeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 1.6vw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+  border-bottom: 1px solid rgba(243, 243, 241, 0.12);
+  padding-bottom: 0.85rem;
+}
+
+.sv-preloader-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.9rem;
+  padding-block: 1.5rem;
+}
+
+.sv-preloader-emblem {
+  position: relative;
+  width: clamp(104px, 15vw, 168px);
+  height: clamp(104px, 15vw, 168px);
+  display: grid;
+  place-items: center;
+  margin-bottom: -1.9rem;
+}
+
+.sv-preloader-sun {
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #ff473d 0%, var(--accent-red) 62%, #9e0a05 100%);
+  box-shadow: 0 0 65px rgba(227, 20, 12, 0.42);
+  will-change: transform;
+}
+
+.sv-preloader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.sv-ring-outer {
+  border: 1px dashed rgba(243, 243, 241, 0.26);
+}
+
+.sv-ring-inner {
+  inset: 10%;
+  border: 1.5px solid rgba(243, 243, 241, 0.12);
+  border-top-color: var(--accent-red);
+  border-right-color: rgba(227, 20, 12, 0.5);
+}
+
+.sv-preloader-wordmark {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  overflow: hidden;
+  padding-block: 0.08em;
+  font-family: var(--font-display);
+  font-size: clamp(3.8rem, 13vw, 9.8rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: 0.04em;
+  color: var(--text-on-dark);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.sv-preloader-wordmark .sv-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.sv-preloader-subtitle {
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 1.3vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+  max-width: 52ch;
+}
+
+.sv-preloader-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sv-preloader-status-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sv-preloader-status {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+}
+
+.sv-preloader-percent {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  color: var(--text-on-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.sv-preloader-rail {
+  width: 100%;
+  height: 3px;
+  background: rgba(243, 243, 241, 0.15);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.sv-preloader-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-red) 0%, #ff473d 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0.02);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sv-preloader-sun {
+    animation: svPreSunPulse 3.4s ease-in-out infinite;
+  }
+  .sv-ring-outer {
+    animation: svSlowSpin 18s linear infinite;
+  }
+  .sv-ring-inner {
+    animation: svSlowSpin 8.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite reverse;
+  }
+  .sv-preloader-wordmark .sv-char {
+    animation: svCharRise 980ms calc(var(--ci, 0) * 85ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .sv-preloader[data-mode="fast"] .sv-preloader-wordmark .sv-char {
+    animation-duration: 520ms;
+    animation-delay: calc(var(--ci, 0) * 35ms);
+  }
+  .sv-preloader-subtitle {
+    animation: svFadeSoft 900ms 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes svPreSunPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.92; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes svCharRise {
+  0% { opacity: 0; transform: translateY(115%); }
+  100% { opacity: 1; transform: translateY(0%); }
+}
+
+@keyframes svFadeSoft {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes svSlowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* --- 12.2 Compositor-Only Reading Progress Bar (CSS Scroll-Timeline + Fallback) --- */
 .sumvia-scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
+  width: 100%;
   height: 3px;
-  width: 0%;
   background: var(--accent-red);
   z-index: 9999;
   pointer-events: none;
-  transition: width 60ms linear;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes svGrowScrollProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .sumvia-scroll-progress {
+      animation: svGrowScrollProgress auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Floating Pill Navbar Scrolled Depth */
+.site-header .nav-container {
+  transition:
+    box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 320ms ease,
+    transform 920ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 720ms ease;
 }
 
 .site-header.is-scrolled .nav-container {
-  box-shadow: 0 18px 42px rgba(12, 12, 12, 0.34);
-  border-color: rgba(243, 243, 241, 0.2);
+  box-shadow: 0 20px 48px rgba(12, 12, 12, 0.36);
+  border-color: rgba(243, 243, 241, 0.22);
 }
 
 .sumvia-ticker-band:hover .sumvia-ticker-track {
   animation-play-state: paused;
 }
 
+/* --- 12.3 Sustained Ambient Sumvia Geometry & Clinical Heartbeat Dots --- */
+@media (prefers-reduced-motion: no-preference) {
+  .sv-hero-orb {
+    animation: svHeroOrbFloat 26s ease-in-out infinite;
+  }
+
+  .sv-hero-orbit-ring.sv-orbit-1 {
+    animation: svSlowSpin 44s linear infinite;
+  }
+
+  .sv-hero-orbit-ring.sv-orbit-2 {
+    animation: svSlowSpin 68s linear infinite reverse;
+  }
+
+  .sumvia-red-cta::before {
+    animation: svCtaRingOuter 30s linear infinite;
+  }
+
+  .sumvia-red-cta::after {
+    animation: svCtaRingInner 42s linear infinite reverse;
+  }
+
+  .sumvia-footer-sun {
+    animation: svSunBreath 9.5s ease-in-out infinite;
+  }
+
+  .pulse-dot {
+    position: relative;
+    animation: svHeartbeatDot 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .section-kicker::before {
+    animation: svHeartbeatDot 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+@keyframes svHeroOrbFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(-26px, 22px, 0) scale(1.07); }
+  66% { transform: translate3d(16px, -18px, 0) scale(0.95); }
+}
+
+@keyframes svCtaRingOuter {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes svCtaRingInner {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(0.94); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes svSunBreath {
+  0%, 100% { transform: translate(-50%, -52%) scale(1); box-shadow: 0 0 42px rgba(227, 20, 12, 0.28); }
+  50% { transform: translate(-50%, -52%) scale(1.08); box-shadow: 0 0 88px rgba(227, 20, 12, 0.52); }
+}
+
+@keyframes svHeartbeatDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  18% { transform: scale(1.38); opacity: 0.72; }
+  36% { transform: scale(1); opacity: 1; }
+  52% { transform: scale(1.22); opacity: 0.85; }
+  70% { transform: scale(1); opacity: 1; }
+}
+
+/* --- 12.4 Post-Preloader Hero & Page-Hero Monumental Opening Choreography --- */
+@media (prefers-reduced-motion: no-preference) {
+  html.sv-preloading .site-header .nav-container {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  html.sv-preloading .slide-item.active .badge-label,
+  html.sv-preloading .slide-item.active .hero-title,
+  html.sv-preloading .slide-item.active .hero-desc,
+  html.sv-preloading .slide-item.active .hero-actions,
+  html.sv-preloading .slide-item.active .hero-main-card,
+  html.sv-preloading .bento-kpi-strip,
+  html.sv-preloading .hero-topics-bar,
+  html.sv-preloading .page-hero .breadcrumbs,
+  html.sv-preloading .page-hero .page-hero-title,
+  html.sv-preloading .page-hero .page-hero-desc,
+  html.sv-preloading .page-hero .section-subnav {
+    opacity: 0;
+  }
+
+  html.sv-page-ready .slide-item.active .badge-label {
+    animation: svHeavyUp 860ms 100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .slide-item.active .hero-title {
+    animation: svTitleMaskUnveil 1180ms 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .slide-item.active .hero-desc {
+    animation: svHeavyUp 1050ms 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .slide-item.active .hero-actions {
+    animation: svHeavyUp 1020ms 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .slide-item.active .hero-main-card {
+    animation: svHeroCardRise 1280ms 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .slide-item.active .hero-image-wrap {
+    animation: svPhotoUnroll 1380ms 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .slide-item.active .hero-image-wrap img {
+    animation: svPhotoZoomSettle 1600ms 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .bento-kpi-strip {
+    animation: svHeavyUp 1100ms 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .hero-topics-bar {
+    animation: svHeavyUp 1050ms 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .page-hero .breadcrumbs {
+    animation: svHeavyUp 820ms 110ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .page-hero .page-hero-title {
+    animation: svTitleMaskUnveil 1160ms 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .page-hero .page-hero-desc {
+    animation: svHeavyUp 1020ms 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html.sv-page-ready .page-hero .section-subnav {
+    animation: svHeavyUp 980ms 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes svHeavyUp {
+  from { opacity: 0; transform: translateY(38px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes svTitleMaskUnveil {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes svHeroCardRise {
+  from { opacity: 0; transform: translateY(52px) scale(0.93); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes svPhotoUnroll {
+  from { clip-path: inset(100% 0 0 0 round 14px); }
+  to { clip-path: inset(0% 0 0 0 round 14px); }
+}
+
+@keyframes svPhotoZoomSettle {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+
+/* --- 12.5 Heavy Sustained Editorial Scroll-Reveals (Cards, Masked Headings, Photo Wipes) --- */
+@media (prefers-reduced-motion: no-preference) {
+  .sv-reveal {
+    opacity: 0;
+    transform: translateY(54px) scale(0.965);
+    transition:
+      opacity 940ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1120ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--sv-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .sv-reveal.sv-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Masked Monumental Typography Reveal */
+  .sv-reveal-mask {
+    opacity: 0;
+    padding-bottom: 0.08em;
+    transform: translateY(44px);
+    clip-path: inset(0 0 100% 0);
+    transition:
+      opacity 920ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1180ms cubic-bezier(0.16, 1, 0.3, 1),
+      clip-path 1180ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--sv-delay, 0ms);
+    will-change: opacity, transform, clip-path;
+  }
+
+  .sv-reveal-mask.sv-visible {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0% 0);
+  }
+
+  /* Dramatic Editorial Photo Curtain Wipe (Ink + Signal-Red Bar) */
+  .sv-reveal-photo {
+    position: relative;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--sv-delay, 0ms);
+    will-change: clip-path;
+  }
+
+  .sv-reveal-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--accent-red) 0%, var(--bg-ink) 38%);
+    transform: translateY(0%);
+    transition: transform 1160ms cubic-bezier(0.77, 0, 0.175, 1);
+    transition-delay: calc(var(--sv-delay, 0ms) + 80ms);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .sv-reveal-photo img {
+    scale: 1.18;
+    transition:
+      scale 1450ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 650ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--sv-delay, 0ms), 0ms;
+  }
+
+  .sv-reveal-photo.sv-visible {
+    clip-path: inset(0% 0 0 0);
+  }
+
+  .sv-reveal-photo.sv-visible::after {
+    transform: translateY(-102%);
+  }
+
+  .sv-reveal-photo.sv-visible img {
+    scale: 1;
+  }
+
+  .nmu-news-card:hover .sv-reveal-photo.sv-visible img,
+  .nmu-news-card:hover .nmu-news-thumb img {
+    scale: 1.06;
+    filter: grayscale(0%) contrast(1.02);
+    transition-delay: 0ms;
+  }
+
+  /* Animated Architectural Hairline Rule under Section Headers */
+  .section-head-split {
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+
+  .section-head-split::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--border-highlight);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .section-ink .section-head-split::after {
+    background: var(--border-on-dark);
+  }
+
+  .section-head-split.sv-visible::after,
+  .section-head-split:not(.sv-reveal-header)::after {
+    transform: scaleX(1);
+  }
+
+  .sv-reveal-header {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 800ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sv-reveal-header.sv-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- 12.6 Native CSS Scroll-Driven Parallax & Depth (Baseline Newly Available + JS Fallback) --- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes svMediaParallax {
+      from { transform: translateY(-4%) scale(1.1); }
+      to { transform: translateY(4%) scale(1.1); }
+    }
+
+    @keyframes svFooterSunRise {
+      from { translate: 0 76px; scale: 0.72; }
+      to { translate: 0 0px; scale: 1.03; }
+    }
+
+    @keyframes svFooterLettersRise {
+      from { translate: 0 38px; scale: 0.92; opacity: 0.55; }
+      to { translate: 0 0px; scale: 1; opacity: 1; }
+    }
+
+    @keyframes svCtaGrandScale {
+      from { scale: 0.94; translate: 0 28px; }
+      to { scale: 1; translate: 0 0px; }
+    }
+
+    .nmu-news-thumb img,
+    .history-portrait-wrap img,
+    .article-cover img {
+      animation: svMediaParallax auto linear both;
+      animation-timeline: view(block);
+      animation-range: cover 0% cover 100%;
+    }
+
+    .sumvia-footer-wordmark {
+      view-timeline: --sv-footer-wordmark block;
+    }
+
+    .sumvia-footer-sun {
+      animation:
+        svSunBreath 9.5s ease-in-out infinite,
+        svFooterSunRise auto linear both;
+      animation-timeline: auto, --sv-footer-wordmark;
+      animation-range: normal, entry 0% entry 100%;
+    }
+
+    .sumvia-footer-letters {
+      animation: svFooterLettersRise auto linear both;
+      animation-timeline: --sv-footer-wordmark;
+      animation-range: entry 0% entry 100%;
+    }
+
+    .sumvia-red-cta {
+      animation: svCtaGrandScale auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 95%;
+    }
+  }
+}
+
+/* --- 12.7 Heavy Tactile Desktop Interactions (Magnetic CTAs + 3D Editorial Tilt + Surface Sheen) --- */
 .btn-hero-main:active,
 .btn-hero-secondary:active,
 .btn-primary-pill:active,
 .btn-submit-form:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
-/* Smooth GPU Scroll-Reveal with Stagger */
-.sv-reveal {
-  opacity: 0;
-  transform: translateY(26px) scale(0.985);
-  transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--sv-delay, 0ms);
-  will-change: opacity, transform;
-}
-
-.sv-reveal.sv-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-/* Hero Cascade Entrance */
-.slide-item.active .badge-label { animation: svFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.slide-item.active .hero-title { animation: svFadeUp 560ms 70ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.slide-item.active .hero-desc { animation: svFadeUp 580ms 140ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.slide-item.active .hero-actions { animation: svFadeUp 600ms 210ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.slide-item.active .hero-main-card { animation: svCardPop 680ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-@keyframes svFadeUp {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes svCardPop {
-  from { opacity: 0; transform: translateY(26px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Signature Sumvia Red Sun Breathing Glow in Footer */
-.sumvia-footer-sun {
-  animation: svSunBreath 7s ease-in-out infinite;
-}
-
-@keyframes svSunBreath {
-  0%, 100% { transform: translate(-50%, -52%) scale(1); }
-  50% { transform: translate(-50%, -52%) scale(1.07); }
-}
-
-/* Interactive Card Micro-Spring */
 .union-nav-card,
 .nmu-news-card,
 .circle-card,
 .pillar-card,
 .dual-join-card,
 .partner-logo-item,
-.tree-card {
+.tree-card,
+.conf-hero-card,
+.hero-main-card {
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease,
-    background-color 220ms ease;
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 280ms ease,
+    background-color 280ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sv-magnetic {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+    transition:
+      translate 540ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease,
+      box-shadow 320ms ease;
+    will-change: translate;
+  }
+
+  .sv-magnetic.is-magnet-active {
+    transition-duration: 140ms, 220ms, 220ms, 220ms, 320ms;
+  }
+
+  .sv-tilt-card {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .sv-tilt-card.is-tilting {
+    transform: perspective(1200px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translateY(-4px);
+    transition-duration: 150ms, 400ms, 280ms, 280ms;
+  }
+
+  .sv-tilt-card:not(.sumvia-red-cta)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      460px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(227, 20, 12, 0.11),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 420ms ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sv-tilt-card:not(.sumvia-red-cta):hover::before {
+    opacity: 1;
+  }
+}
+
+/* Smooth Discrete <dialog> Entry/Exit (Modern Web Guidance) */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.snt-dialog {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+    transition:
+      opacity 360ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 440ms cubic-bezier(0.16, 1, 0.3, 1),
+      display 360ms,
+      overlay 360ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.snt-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.snt-dialog[open] {
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sv-reveal {
+  .sv-preloader {
+    display: none !important;
+  }
+  .sv-reveal,
+  .sv-reveal-mask,
+  .sv-reveal-photo {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
-  .sumvia-footer-sun,
-  .slide-item.active * {
-    animation: none !important;
+  .sv-reveal-photo::after {
+    display: none !important;
   }
 }
 

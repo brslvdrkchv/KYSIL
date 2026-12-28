@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Структура, Рада СНТ та Відділи | СНТ імені О.А. Киселя НМУ</title>
   <meta name="description" content="Керівні органи Студентського наукового товариства імені О.А. Киселя: Рада СНТ, Асамблея, 7 функціональних відділів Активу та наукове кураторство НМУ.">
-  <meta name="theme-color" content="#050811">
+  <meta name="theme-color" content="#0c0c0c">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Структура, Рада СНТ та Відділи | СНТ імені О.А. Киселя НМУ">
@@ -13,14 +13,72 @@
   <meta property="og:image" content="./assets/images/snt-hero.jpg">
 
   <link rel="icon" type="image/png" href="./assets/images/nmu-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="./assets/css/style.css">
+  <style id="sv-critical-preloader">
+    .sv-preloader{position:fixed;inset:0;z-index:10000;pointer-events:auto;overflow:hidden;background:#0c0c0c;color:#f3f3f1;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}
+    .sv-preloader.sv-preloader--done{pointer-events:none;background:transparent;}
+  </style>
+  <noscript><style>#sumvia-preloader{display:none!important;}</style></noscript>
 </head>
 <body>
 
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
-  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
-  <div class="ambient-glow ambient-glow-3" aria-hidden="true"></div>
+  <!-- SUMVIA CINEMATIC ENTRANCE PRELOADER -->
+  <div id="sumvia-preloader" class="sv-preloader" role="status" aria-live="polite" aria-label="Завантаження порталу СНТ імені О.А. Киселя">
+    <div class="sv-preloader-curtain sv-curtain-top" aria-hidden="true"></div>
+    <div class="sv-preloader-curtain sv-curtain-bottom" aria-hidden="true"></div>
+    <div class="sv-preloader-seam" aria-hidden="true"></div>
+    <div class="sv-preloader-stage">
+      <div class="sv-preloader-topmeta">
+        <span>НМУ ІМ. О.О. БОГОМОЛЬЦЯ</span>
+        <span>EST. 1881 • KYIV</span>
+      </div>
+      <div class="sv-preloader-center">
+        <div class="sv-preloader-emblem" aria-hidden="true">
+          <span class="sv-preloader-ring sv-ring-outer"></span>
+          <span class="sv-preloader-ring sv-ring-inner"></span>
+          <span class="sv-preloader-sun"></span>
+        </div>
+        <div class="sv-preloader-wordmark" aria-hidden="true">
+          <span class="sv-char" style="--ci:0">K</span><span class="sv-char" style="--ci:1">Y</span><span class="sv-char" style="--ci:2">S</span><span class="sv-char" style="--ci:3">I</span><span class="sv-char" style="--ci:4">L</span>
+        </div>
+        <p class="sv-preloader-subtitle">СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ</p>
+      </div>
+      <div class="sv-preloader-footer">
+        <div class="sv-preloader-status-row">
+          <span id="sv-preloader-status" class="sv-preloader-status">ПІДГОТОВКА ПОРТАЛУ ТА ШРИФТІВ...</span>
+          <span id="sv-preloader-percent" class="sv-preloader-percent">00%</span>
+        </div>
+        <div class="sv-preloader-rail" aria-hidden="true">
+          <div id="sv-preloader-fill" class="sv-preloader-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var p=document.getElementById('sumvia-preloader');
+      if(!p)return;
+      if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        p.remove();document.documentElement.classList.add('sv-page-ready');return;
+      }
+      document.documentElement.classList.add('sv-preloading');
+      try{
+        var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+        var isReload=nav&&nav.type==='reload';
+        if(!isReload&&sessionStorage.getItem('kysil_intro_seen')==='1'){p.dataset.mode='fast';}
+      }catch(e){}
+      window.__svPreloaderFailsafe=setTimeout(function(){
+        if(!document.documentElement.classList.contains('sv-page-ready')){
+          p.classList.add('sv-preloader--done');
+          document.documentElement.classList.remove('sv-preloading');
+          document.documentElement.classList.add('sv-page-ready');
+          setTimeout(function(){if(p.parentNode)p.remove();},1200);
+        }
+      },6800);
+    })();
+  </script>
 
   <!-- ========================================================================
        ДВОРІВНЕВИЙ ІНСТИТУЦІЙНИЙ ХЕДЕР (НАТХНЕННИЙ НМУ, CSD LAB ТА GMKA)
