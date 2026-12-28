@@ -2107,22 +2107,21 @@ async function syncLivePublicCatalog() {
    ========================================================================== */
 function initSumviaPreloader() {
   const preloader = document.getElementById('sumvia-preloader');
-  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!preloader || reduced) {
-    if (preloader) preloader.remove();
+  if (!preloader) {
     if (window.__svPreloaderFailsafe) clearTimeout(window.__svPreloaderFailsafe);
     flushSumviaPageReady();
     return;
   }
 
-  const isFast = preloader.dataset.mode === 'fast';
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isFast = preloader.dataset.mode === 'fast' || reduced;
   const statusEl = document.getElementById('sv-preloader-status');
   const pctEl = document.getElementById('sv-preloader-percent');
   const fillEl = document.getElementById('sv-preloader-fill');
 
   const startTs = performance.now();
-  const minDuration = isFast ? 620 : 1750;
-  const maxDuration = isFast ? 2800 : 5200;
+  const minDuration = reduced ? 650 : (isFast ? 620 : 1750);
+  const maxDuration = reduced ? 3200 : (isFast ? 2800 : 5200);
 
   let targetPct = 26;
   let displayPct = 4;

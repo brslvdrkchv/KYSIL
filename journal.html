@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" href="./assets/images/nmu-favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="./assets/css/style.css?v=6">
+  <link rel="stylesheet" href="./assets/css/style.css?v=7">
   <style id="sv-critical-preloader">
     .sv-preloader{position:fixed;inset:0;z-index:10000;pointer-events:auto;overflow:hidden;background:#0c0c0c;color:#f3f3f1;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}
     .sv-preloader.sv-preloader--done{pointer-events:none;background:transparent;}
@@ -61,7 +61,7 @@
       var p=document.getElementById('sumvia-preloader');
       if(!p)return;
       if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        p.remove();document.documentElement.classList.add('sv-page-ready');return;
+        p.dataset.mode='calm';
       }
       document.documentElement.classList.add('sv-preloading');
       try{
@@ -694,6 +694,6 @@
 
   <script src="./assets/js/circles-data.js"></script>
   <script src="./assets/js/site-data.js"></script>
-  <script src="./assets/js/main.js?v=6"></script>
+  <script src="./assets/js/main.js?v=7"></script>
 </body>
 </html>

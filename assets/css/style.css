@@ -3805,6 +3805,18 @@ html.sv-preloading body {
 
 @media (prefers-reduced-motion: reduce) {
   .sv-preloader {
+    transition: opacity 450ms ease;
+  }
+  .sv-preloader.sv-preloader--revealing,
+  .sv-preloader.sv-preloader--done {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sv-preloader-curtain {
+    transition: none !important;
+    transform: none !important;
+  }
+  .sv-preloader-seam {
     display: none !important;
   }
   .sv-reveal,
