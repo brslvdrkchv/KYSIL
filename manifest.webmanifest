@@ -1,0 +1,25 @@
+{
+  "name": "СНТ імені О.А. Киселя — НМУ ім. О.О. Богомольця",
+  "short_name": "СНТ Киселя",
+  "description": "Офіційний портал Студентського наукового товариства імені О.А. Киселя НМУ імені О.О. Богомольця: 8 Галузевих Спілок, 73+ гуртки СНГ, Науковий хаб, AYMSConf.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0c0c",
+  "theme_color": "#0c0c0c",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "./assets/images/nmu-favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/images/snt-logo-transparent.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

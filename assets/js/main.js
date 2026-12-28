@@ -8,9 +8,12 @@ const SITE_ROOT = document.documentElement.dataset.root || './';
 
 function toRoot(relPath) {
   if (!relPath) return SITE_ROOT;
-  if (/^(https?:|mailto:|tel:|#)/.test(relPath)) return relPath;
+  if (/^(https?:|mailto:|tel:|#|data:|\/)/.test(relPath)) return relPath;
   return SITE_ROOT + relPath.replace(/^\.?\//, '');
 }
+
+const SV_SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="9" y1="5" x2="9" y2="19"></line><line x1="15" y1="5" x2="15" y2="19"></line></svg>';
+const SV_SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>';
 
 document.addEventListener('DOMContentLoaded', () => {
   initBackgroundCanvas();
@@ -69,7 +72,6 @@ function initNavigation() {
       if (!group) return;
       const isOpen = group.classList.toggle('open');
       btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      btn.textContent = isOpen ? '▴' : '▾';
     });
   });
 
@@ -143,7 +145,7 @@ function initGlobalDialogs() {
 function openActiveJoinModal(deptId = 'cnkk') {
   const dlg = document.getElementById('dialog-join-active');
   if (!dlg) {
-    window.location.href = toRoot(`join/?mode=active&dept=${encodeURIComponent(deptId)}`);
+    window.location.href = toRoot(`join.html?mode=active&dept=${encodeURIComponent(deptId)}`);
     return;
   }
   const sel = document.getElementById('modal-active-dept');
@@ -160,7 +162,7 @@ function openActiveJoinModal(deptId = 'cnkk') {
 function openCircleJoinModal(circleId = 'surg-1') {
   const dlg = document.getElementById('dialog-join-circle');
   if (!dlg) {
-    window.location.href = toRoot(`join/?mode=circle&circle=${encodeURIComponent(circleId)}`);
+    window.location.href = toRoot(`join.html?mode=circle&circle=${encodeURIComponent(circleId)}`);
     return;
   }
   const sel = document.getElementById('modal-circle-id');
@@ -183,7 +185,7 @@ function openPartnerModal() {
     closeMobileDrawer();
     dlg.showModal();
   } else {
-    window.location.href = toRoot('partnership/#partner-form-section');
+    window.location.href = toRoot('partnership.html#partner-form-section');
   }
 }
 
@@ -244,7 +246,7 @@ function initGlobalSearch() {
             tag: `Новина • ${n.date}`,
             title: n.title,
             sub: n.categoryLabel,
-            url: toRoot(`news/article/?id=${encodeURIComponent(n.id)}`)
+            url: toRoot(`news-article.html?id=${encodeURIComponent(n.id)}`)
           });
         }
       });
@@ -258,7 +260,7 @@ function initGlobalSearch() {
             tag: `Гурток • ${c.unionName}`,
             title: c.name,
             sub: `Староста: ${c.elder} • База: ${c.base}`,
-            url: toRoot(`circles/department/?id=${encodeURIComponent(c.id)}`)
+            url: toRoot(`circle.html?id=${encodeURIComponent(c.id)}`)
           });
         }
       });
@@ -305,7 +307,7 @@ function initHeroSlider() {
 
   function updatePauseBtn() {
     if (!pauseBtn) return;
-    pauseBtn.textContent = isUserPaused ? '▶' : '⏸';
+    pauseBtn.innerHTML = isUserPaused ? SV_SVG_PLAY : SV_SVG_PAUSE;
     pauseBtn.setAttribute('aria-label', isUserPaused ? 'Відновити автозміну слайдів' : 'Призупинити автозміну слайдів');
     pauseBtn.title = isUserPaused ? 'Відтворити' : 'Пауза';
   }
@@ -349,17 +351,17 @@ function initHeroSlider() {
    ========================================================================== */
 function renderNewsCardHtml(item) {
   return `
-    <a href="${toRoot('news/article/?id=' + encodeURIComponent(item.id))}" class="nmu-news-card">
+    <a href="${toRoot('news-article.html?id=' + encodeURIComponent(item.id))}" class="nmu-news-card">
       <div class="nmu-news-thumb">
-        <img src="${toRoot(item.image)}" alt="${item.title}" loading="lazy">
+        <img src="${toRoot(item.image)}" alt="${escHtml(item.title)}" loading="lazy">
         <div class="nmu-news-badges">
-          <span class="nmu-news-cat">${item.categoryLabel}</span>
-          <span class="nmu-news-date">${item.date}</span>
+          <span class="nmu-news-cat">${escHtml(item.categoryLabel)}</span>
+          <span class="nmu-news-date">${escHtml(item.date)}</span>
         </div>
       </div>
       <div class="nmu-news-body">
-        <h3 class="nmu-news-title">${item.title}</h3>
-        <p class="nmu-news-lead">${item.lead}</p>
+        <h3 class="nmu-news-title">${escHtml(item.title)}</h3>
+        <p class="nmu-news-lead">${escHtml(item.lead)}</p>
         <span class="nmu-news-more">Читати повністю →</span>
       </div>
     </a>
@@ -435,8 +437,8 @@ function initNewsViews() {
           <p style="font-size: 1.08rem; color: var(--text-primary); font-weight: 600;">${article.lead}</p>
           ${hydratedContent}
           <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-            <a href="${toRoot(article.ctaUrl)}" class="btn-hero-main">${article.ctaText} →</a>
-            <a href="${toRoot('news/')}" class="btn-hero-secondary">← Усі новини СНТ</a>
+            <a href="${toRoot(article.ctaUrl || 'events.html')}" class="btn-hero-main">${escHtml(article.ctaText || 'Перейти до розділу')}</a>
+            <a href="${toRoot('news.html')}" class="btn-hero-secondary">Усі новини СНТ</a>
           </div>
         </div>
       </div>
@@ -506,7 +508,7 @@ function initCirclesCatalog() {
 
     grid.innerHTML = filtered
       .map((c) => {
-        const detailHref = toRoot(`circles/department/?id=${encodeURIComponent(c.id)}`);
+        const detailHref = toRoot(`circle.html?id=${encodeURIComponent(c.id)}`);
         return `
       <article class="circle-card">
         <div>
@@ -567,7 +569,7 @@ function initSingleCirclePage() {
   const circle = SNT_CIRCLES.find((c) => c.id === id) || SNT_CIRCLES[0];
 
   document.title = `${circle.name} | Картка СНГ НМУ`;
-  const unionHref = toRoot(`circles/?union=${encodeURIComponent(circle.unionId)}`);
+  const unionHref = toRoot(`circles.html?union=${encodeURIComponent(circle.unionId || circle.union || 'all')}`);
   const bcUnion = document.getElementById('circle-bc-union');
   const bcName = document.getElementById('circle-bc-name');
   if (bcUnion) {
@@ -590,10 +592,10 @@ function initSingleCirclePage() {
       <p class="page-hero-desc">${circle.description}</p>
       <div style="display: flex; gap: 0.9rem; flex-wrap: wrap; margin-top: 1.4rem;">
         <button type="button" class="btn-hero-main" onclick="openCircleJoinModal('${circle.id}')">
-          Подати заявку старості цього гуртка →
+          Подати заявку старості цього гуртка
         </button>
         <a href="${unionHref}" class="btn-hero-secondary">
-          ← До всіх кафедр Спілки
+          До всіх кафедр Спілки
         </a>
       </div>
     </div>
@@ -1080,6 +1082,7 @@ let currentCabinetUser = null;
 let cachedAdminUsers = [];
 let cachedAdminCircles = [];
 let cachedAdminOfficials = [];
+let cachedAdminNews = [];
 
 const OFFICIAL_CAT_UK = {
   leadership: 'Рада СНТ (Керівництво)',
@@ -1195,7 +1198,10 @@ async function handleCabinetLogin(e) {
   const errBox = document.getElementById('login-error-msg');
   const btn = document.getElementById('login-submit-btn');
   if (errBox) errBox.style.display = 'none';
-  if (btn) { btn.disabled = true; btn.textContent = 'Перевірка доступу на сервері...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Перевірка доступу...'; }
+  const wakeTimer = setTimeout(() => {
+    if (btn && btn.disabled) btn.textContent = 'Сервер СНТ запускається, зачекайте кілька секунд...';
+  }, 2400);
 
   try {
     const data = await apiRequest('/auth/login', {
@@ -1212,7 +1218,8 @@ async function handleCabinetLogin(e) {
       errBox.style.display = 'block';
     }
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Увійти в кабінет →'; }
+    clearTimeout(wakeTimer);
+    if (btn) { btn.disabled = false; btn.textContent = 'Увійти в кабінет'; }
   }
 }
 
@@ -1427,18 +1434,21 @@ async function refreshCabinetData() {
     } catch (_) {}
 
     try {
-      const [circles, officials] = await Promise.all([
+      const [circles, officials, newsList] = await Promise.all([
         apiRequest('/admin/circles'),
-        apiRequest('/admin/officials')
+        apiRequest('/admin/officials'),
+        apiRequest('/admin/news')
       ]);
       cachedAdminCircles = circles || [];
       cachedAdminOfficials = officials || [];
+      cachedAdminNews = newsList || [];
       const cCnt = document.getElementById('dir-circles-count');
       const oCnt = document.getElementById('dir-officials-count');
       if (cCnt) cCnt.textContent = String(cachedAdminCircles.length);
       if (oCnt) oCnt.textContent = String(cachedAdminOfficials.length);
       renderAdminCirclesList();
       renderAdminOfficialsList();
+      renderAdminNewsList();
     } catch (_) {}
   }
 }
@@ -1678,6 +1688,154 @@ async function deleteAdminOfficial(officialId, fullName) {
   }
 }
 
+const NEWS_CAT_UK = {
+  conferences: 'КОНФЕРЕНЦІЇ',
+  unions: 'ГАЛУЗЕВІ СПІЛКИ',
+  cnkk: 'КАДРОВИЙ РЕЗЕРВ',
+  hub: 'НАУКОВИЙ ХАБ',
+  partnership: 'ПАРТНЕРСТВО',
+  journal: 'ЖУРНАЛ УНММЖ',
+  mobility: 'МОБІЛЬНІСТЬ'
+};
+
+function renderAdminNewsList() {
+  const box = document.getElementById('admin-news-list');
+  if (!box) return;
+  const q = (document.getElementById('admin-news-search')?.value || '').trim().toLowerCase();
+  const filtered = cachedAdminNews.filter((n) => {
+    if (!q) return true;
+    return [n.title, n.lead, n.category_label, n.date_label].filter(Boolean).join(' ').toLowerCase().includes(q);
+  });
+  if (!filtered.length) {
+    box.innerHTML = '<div style="font-size: 0.85rem; color: var(--text-muted);">Новин за вашим запитом не знайдено.</div>';
+    return;
+  }
+  box.innerHTML = filtered.map((n) => `
+    <div style="padding: 0.9rem 1.05rem; border-radius: var(--radius-sm); background: var(--bg-surface); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 0.9rem; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 240px;">
+        <img src="${escHtml(toRoot(n.image_url || 'assets/images/snt-hero.jpg'))}" alt="" style="width: 72px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-subtle); flex-shrink: 0;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.2rem;">
+            <span class="circle-cat-badge">${escHtml(n.category_label)}</span>
+            <span class="traffic-badge ${n.is_published ? 'green' : 'yellow'}" style="font-size: 0.68rem;">${n.is_published ? 'Опубліковано' : 'Чернетка'}</span>
+            <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">${escHtml(n.date_label)}</span>
+          </div>
+          <strong style="color: var(--text-primary); font-size: 0.93rem; display: block;">${escHtml(n.title)}</strong>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem;">${escHtml((n.lead || '').slice(0, 120))}</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        <a href="news-article.html?id=${encodeURIComponent(n.slug)}" target="_blank" class="btn-doc-download" style="padding: 0.34rem 0.65rem; font-size: 0.75rem;">Перегляд ↗</a>
+        <button type="button" class="btn-doc-download" style="padding: 0.34rem 0.7rem; font-size: 0.75rem;" onclick="openNewsEditor(${n.id})">✏️ Редагувати</button>
+        <button type="button" class="btn-doc-download" style="padding: 0.34rem 0.7rem; font-size: 0.75rem; color: var(--accent-red);" onclick="deleteAdminNews(${n.id}, '${escHtml(n.title.slice(0, 38))}')">🗑️ Видалити</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openNewsEditor(newsId) {
+  const dlg = document.getElementById('dir-edit-dialog');
+  const title = document.getElementById('dir-edit-title');
+  const body = document.getElementById('dir-edit-body');
+  if (!dlg || !body) return;
+  const n = newsId ? cachedAdminNews.find((x) => x.id === newsId) : null;
+  if (title) title.textContent = n ? 'Редагувати новину порталу' : 'Опублікувати нову новину на сайті';
+
+  const catOpts = Object.entries(NEWS_CAT_UK)
+    .map(([k, lbl]) => `<option value="${k}" ${(n?.category || 'conferences') === k ? 'selected' : ''}>${lbl}</option>`)
+    .join('');
+
+  body.innerHTML = `
+    <form onsubmit="saveAdminNews(event, ${n ? n.id : 'null'})">
+      <div class="form-group">
+        <label class="form-label">Заголовок новини *</label>
+        <input name="title" class="form-input" value="${escHtml(n?.title || '')}" required placeholder="Наприклад: Відкрито реєстрацію на весняний воркшоп...">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Рубрика *</label><select name="category" class="form-select">${catOpts}</select></div>
+        <div class="form-group"><label class="form-label">Дата публікації</label><input name="date_label" class="form-input" value="${escHtml(n?.date_label || '')}" placeholder="Автоматично сьогоднішня дата"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Короткий опис для картки (1–2 речення) *</label>
+        <textarea name="lead" class="form-textarea" rows="2" required placeholder="Головна суть події...">${escHtml(n?.lead || '')}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Повний текст новини (кожен абзац з нового рядка)</label>
+        <textarea name="content_html" class="form-textarea" rows="5" placeholder="Детальний опис події, умови участі, посилання...">${escHtml(n?.content_html || '')}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Фото-обкладинка новини</label>
+        <div style="display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center;">
+          <input name="image_url" id="news-cover-url-input" class="form-input" value="${escHtml(n?.image_url || 'assets/images/snt-hero.jpg')}" style="flex: 1; min-width: 220px;">
+          <input type="file" id="news-cover-file-input" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="uploadNewsCoverPhoto(this)">
+          <button type="button" class="btn-doc-download" onclick="document.getElementById('news-cover-file-input').click()">📷 Завантажити фото</button>
+        </div>
+        <div id="news-cover-upload-status" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem;">Можна завантажити своє фото (JPG/PNG/WEBP до 10 МБ) або залишити стандартну обкладинку.</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Текст кнопки в кінці статті</label><input name="cta_text" class="form-input" value="${escHtml(n?.cta_text || 'Перейти до подій СНТ')}"></div>
+        <div class="form-group"><label class="form-label">Куди веде кнопка</label><input name="cta_url" class="form-input" value="${escHtml(n?.cta_url || 'events.html')}"></div>
+      </div>
+      <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.55rem;">
+        <input type="checkbox" id="news-published-chk" name="is_published" ${n ? (n.is_published ? 'checked' : '') : 'checked'} style="width: 18px; height: 18px;">
+        <label for="news-published-chk" class="form-label" style="margin: 0; cursor: pointer;">Показувати новину на сайті одразу (Опубліковано)</label>
+      </div>
+      <button type="submit" class="btn-submit-form">${n ? 'Зберегти зміни новини' : '+ Опублікувати новину на сайті'}</button>
+    </form>
+  `;
+  dlg.showModal();
+}
+
+async function uploadNewsCoverPhoto(input) {
+  const file = input?.files?.[0];
+  const st = document.getElementById('news-cover-upload-status');
+  const urlInput = document.getElementById('news-cover-url-input');
+  if (!file) return;
+  if (st) { st.style.color = 'var(--text-muted)'; st.textContent = `Завантаження фото ${file.name}...`; }
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const data = await apiRequest('/admin/news/upload-cover', { method: 'POST', body: fd });
+    if (urlInput) urlInput.value = data.image_url;
+    if (st) { st.style.color = 'var(--accent-emerald)'; st.textContent = `✓ Фото завантажено: ${data.filename}`; }
+    showToast('Фото-обкладинку завантажено!');
+  } catch (err) {
+    if (st) { st.style.color = 'var(--accent-red)'; st.textContent = `Помилка: ${err.message}`; }
+    showToast(err.message);
+  }
+}
+
+async function saveAdminNews(e, newsId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const payload = Object.fromEntries(fd.entries());
+  payload.is_published = !!document.getElementById('news-published-chk')?.checked;
+  try {
+    if (newsId) {
+      await apiRequest(`/admin/news/${newsId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      showToast('Новину оновлено на сайті!');
+    } else {
+      await apiRequest('/admin/news', { method: 'POST', body: JSON.stringify(payload) });
+      showToast('Новину опубліковано на головній та в архіві!');
+    }
+    document.getElementById('dir-edit-dialog')?.close();
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function deleteAdminNews(newsId, titleSnippet) {
+  if (!window.confirm(`Видалити новину «${titleSnippet}...» із сайту?`)) return;
+  try {
+    await apiRequest(`/admin/news/${newsId}`, { method: 'DELETE' });
+    showToast('Новину видалено.');
+    refreshCabinetData();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
 function renderAdminUsersList(users) {
   const uList = document.getElementById('admin-users-list');
   if (!uList) return;
@@ -1908,24 +2066,29 @@ async function issueQrCertificate(e) {
   e.preventDefault();
   const holder_name = document.getElementById('cert-holder')?.value?.trim();
   const event_or_status = document.getElementById('cert-event')?.value?.trim();
+  const credits_hours = document.getElementById('cert-credits')?.value?.trim() || '0.5 ECTS / 15 год.';
   try {
     const res = await apiRequest('/certificates', {
       method: 'POST',
-      body: JSON.stringify({ holder_name, event_or_status })
+      body: JSON.stringify({ holder_name, event_or_status, credits_hours })
     });
     const box = document.getElementById('issued-cert-result');
     if (box) {
       box.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.9rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-          <img src="${escHtml(res.qr_url)}" alt="QR" style="width: 96px; height: 96px; border: 1px solid var(--border-subtle); border-radius: 8px; background: #fff; padding: 4px;">
-          <div style="font-size: 0.84rem;">
-            <strong style="color: var(--accent-emerald);">✓ Сертифікат зареєстровано: ${escHtml(res.cert_code)}</strong><br>
-            <a href="${escHtml(res.verify_url)}" target="_blank" rel="noopener" style="color: var(--accent-blue);">Перевірити в реєстрі ↗</a>
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+          <img src="${escHtml(res.qr_url)}" alt="QR" style="width: 108px; height: 108px; border: 1px solid var(--border-subtle); border-radius: 10px; background: #fff; padding: 4px;">
+          <div style="font-size: 0.85rem; flex: 1; min-width: 220px;">
+            <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.45rem;">✓ Сертифікат зареєстровано: ${escHtml(res.cert_code)}</strong>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              ${res.pdf_url ? `<a href="${escHtml(res.pdf_url)}" target="_blank" rel="noopener" class="btn-primary-pill" style="padding: 0.4rem 0.85rem; min-height: 34px;">⬇️ Завантажити PDF</a>` : ''}
+              <a href="${escHtml(res.verify_page_url || res.verify_url)}" target="_blank" rel="noopener" class="btn-doc-download" style="padding: 0.4rem 0.8rem;">🔍 Сторінка перевірки ↗</a>
+              <button type="button" class="btn-doc-download" style="padding: 0.4rem 0.8rem;" onclick="copyToClipboard('${escHtml(res.verify_page_url || res.verify_url)}', 'Посилання на перевірку сертифіката скопійовано!')">🔗 Копіювати посилання</button>
+            </div>
           </div>
         </div>
       `;
     }
-    showToast(`Сертифікат ${res.cert_code} випущено!`);
+    showToast(`Сертифікат ${res.cert_code} і PDF-файл готові!`);
   } catch (err) {
     showToast(err.message);
   }
@@ -2057,6 +2220,7 @@ async function syncLivePublicCatalog() {
       data.circles.forEach((c) => {
         SNT_CIRCLES.push({
           id: c.slug,
+          unionId: c.union_key,
           union: c.union_key,
           unionName: c.union_name,
           name: c.name,
@@ -2068,9 +2232,34 @@ async function syncLivePublicCatalog() {
           elderTelegram: c.elder_telegram_url || 'https://t.me/GurtkyNMU',
           base: c.clinical_base || '',
           schedule: c.schedule || 'Щомісяця за графіком кафедри',
+          description: c.description || '',
           desc: c.description || ''
         });
       });
+    }
+
+    if (Array.isArray(data.news) && data.news.length && typeof SNT_NEWS !== 'undefined') {
+      SNT_NEWS.length = 0;
+      data.news.forEach((n) => {
+        SNT_NEWS.push({
+          id: n.slug,
+          title: n.title,
+          category: n.category,
+          categoryLabel: n.category_label,
+          date: n.date_label,
+          image: n.image_url,
+          lead: n.lead,
+          contentHtml: n.content_html,
+          ctaText: n.cta_text || 'Детальніше про СНТ',
+          ctaUrl: n.cta_url || 'events.html'
+        });
+      });
+      if (typeof initNewsViews === 'function') {
+        initNewsViews();
+        if (typeof window.observeSumviaReveals === 'function') {
+          window.observeSumviaReveals(document.getElementById('home-news-grid') || document.getElementById('archive-news-grid') || document);
+        }
+      }
     }
 
     if (Array.isArray(data.officials) && typeof SNT_DEPARTMENTS !== 'undefined') {
@@ -2298,7 +2487,7 @@ function initSumviaMotion() {
   if (tickerBand && tickerPauseBtn) {
     const syncTickerPause = () => {
       tickerBand.classList.toggle('is-paused', tickerPaused);
-      tickerPauseBtn.textContent = tickerPaused ? '▶' : '⏸';
+      tickerPauseBtn.innerHTML = tickerPaused ? SV_SVG_PLAY : SV_SVG_PAUSE;
       tickerPauseBtn.setAttribute('aria-label', tickerPaused ? 'Відновити біжучий рядок' : 'Призупинити біжучий рядок');
       tickerPauseBtn.title = tickerPaused ? 'Відтворити' : 'Пауза';
     };
@@ -2600,8 +2789,19 @@ window.deleteAdminCircle = deleteAdminCircle;
 window.openOfficialEditor = openOfficialEditor;
 window.saveAdminOfficial = saveAdminOfficial;
 window.deleteAdminOfficial = deleteAdminOfficial;
+window.renderAdminNewsList = renderAdminNewsList;
+window.openNewsEditor = openNewsEditor;
+window.uploadNewsCoverPhoto = uploadNewsCoverPhoto;
+window.saveAdminNews = saveAdminNews;
+window.deleteAdminNews = deleteAdminNews;
 window.issueQrCertificate = issueQrCertificate;
 window.uploadAnnualPlanFile = uploadAnnualPlanFile;
 window.exportSummaryExcel = exportSummaryExcel;
 window.copyToClipboard = copyToClipboard;
 window.showToast = showToast;
+
+if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}

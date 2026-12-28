@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://brslvdrkchv.github.io/KYSIL/sitemap.xml

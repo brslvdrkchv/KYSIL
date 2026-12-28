@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 from typing import Optional
 from urllib.parse import quote
@@ -28,6 +29,7 @@ from .database import (
     DepartmentToken,
     DirectoryOfficial,
     MonthlyReport,
+    NewsArticle,
     SessionLocal,
     StoredFile,
     User,
@@ -282,11 +284,28 @@ def seed_directory_if_empty() -> None:
         db.close()
 
 
+def seed_news_if_empty() -> None:
+    """Seeds initial official news articles once from seed_news.json."""
+    seed_path = Path(__file__).parent / "seed_news.json"
+    if not seed_path.exists():
+        return
+    items = json.loads(seed_path.read_text(encoding="utf-8"))
+    db = SessionLocal()
+    try:
+        if db.query(NewsArticle).count() == 0:
+            for item in items:
+                db.add(NewsArticle(**item))
+            db.commit()
+    finally:
+        db.close()
+
+
 @app.on_event("startup")
 async def on_startup() -> None:
     init_db()
     seed_initial_accounts()
     seed_directory_if_empty()
+    seed_news_if_empty()
     if settings.telegram_bot_token and settings.public_base_url.startswith("https://"):
         webhook_url = f"{settings.public_base_url.rstrip('/')}/api/telegram/webhook"
         try:
@@ -489,6 +508,256 @@ def serialize_circle(c: CircleDirectory) -> dict:
     }
 
 
+class NewsUpsert(BaseModel):
+    slug: Optional[str] = None
+    title: str
+    category: str = "conferences"
+    category_label: Optional[str] = None
+    date_label: Optional[str] = None
+    image_url: Optional[str] = "assets/images/snt-hero.jpg"
+    lead: str
+    content_html: Optional[str] = ""
+    cta_text: Optional[str] = "Детальніше про СНТ"
+    cta_url: Optional[str] = "events.html"
+    is_published: bool = True
+
+
+NEWS_CAT_LABELS = {
+    "conferences": "КОНФЕРЕНЦІЇ",
+    "unions": "ГАЛУЗЕВІ СПІЛКИ",
+    "cnkk": "КАДРОВИЙ РЕЗЕРВ",
+    "hub": "НАУКОВИЙ ХАБ",
+    "partnership": "ПАРТНЕРСТВО",
+    "journal": "ЖУРНАЛ УНММЖ",
+    "mobility": "МОБІЛЬНІСТЬ",
+}
+
+UK_MONTHS_GEN = [
+    "", "січня", "лютого", "березня", "квітня", "травня", "червня",
+    "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
+]
+
+
+def _uk_date_now() -> str:
+    now = datetime.now(timezone.utc)
+    return f"{now.day:02d} {UK_MONTHS_GEN[now.month]} {now.year}"
+
+
+def _make_news_slug(title: str) -> str:
+    clean = re.sub(r"[^a-zA-Z0-9]+", "-", title.lower()).strip("-")
+    base = clean[:48] if clean else "news"
+    return f"{base}-{secrets.token_hex(3)}"
+
+
+def serialize_news(n: NewsArticle) -> dict:
+    return {
+        "id": n.id,
+        "slug": n.slug,
+        "title": n.title,
+        "category": n.category,
+        "category_label": n.category_label,
+        "date_label": n.date_label,
+        "image_url": n.image_url,
+        "lead": n.lead,
+        "content_html": n.content_html,
+        "cta_text": n.cta_text or "Детальніше",
+        "cta_url": n.cta_url or "events.html",
+        "is_published": n.is_published,
+        "created_at": n.created_at.isoformat() if n.created_at else None,
+    }
+
+
+def _find_dejavu_font(bold: bool = False) -> Optional[str]:
+    fname = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    candidates = [
+        f"/usr/share/fonts/truetype/dejavu/{fname}",
+        f"/usr/share/fonts/TTF/{fname}",
+        f"/usr/share/fonts/dejavu/{fname}",
+    ]
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def _build_certificate_pdf(cert: Certificate) -> bytes:
+    """Generates an A4 landscape Neo-Swiss Sumvia official PDF certificate with Cyrillic support and QR code."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfgen import canvas as pdf_canvas
+
+    reg_path = _find_dejavu_font(bold=False)
+    bold_path = _find_dejavu_font(bold=True)
+    font_reg = "Helvetica"
+    font_bold = "Helvetica-Bold"
+    if reg_path:
+        if "SNTDV" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("SNTDV", reg_path))
+        font_reg = "SNTDV"
+    if bold_path:
+        if "SNTDVB" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("SNTDVB", bold_path))
+        font_bold = "SNTDVB"
+
+    buf = io.BytesIO()
+    width, height = landscape(A4)  # 841.89 x 595.28 pt
+    c = pdf_canvas.Canvas(buf, pagesize=landscape(A4))
+    c.setTitle(f"Сертифікат СНТ {cert.cert_code}")
+    c.setAuthor("СНТ імені О.А. Киселя НМУ імені О.О. Богомольця")
+
+    # Palette (Exact Sumvia Neo-Swiss)
+    col_paper = colors.HexColor("#f3f3f1")
+    col_stone = colors.HexColor("#d3d3d1")
+    col_ink = colors.HexColor("#0c0c0c")
+    col_muted = colors.HexColor("#5f5f5d")
+    col_red = colors.HexColor("#e3140c")
+
+    # Background & Architectural Frame
+    c.setFillColor(col_stone)
+    c.rect(0, 0, width, height, fill=1, stroke=0)
+
+    margin = 28
+    c.setFillColor(col_paper)
+    c.setStrokeColor(col_ink)
+    c.setLineWidth(2.4)
+    c.roundRect(margin, margin, width - 2 * margin, height - 2 * margin, 16, fill=1, stroke=1)
+
+    # Signal-Red Architectural Left Accent Column
+    c.setFillColor(col_red)
+    c.rect(margin + 18, margin + 22, 10, height - 2 * margin - 44, fill=1, stroke=0)
+
+    # Subtle Decorative Sun + Concentric Ring in Top-Right
+    c.saveState()
+    c.setStrokeColor(colors.HexColor("#e2e2df"))
+    c.setLineWidth(1.2)
+    c.circle(width - 135, height - 110, 86, fill=0, stroke=1)
+    c.setFillColor(col_red)
+    c.circle(width - 135, height - 110, 34, fill=1, stroke=0)
+    c.setFillColor(col_paper)
+    c.setFont(font_bold, 11)
+    c.drawCentredString(width - 135, height - 107, "KYSIL")
+    c.setFont(font_reg, 7.5)
+    c.drawCentredString(width - 135, height - 119, "EST. 1881")
+    c.restoreState()
+
+    x0 = margin + 48
+
+    # Institutional Header
+    c.setFillColor(col_red)
+    c.setFont(font_bold, 9.5)
+    c.drawString(x0, height - 74, "НАЦІОНАЛЬНИЙ МЕДИЧНИЙ УНІВЕРСИТЕТ ІМЕНІ О.О. БОГОМОЛЬЦЯ")
+    c.setFillColor(col_ink)
+    c.setFont(font_bold, 12)
+    c.drawString(x0, height - 92, "СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ")
+
+    # Hairline
+    c.setStrokeColor(colors.HexColor("#cccccc"))
+    c.setLineWidth(0.9)
+    c.line(x0, height - 106, width - 245, height - 106)
+
+    # Main Title
+    c.setFillColor(col_ink)
+    c.setFont(font_bold, 38)
+    c.drawString(x0, height - 160, "СЕРТИФІКАТ")
+
+    c.setFillColor(col_muted)
+    c.setFont(font_reg, 10.5)
+    c.drawString(x0, height - 182, "Цим документом підтверджується наукова участь та досягнення у межах СНТ НМУ:")
+
+    # Helper for multi-line wrapping
+    def draw_wrapped(text_val: str, x: float, y: float, max_w: float, fname: str, fsize: float, leading: float, color_val):
+        c.setFillColor(color_val)
+        c.setFont(fname, fsize)
+        words = (text_val or "").split()
+        lines = []
+        cur = ""
+        for w in words:
+            cand = f"{cur} {w}".strip()
+            if pdfmetrics.stringWidth(cand, fname, fsize) <= max_w:
+                cur = cand
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        for line in lines[:3]:
+            c.drawString(x, y, line)
+            y -= leading
+        return y
+
+    # Holder Name
+    y_after_name = draw_wrapped(cert.holder_name, x0, height - 236, width - 280, font_bold, 25, 32, col_ink)
+
+    # Red Underline under holder name
+    c.setStrokeColor(col_red)
+    c.setLineWidth(2.2)
+    c.line(x0, y_after_name + 14, x0 + 210, y_after_name + 14)
+
+    # Event / Status Description
+    y_after_event = draw_wrapped(cert.event_or_status, x0, y_after_name - 16, width - 295, font_reg, 14.5, 22, colors.HexColor("#2a2a2a"))
+
+    # Credits Pill Badge
+    credits_str = cert.credits_hours or "0.5 ECTS / 15 год."
+    pill_y = max(y_after_event - 26, 172)
+    c.setFillColor(col_ink)
+    pill_w = max(185, pdfmetrics.stringWidth(credits_str, font_bold, 10.5) + 34)
+    c.roundRect(x0, pill_y, pill_w, 28, 14, fill=1, stroke=0)
+    c.setFillColor(col_paper)
+    c.setFont(font_bold, 10.5)
+    c.drawString(x0 + 17, pill_y + 9.5, credits_str)
+
+    # Footer Metadata & Signature Block
+    issue_dt = cert.issued_at.strftime("%d.%m.%Y") if cert.issued_at else datetime.now(timezone.utc).strftime("%d.%m.%Y")
+    c.setStrokeColor(colors.HexColor("#cccccc"))
+    c.setLineWidth(0.9)
+    c.line(x0, 134, width - 230, 134)
+
+    c.setFillColor(col_muted)
+    c.setFont(font_reg, 8.5)
+    c.drawString(x0, 114, "РЕЄСТРАЦІЙНИЙ КОД")
+    c.drawString(x0 + 180, 114, "ДАТА ВИДАЧІ")
+    c.drawString(x0 + 315, 114, "ЗАТВЕРДЖЕНО РАДОЮ СНТ")
+
+    c.setFillColor(col_ink)
+    c.setFont(font_bold, 11.5)
+    c.drawString(x0, 96, cert.cert_code)
+    c.drawString(x0 + 180, 96, issue_dt)
+    c.setFont(font_bold, 10.5)
+    c.drawString(x0 + 315, 96, "Голова Ради СНТ ім. О.А. Киселя")
+    c.setFillColor(col_muted)
+    c.setFont(font_reg, 9)
+    c.drawString(x0 + 315, 81, "Сирватка Р.І. • Київ, НМУ ім. О.О. Богомольця")
+
+    # Embedded High-Res QR Code pointing to Branded Verification Page
+    verify_page_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(cert.cert_code, safe='')}"
+    qr_img = qrcode.make(verify_page_url)
+    qr_buf = io.BytesIO()
+    qr_img.save(qr_buf, format="PNG")
+    qr_buf.seek(0)
+
+    qr_box_x = width - margin - 178
+    qr_box_y = margin + 42
+    c.setFillColor(colors.white)
+    c.setStrokeColor(col_ink)
+    c.setLineWidth(1.2)
+    c.roundRect(qr_box_x, qr_box_y, 142, 166, 12, fill=1, stroke=1)
+    c.drawImage(ImageReader(qr_buf), qr_box_x + 12, qr_box_y + 38, width=118, height=118)
+    c.setFillColor(col_ink)
+    c.setFont(font_bold, 8)
+    c.drawCentredString(qr_box_x + 71, qr_box_y + 22, "СКАНУЙТЕ ДЛЯ ПЕРЕВІРКИ")
+    c.setFillColor(col_muted)
+    c.setFont(font_reg, 7)
+    c.drawCentredString(qr_box_x + 71, qr_box_y + 11, "Офіційний реєстр СНТ НМУ")
+
+    c.showPage()
+    c.save()
+    return buf.getvalue()
+
+
 # ==============================================================================
 # PUBLIC ENDPOINTS (NO LOGIN NEEDED — OPEN FOR ALL VISITORS & APPLICANTS)
 # ==============================================================================
@@ -505,9 +774,15 @@ def health_check():
 
 @app.get("/api/public/catalog")
 def public_live_catalog(db: Session = Depends(get_db)):
-    """Public live directory synced from Admin edits: updates circles, elders & department heads across the entire site."""
+    """Public live directory synced from Admin edits: updates circles, elders, department heads & news across the entire site."""
     circles = db.query(CircleDirectory).order_by(CircleDirectory.id.asc()).all()
     officials = db.query(DirectoryOfficial).order_by(DirectoryOfficial.id.asc()).all()
+    news_rows = (
+        db.query(NewsArticle)
+        .filter(NewsArticle.is_published == True)
+        .order_by(NewsArticle.created_at.desc(), NewsArticle.id.desc())
+        .all()
+    )
     return {
         "circles": [serialize_circle(c) for c in circles],
         "officials": [
@@ -524,7 +799,29 @@ def public_live_catalog(db: Session = Depends(get_db)):
             }
             for o in officials
         ],
+        "news": [serialize_news(n) for n in news_rows],
     }
+
+
+@app.get("/api/public/news")
+def public_live_news(db: Session = Depends(get_db)):
+    rows = (
+        db.query(NewsArticle)
+        .filter(NewsArticle.is_published == True)
+        .order_by(NewsArticle.created_at.desc(), NewsArticle.id.desc())
+        .all()
+    )
+    return {"news": [serialize_news(n) for n in rows]}
+
+
+@app.get("/api/public/media/{file_id}")
+def public_news_cover_media(file_id: int, db: Session = Depends(get_db)):
+    """Serves uploaded news cover photos permanently via fresh cloud storage URLs."""
+    f = db.query(StoredFile).filter(StoredFile.id == file_id, StoredFile.category == "news_cover").first()
+    if not f:
+        raise HTTPException(status_code=404, detail="Зображення не знайдено")
+    fresh = generate_download_url(f.object_key, expires_seconds=3600) if is_storage_configured() else f.public_url
+    return RedirectResponse(url=fresh or f.public_url, status_code=307)
 
 
 @app.post("/api/auth/login")
@@ -603,27 +900,47 @@ async def create_application(payload: ApplicationCreate, db: Session = Depends(g
 
 @app.get("/api/verify/{cert_code}")
 def verify_certificate(cert_code: str, db: Session = Depends(get_db)):
-    cert = db.query(Certificate).filter(Certificate.cert_code == cert_code.upper()).first()
+    code = cert_code.strip().upper()
+    cert = db.query(Certificate).filter(Certificate.cert_code == code).first()
     if not cert:
         raise HTTPException(status_code=404, detail="Сертифікат не знайдено у реєстрі СНТ")
+    api_base = settings.public_base_url.rstrip("/")
     return {
         "valid": True,
         "cert_code": cert.cert_code,
         "holder_name": cert.holder_name,
         "event_or_status": cert.event_or_status,
-        "credits_hours": cert.credits_hours,
+        "credits_hours": cert.credits_hours or "0.5 ECTS / 15 год.",
         "issued_at": cert.issued_at.isoformat() if cert.issued_at else None,
+        "verify_page_url": f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(cert.cert_code, safe='')}",
+        "pdf_url": f"{api_base}/api/verify/{quote(cert.cert_code, safe='')}/pdf",
+        "qr_url": f"{api_base}/api/verify/{quote(cert.cert_code, safe='')}/qr.png",
     }
 
 
 @app.get("/api/verify/{cert_code}/qr.png")
 def certificate_qr_png(cert_code: str):
-    verify_url = f"{settings.public_base_url.rstrip('/')}/api/verify/{cert_code.upper()}"
-    img = qrcode.make(verify_url)
+    code = cert_code.strip().upper()
+    verify_page_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(code, safe='')}"
+    img = qrcode.make(verify_page_url)
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
     return StreamingResponse(buf, media_type="image/png")
+
+
+@app.get("/api/verify/{cert_code}/pdf")
+def certificate_pdf_download(cert_code: str, db: Session = Depends(get_db)):
+    code = cert_code.strip().upper()
+    cert = db.query(Certificate).filter(Certificate.cert_code == code).first()
+    if not cert:
+        raise HTTPException(status_code=404, detail="Сертифікат не знайдено у реєстрі СНТ")
+    pdf_bytes = _build_certificate_pdf(cert)
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="SNT_Certificate_{code}.pdf"'},
+    )
 
 
 # ==============================================================================
@@ -921,8 +1238,14 @@ def get_readable_database_links(
         {
             "key": "certificates",
             "title": "Реєстр виданих сертифікатів",
-            "desc": "Перелік усіх іменних сертифікатів СНТ із кодами та QR-посиланнями",
+            "desc": "Перелік усіх іменних сертифікатів СНТ із кодами, PDF та QR-посиланнями",
             "url": f"{base}/api/views/certificates?token={q}",
+        },
+        {
+            "key": "news",
+            "title": "Стрічка новин порталу СНТ",
+            "desc": "Усі опубліковані новини та анонси з можливістю додавання й видалення",
+            "url": f"{base}/api/views/news?token={q}",
         },
     ]
     if user.role == "admin":
@@ -1446,8 +1769,9 @@ def view_certificates_table(token: str = Query(...), db: Session = Depends(get_d
     rows = []
     for c in certs:
         dt = c.issued_at.strftime("%d.%m.%Y") if c.issued_at else "—"
-        vurl = f"{base}/api/verify/{c.cert_code}"
-        qrurl = f"{vurl}/qr.png"
+        vurl = f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(c.cert_code, safe='')}"
+        pdfurl = f"{base}/api/verify/{quote(c.cert_code, safe='')}/pdf"
+        qrurl = f"{base}/api/verify/{quote(c.cert_code, safe='')}/qr.png"
         rows.append(
             f"<tr>"
             f"<td><code><strong>{html_lib.escape(c.cert_code)}</strong></code></td>"
@@ -1455,7 +1779,7 @@ def view_certificates_table(token: str = Query(...), db: Session = Depends(get_d
             f"<td>{html_lib.escape(c.event_or_status)}</td>"
             f"<td>{html_lib.escape(c.credits_hours or '—')}</td>"
             f"<td>{dt}</td>"
-            f'<td><a class="btn sm" href="{qrurl}" target="_blank">QR ↗</a></td>'
+            f'<td><div class="actions-cell"><a class="btn sm" href="{vurl}" target="_blank">Перевірка ↗</a><a class="btn sm" href="{pdfurl}" target="_blank">PDF ⬇</a><a class="btn sm" href="{qrurl}" target="_blank">QR</a></div></td>'
             f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'certificates\', {c.id}, \'{html_lib.escape(c.cert_code)}\')">🗑️ Видалити</button></div></td>'
             f"</tr>"
         )
@@ -1506,6 +1830,216 @@ def view_delete_certificate(cert_id: int, token: str = Query(...), db: Session =
     db.delete(cert)
     db.commit()
     return {"deleted": cert_id}
+
+
+# ==============================================================================
+# ADMIN NEWS CMS & COVER UPLOAD + READABLE TABLE VIEW
+# ==============================================================================
+@app.get("/api/admin/news")
+def admin_list_news(
+    user: User = Depends(require_roles("curator", "admin")),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(NewsArticle).order_by(NewsArticle.created_at.desc(), NewsArticle.id.desc()).all()
+    return [serialize_news(n) for n in rows]
+
+
+@app.post("/api/admin/news")
+def admin_create_news(
+    payload: NewsUpsert,
+    user: User = Depends(require_roles("curator", "admin")),
+    db: Session = Depends(get_db),
+):
+    slug = (payload.slug or "").strip() or _make_news_slug(payload.title)
+    if db.query(NewsArticle).filter(NewsArticle.slug == slug).first():
+        slug = f"{slug}-{secrets.token_hex(2)}"
+    cat = (payload.category or "conferences").strip()
+    cat_label = (payload.category_label or "").strip() or NEWS_CAT_LABELS.get(cat, "НОВИНИ СНТ")
+    date_lbl = (payload.date_label or "").strip() or _uk_date_now()
+    raw_body = (payload.content_html or "").strip()
+    if raw_body and "<p" not in raw_body and "<ul" not in raw_body and "<h" not in raw_body:
+        raw_body = "".join(f"<p>{html_lib.escape(line.strip())}</p>" for line in raw_body.splitlines() if line.strip())
+    article = NewsArticle(
+        slug=slug,
+        title=payload.title.strip(),
+        category=cat,
+        category_label=cat_label,
+        date_label=date_lbl,
+        image_url=(payload.image_url or "assets/images/snt-hero.jpg").strip(),
+        lead=payload.lead.strip(),
+        content_html=raw_body or f"<p>{html_lib.escape(payload.lead.strip())}</p>",
+        cta_text=(payload.cta_text or "Детальніше про СНТ").strip(),
+        cta_url=(payload.cta_url or "events.html").strip(),
+        is_published=payload.is_published,
+    )
+    db.add(article)
+    db.commit()
+    db.refresh(article)
+    return serialize_news(article)
+
+
+@app.patch("/api/admin/news/{news_id}")
+def admin_update_news(
+    news_id: int,
+    payload: NewsUpsert,
+    user: User = Depends(require_roles("curator", "admin")),
+    db: Session = Depends(get_db),
+):
+    article = db.query(NewsArticle).filter(NewsArticle.id == news_id).first()
+    if not article:
+        raise HTTPException(status_code=404, detail="Новину не знайдено")
+    cat = (payload.category or article.category).strip()
+    article.title = payload.title.strip()
+    article.category = cat
+    article.category_label = (payload.category_label or "").strip() or NEWS_CAT_LABELS.get(cat, article.category_label)
+    if payload.date_label:
+        article.date_label = payload.date_label.strip()
+    if payload.image_url:
+        article.image_url = payload.image_url.strip()
+    article.lead = payload.lead.strip()
+    raw_body = (payload.content_html or "").strip()
+    if raw_body:
+        if "<p" not in raw_body and "<ul" not in raw_body and "<h" not in raw_body:
+            raw_body = "".join(f"<p>{html_lib.escape(line.strip())}</p>" for line in raw_body.splitlines() if line.strip())
+        article.content_html = raw_body
+    article.cta_text = (payload.cta_text or article.cta_text or "Детальніше").strip()
+    article.cta_url = (payload.cta_url or article.cta_url or "events.html").strip()
+    article.is_published = payload.is_published
+    db.commit()
+    db.refresh(article)
+    return serialize_news(article)
+
+
+@app.delete("/api/admin/news/{news_id}")
+def admin_delete_news(
+    news_id: int,
+    user: User = Depends(require_roles("curator", "admin")),
+    db: Session = Depends(get_db),
+):
+    article = db.query(NewsArticle).filter(NewsArticle.id == news_id).first()
+    if not article:
+        raise HTTPException(status_code=404, detail="Новину не знайдено")
+    db.delete(article)
+    db.commit()
+    return {"deleted": news_id}
+
+
+@app.post("/api/admin/news/upload-cover")
+async def admin_upload_news_cover(
+    file: UploadFile = File(...),
+    user: User = Depends(require_roles("curator", "admin")),
+    db: Session = Depends(get_db),
+):
+    if not is_storage_configured():
+        raise HTTPException(status_code=503, detail="Хмарне сховище ще не налаштоване на сервері")
+    data = await file.read()
+    if len(data) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Зображення перевищує ліміт 10 МБ")
+    ctype = file.content_type or "image/jpeg"
+    if not ctype.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Дозволено завантажувати лише фото (JPG, PNG, WEBP)")
+    object_key, public_url = upload_bytes_to_cloud(
+        data=data,
+        original_filename=file.filename or "cover.jpg",
+        category="news_cover",
+        content_type=ctype,
+    )
+    record = StoredFile(
+        category="news_cover",
+        original_filename=file.filename or "cover.jpg",
+        object_key=object_key,
+        public_url=public_url,
+        content_type=ctype,
+        size_bytes=len(data),
+        uploaded_by=user.full_name,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    base = settings.public_base_url.rstrip("/")
+    return {
+        "file_id": record.id,
+        "image_url": f"{base}/api/public/media/{record.id}",
+        "filename": record.original_filename,
+    }
+
+
+@app.get("/api/views/news", response_class=HTMLResponse)
+def view_news_table(token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    rows_db = db.query(NewsArticle).order_by(NewsArticle.created_at.desc(), NewsArticle.id.desc()).all()
+    rows = []
+    for n in rows_db:
+        art_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/news-article.html?id={quote(n.slug, safe='')}"
+        status_b = '<span class="pill green">Опубліковано</span>' if n.is_published else '<span class="pill yellow">Чернетка</span>'
+        rows.append(
+            f"<tr>"
+            f"<td><strong>{html_lib.escape(n.title)}</strong><br><small style='color:#5f5f5d'>{html_lib.escape(n.lead[:120])}</small></td>"
+            f"<td><span class='pill'>{html_lib.escape(n.category_label)}</span></td>"
+            f"<td>{html_lib.escape(n.date_label)}</td>"
+            f"<td>{status_b}</td>"
+            f'<td><a class="btn sm" href="{art_url}" target="_blank">Відкрити ↗</a></td>'
+            f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'news\', {n.id}, \'{html_lib.escape(n.title[:40])}\')">🗑️ Видалити</button></div></td>'
+            f"</tr>"
+        )
+    cat_opts = "".join(f'<option value="{k}">{v}</option>' for k, v in NEWS_CAT_LABELS.items())
+    add_form = f"""
+    <div id="add-panel" class="add-panel no-print">
+      <form onsubmit="submitAddForm(event, 'news')">
+        <div class="add-grid">
+          <div class="add-field"><label>Заголовок новини *</label><input name="title" required placeholder="Анонс засідання або конференції..."></div>
+          <div class="add-field"><label>Рубрика</label><select name="category">{cat_opts}</select></div>
+          <div class="add-field"><label>Короткий опис (лід) *</label><input name="lead" required placeholder="1–2 речення для картки новини..."></div>
+          <div class="add-field"><label>Обкладинка (URL або assets/images/snt-hero.jpg)</label><input name="image_url" value="assets/images/snt-hero.jpg"></div>
+        </div>
+        <button type="submit" class="btn primary">Опублікувати новину на сайті</button>
+      </form>
+    </div>"""
+    return _render_readable_table_html(
+        "Стрічка новин порталу СНТ",
+        "Усі новини та оголошення, що відображаються на головній та сторінці новин",
+        ["Заголовок та анонс", "Рубрика", "Дата", "Статус", "Перегляд", "Дії"],
+        "".join(rows),
+        len(rows_db),
+        add_form_html=add_form,
+        token=token,
+    )
+
+
+@app.post("/api/views/news")
+async def view_add_news(request: Request, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    data = await request.json()
+    title = (data.get("title") or "").strip()
+    lead = (data.get("lead") or "").strip()
+    if not title or not lead:
+        raise HTTPException(status_code=400, detail="Вкажіть заголовок і короткий опис")
+    cat = (data.get("category") or "conferences").strip()
+    art = NewsArticle(
+        slug=_make_news_slug(title),
+        title=title,
+        category=cat,
+        category_label=NEWS_CAT_LABELS.get(cat, "НОВИНИ СНТ"),
+        date_label=_uk_date_now(),
+        image_url=(data.get("image_url") or "assets/images/snt-hero.jpg").strip(),
+        lead=lead,
+        content_html=f"<p>{html_lib.escape(lead)}</p>",
+        is_published=True,
+    )
+    db.add(art)
+    db.commit()
+    return {"id": art.id, "slug": art.slug}
+
+
+@app.delete("/api/views/news/{news_id}")
+def view_delete_news(news_id: int, token: str = Query(...), db: Session = Depends(get_db)):
+    verify_view_token(token, db, allowed_roles=("curator", "admin"))
+    art = db.query(NewsArticle).filter(NewsArticle.id == news_id).first()
+    if not art:
+        raise HTTPException(status_code=404, detail="Новину не знайдено")
+    db.delete(art)
+    db.commit()
+    return {"deleted": news_id}
 
 
 # ==============================================================================
@@ -1930,11 +2464,14 @@ def issue_certificate(
     )
     db.add(cert)
     db.commit()
-    verify_url = f"{settings.public_base_url.rstrip('/')}/api/verify/{cert_code}"
+    api_base = settings.public_base_url.rstrip("/")
+    verify_page_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(cert_code, safe='')}"
     return {
         "cert_code": cert_code,
-        "verify_url": verify_url,
-        "qr_url": f"{verify_url}/qr.png",
+        "verify_url": verify_page_url,
+        "verify_page_url": verify_page_url,
+        "pdf_url": f"{api_base}/api/verify/{quote(cert_code, safe='')}/pdf",
+        "qr_url": f"{api_base}/api/verify/{quote(cert_code, safe='')}/qr.png",
     }
 
 

@@ -883,17 +883,14 @@ a { color: inherit; }
 }
 
 .btn-hero-main::after {
-  content: '↗';
+  content: '';
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--bg-ink);
-  color: var(--text-on-dark);
-  display: inline-grid;
-  place-items: center;
-  font-size: 1rem;
+  background: var(--bg-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3f3f1' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='7' y1='17' x2='17' y2='7'/%3E%3Cpolyline points='7 7 17 7 17 17'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  display: inline-block;
   flex-shrink: 0;
-  transition: transform var(--transition-fast);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms ease;
 }
 
 .btn-hero-main:hover {
@@ -902,7 +899,7 @@ a { color: inherit; }
 }
 
 .btn-hero-main:hover::after {
-  transform: translate(2px, -2px);
+  transform: translate(2px, -2px) scale(1.06);
 }
 
 /* Sumvia Secondary Ink Pill CTA with Red Circular Arrow Badge */
@@ -928,17 +925,14 @@ a { color: inherit; }
 }
 
 .btn-hero-secondary::after {
-  content: '→';
+  content: '';
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--accent-red);
-  color: var(--text-on-dark);
-  display: inline-grid;
-  place-items: center;
-  font-size: 1rem;
+  background: var(--accent-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3f3f1' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3Cpolyline points='12 5 19 12 12 19'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  display: inline-block;
   flex-shrink: 0;
-  transition: transform var(--transition-fast);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms ease;
 }
 
 .btn-hero-secondary:hover {
@@ -946,7 +940,7 @@ a { color: inherit; }
 }
 
 .btn-hero-secondary:hover::after {
-  transform: translateX(3px);
+  transform: translateX(3px) scale(1.06);
 }
 
 /* Sumvia High-Contrast Dark Showcase Card in Hero */
@@ -1100,10 +1094,20 @@ a { color: inherit; }
   border: 1px solid var(--border-highlight);
   background: var(--bg-card);
   color: var(--bg-ink);
-  font-size: 1.25rem;
-  line-height: 1;
+  display: inline-grid;
+  place-items: center;
   cursor: pointer;
   transition: all var(--transition-fast);
+}
+
+.slider-arrow-btn svg,
+.sv-ticker-pause svg,
+.dialog-close-btn svg,
+.mobile-sub-toggle svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .slider-arrow-btn:hover {
@@ -1675,15 +1679,28 @@ a { color: inherit; }
 }
 
 .gmka-arrow {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid var(--border-highlight);
   display: inline-grid;
   place-items: center;
-  font-size: 0.85rem;
   color: var(--accent-red);
-  transition: all var(--transition-fast);
+  position: relative;
+  font-size: 0;
+  line-height: 0;
+  flex-shrink: 0;
+  transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gmka-arrow::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3Cpolyline points='12 5 19 12 12 19'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3Cpolyline points='12 5 19 12 12 19'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .section-ink .gmka-arrow {
@@ -1694,6 +1711,10 @@ a { color: inherit; }
   background: var(--accent-red);
   border-color: var(--accent-red);
   color: var(--text-on-dark);
+}
+
+.union-nav-card:hover .gmka-arrow::before {
+  transform: translateX(2px);
 }
 
 /* Circles Directory Toolbar & Cards */
@@ -2211,14 +2232,40 @@ a { color: inherit; }
 .imrad-header:hover { color: var(--accent-red); }
 
 .imrad-body {
-  display: none;
-  padding: 0 0.5rem 1.35rem;
+  display: block;
+  max-height: 0;
+  opacity: 0;
+  padding: 0 0.5rem;
   color: var(--text-secondary);
   font-size: 0.94rem;
   line-height: 1.65;
+  overflow: hidden;
+  transition: max-height 440ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease, padding 320ms ease;
 }
 
-.imrad-item.open .imrad-body { display: block; }
+.imrad-item.open .imrad-body {
+  max-height: 1000px;
+  opacity: 1;
+  padding: 0 0.5rem 1.35rem;
+}
+
+.imrad-header .sv-imrad-chevron {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-highlight);
+  display: inline-grid;
+  place-items: center;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.imrad-item.open .imrad-header .sv-imrad-chevron {
+  background: var(--bg-ink);
+  border-color: var(--bg-ink);
+  color: var(--text-on-dark);
+  transform: rotate(180deg);
+}
 
 .calc-result-box {
   background: var(--bg-ink);
@@ -2808,68 +2855,170 @@ dialog.snt-dialog::backdrop { background: rgba(12, 12, 12, 0.62); backdrop-filte
   white-space: nowrap;
 }
 
-/* Mobile Navigation Drawer */
-.mobile-nav-drawer { position: fixed; inset: 0; z-index: 1000; display: none; justify-content: flex-end; }
-.mobile-nav-drawer.active { display: flex; }
-.mobile-drawer-backdrop { position: absolute; inset: 0; background: rgba(12, 12, 12, 0.65); backdrop-filter: blur(6px); }
+/* Mobile Navigation Drawer (Smooth Heavy Slide-In + SVG Chevron Accordions) */
+.mobile-nav-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 420ms;
+}
+
+.mobile-nav-drawer.active {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.mobile-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 12, 12, 0.68);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+
+.mobile-nav-drawer.active .mobile-drawer-backdrop {
+  opacity: 1;
+}
 
 .mobile-drawer-panel {
   position: relative;
-  width: min(90%, 380px);
+  width: min(92%, 390px);
   height: 100%;
   background: var(--bg-card);
   border-left: 2px solid var(--bg-ink);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+  transform: translateX(104%);
+  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.mobile-nav-drawer.active .mobile-drawer-panel {
+  transform: translateX(0);
 }
 
 .mobile-drawer-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.65rem;
   padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .mobile-nav-list { list-style: none; display: flex; flex-direction: column; gap: 0.25rem; }
-.mobile-nav-row { display: flex; align-items: center; justify-content: space-between; }
+
+.mobile-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
 
 .mobile-nav-link {
   flex: 1;
-  padding: 0.65rem 0.75rem;
-  border-radius: 10px;
+  padding: 0.68rem 0.78rem;
+  border-radius: 12px;
   color: var(--bg-ink);
   font-weight: 700;
   font-size: 0.94rem;
   text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.mobile-nav-link:hover { background: var(--bg-page); }
+.mobile-nav-link:hover,
+.mobile-nav-link[aria-current="page"] {
+  background: var(--bg-page);
+}
+
+.mobile-nav-link[aria-current="page"] {
+  color: var(--accent-red);
+}
 
 .mobile-sub-toggle {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--border-highlight);
-  background: transparent;
+  background: #ffffff;
   color: var(--bg-ink);
   cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
 }
 
-.mobile-sublist { display: none; list-style: none; padding: 0.25rem 0 0.5rem 1rem; }
-.mobile-nav-group.open .mobile-sublist { display: flex; flex-direction: column; gap: 0.25rem; }
+.mobile-sub-toggle:hover {
+  border-color: var(--bg-ink);
+  background: var(--bg-page);
+}
+
+.mobile-sub-toggle svg {
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mobile-nav-group.open .mobile-sub-toggle {
+  background: var(--bg-ink);
+  border-color: var(--bg-ink);
+  color: var(--text-on-dark);
+}
+
+.mobile-nav-group.open .mobile-sub-toggle svg {
+  transform: rotate(180deg);
+}
+
+.mobile-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  list-style: none;
+  padding: 0 0 0 0.85rem;
+  margin-left: 0.4rem;
+  border-left: 2px solid rgba(12, 12, 12, 0.14);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 260ms ease,
+    padding 300ms ease,
+    margin 300ms ease;
+}
+
+.mobile-nav-group.open .mobile-sublist {
+  max-height: 540px;
+  opacity: 1;
+  padding: 0.3rem 0 0.55rem 0.85rem;
+  margin-top: 0.15rem;
+  margin-bottom: 0.35rem;
+  border-left-color: var(--accent-red);
+}
 
 .mobile-sublist a {
   display: block;
-  padding: 0.45rem 0.65rem;
-  border-radius: 8px;
+  padding: 0.48rem 0.7rem;
+  border-radius: 9px;
   font-size: 0.85rem;
+  font-weight: 500;
   color: var(--text-secondary);
   text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .mobile-sublist a:hover { color: var(--accent-red); background: var(--bg-page); }
@@ -2880,7 +3029,75 @@ dialog.snt-dialog::backdrop { background: rgba(12, 12, 12, 0.62); backdrop-filte
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.65rem;
+}
+
+.mobile-drawer-actions .btn-hero-main,
+.mobile-drawer-actions .btn-hero-secondary {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0.42rem 0.45rem 0.42rem 1.25rem;
+}
+
+.mobile-drawer-actions .btn-primary-pill {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+}
+
+/* Sumvia UA / EN Language Switcher Pill */
+.sv-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: rgba(243, 243, 241, 0.08);
+  border: 1px solid var(--border-on-dark);
+  flex-shrink: 0;
+}
+
+.sv-lang-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-on-dark-muted);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sv-lang-btn:hover {
+  color: var(--text-on-dark);
+}
+
+.sv-lang-btn.active {
+  background: var(--accent-red);
+  color: var(--text-on-dark);
+}
+
+.mobile-drawer-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.mobile-drawer-lang .sv-lang-switch {
+  background: var(--bg-ink);
+  border-color: var(--bg-ink);
 }
 
 /* Toast Notification */

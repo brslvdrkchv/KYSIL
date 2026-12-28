@@ -165,6 +165,25 @@ class CircleDirectory(Base):
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
+class NewsArticle(Base):
+    __tablename__ = "news_articles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(140), unique=True, index=True, nullable=False)
+    title = Column(String(320), nullable=False)
+    category = Column(String(64), default="conferences", index=True, nullable=False)
+    category_label = Column(String(96), default="НОВИНИ СНТ", nullable=False)
+    date_label = Column(String(64), nullable=False)
+    image_url = Column(String(512), default="assets/images/snt-hero.jpg", nullable=False)
+    lead = Column(Text, nullable=False)
+    content_html = Column(Text, nullable=False)
+    cta_text = Column(String(160), default="Детальніше про СНТ", nullable=True)
+    cta_url = Column(String(255), default="events.html", nullable=True)
+    is_published = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     # Safe idempotent column migrations for already-created Neon tables

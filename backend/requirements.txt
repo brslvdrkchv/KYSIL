@@ -9,5 +9,6 @@ PyJWT==2.10.1
 boto3==1.36.2
 openpyxl==3.1.5
 qrcode[pil]==8.0
+reportlab==4.2.5
 aiogram==3.17.0
 httpx==0.28.1

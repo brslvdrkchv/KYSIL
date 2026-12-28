@@ -6,16 +6,26 @@
   <title>Особистий кабінет дослідника, старости та Ради СНТ | СНТ НМУ</title>
   <meta name="description" content="Чотирирівневий цифровий дашборд СНТ імені О.А. Киселя: швидкий вхід через Telegram або Google, трекер студента, кабінет старости СНГ, куратора Спілки та Ради СНТ.">
   <meta name="theme-color" content="#0c0c0c">
+  <link rel="canonical" href="https://brslvdrkchv.github.io/KYSIL/cabinet.html">
 
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="СНТ імені О.А. Киселя НМУ">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:url" content="https://brslvdrkchv.github.io/KYSIL/cabinet.html">
   <meta property="og:title" content="Особистий кабінет дослідника, старости та Ради СНТ | СНТ НМУ">
   <meta property="og:description" content="Чотирирівневий цифровий дашборд СНТ імені О.А. Киселя: швидкий вхід через Telegram або Google, трекер студента, кабінет старости СНГ, куратора Спілки та Ради СНТ.">
-  <meta property="og:image" content="./assets/images/snt-hero.jpg">
+  <meta property="og:image" content="https://brslvdrkchv.github.io/KYSIL/assets/images/snt-hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Особистий кабінет дослідника, старости та Ради СНТ | СНТ НМУ">
+  <meta name="twitter:description" content="Чотирирівневий цифровий дашборд СНТ імені О.А. Киселя: швидкий вхід через Telegram або Google, трекер студента, кабінет старости СНГ, куратора Спілки та Ради СНТ.">
+  <meta name="twitter:image" content="https://brslvdrkchv.github.io/KYSIL/assets/images/snt-hero.jpg">
 
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./assets/images/nmu-favicon.png">
+  <link rel="apple-touch-icon" href="./assets/images/nmu-favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="./assets/css/style.css?v=7">
+  <link rel="stylesheet" href="./assets/css/style.css?v=8">
   <style id="sv-critical-preloader">
     .sv-preloader{position:fixed;inset:0;z-index:10000;pointer-events:auto;overflow:hidden;background:#0c0c0c;color:#f3f3f1;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}
     .sv-preloader.sv-preloader--done{pointer-events:none;background:transparent;}
@@ -96,6 +106,12 @@
           <li><a href="journal.html">Журнал «УНММЖ»</a></li>
           <li><a href="documents.html">Документи (PDF)</a></li>
           <li><a href="https://t.me/sntnmu" target="_blank" rel="noopener">Telegram @sntnmu ↗</a></li>
+          <li>
+            <div class="sv-lang-switch" role="group" aria-label="Вибір мови">
+              <button type="button" class="sv-lang-btn active" data-lang="uk" aria-pressed="true">UA</button>
+              <button type="button" class="sv-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+          </li>
         </ul>
       </div>
     </div>
@@ -302,7 +318,15 @@
             <span class="brand-sub" style="display: block;">НМУ ІМ. О.О. БОГОМОЛЬЦЯ</span>
           </div>
         </a>
-        <button type="button" id="mobile-drawer-close" class="dialog-close-btn" aria-label="Закрити меню">✕</button>
+        <button type="button" id="mobile-drawer-close" class="dialog-close-btn" aria-label="Закрити меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <div class="mobile-drawer-lang">
+        <span>Мова інтерфейсу</span>
+        <div class="sv-lang-switch" role="group" aria-label="Вибір мови">
+          <button type="button" class="sv-lang-btn active" data-lang="uk" aria-pressed="true">UA</button>
+          <button type="button" class="sv-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
 
       <ul class="mobile-nav-list">
@@ -315,7 +339,7 @@
         <li class="mobile-nav-group">
           <div class="mobile-nav-row">
             <a href="about.html" class="mobile-nav-link">01. Про СНТ</a>
-            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи Про СНТ">▾</button>
+            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи Про СНТ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
           </div>
           <ul class="mobile-sublist">
             <li><a href="about.html">1.1 Візія, місія та історія</a></li>
@@ -329,7 +353,7 @@
         <li class="mobile-nav-group">
           <div class="mobile-nav-row">
             <a href="circles.html" class="mobile-nav-link">02. Спілки та СНГ (73+)</a>
-            <button type="button" class="mobile-sub-toggle" aria-label="Список 8 спілок">▾</button>
+            <button type="button" class="mobile-sub-toggle" aria-label="Список 8 спілок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
           </div>
           <ul class="mobile-sublist">
             <li><a href="circles.html">Усі 73+ кафедри (Каталог)</a></li>
@@ -347,7 +371,7 @@
         <li class="mobile-nav-group">
           <div class="mobile-nav-row">
             <a href="hub.html" class="mobile-nav-link">03. Науковий хаб</a>
-            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи Наукового хабу">▾</button>
+            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи Наукового хабу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
           </div>
           <ul class="mobile-sublist">
             <li><a href="hub.html">3.1 Наукометрія (Scopus / WoS)</a></li>
@@ -361,7 +385,7 @@
         <li class="mobile-nav-group">
           <div class="mobile-nav-row">
             <a href="events.html" class="mobile-nav-link">04. Конференції та події</a>
-            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи подій">▾</button>
+            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи подій"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
           </div>
           <ul class="mobile-sublist">
             <li><a href="events.html">Календар, AYMSConf & Мобільність</a></li>
@@ -377,12 +401,18 @@
       </ul>
 
       <div class="mobile-drawer-actions">
-        <a href="cabinet.html" class="btn-hero-secondary" style="width: 100%;">Особистий кабінет (4 ролі)</a>
-        <a href="join.html?mode=active" class="btn-hero-main" style="width: 100%;">Реєстрація в Актив СНТ →</a>
-        <a href="join.html?mode=circle" class="btn-primary-pill" style="width: 100%; padding: 0.85rem;">Запис у Гурток (СНГ) →</a>
+        <a href="cabinet.html" class="btn-hero-secondary">Особистий кабінет СНТ</a>
+        <a href="join.html?mode=active" class="btn-hero-main">Реєстрація в Актив СНТ</a>
+        <a href="join.html?mode=circle" class="btn-primary-pill">Запис у Гурток (СНГ)</a>
       </div>
     </div>
   </div>
+
+
+
+
+
+
 
   <main id="main-content">
 
@@ -461,6 +491,7 @@
         <div id="admin-role-switcher" class="role-switcher-bar" style="display: none;">
           <button type="button" class="role-switch-btn" data-role="admin">Панель Ради СНТ та акаунти</button>
           <button type="button" class="role-switch-btn" data-role="directory">📒 Гуртки, старости та керівництво</button>
+          <button type="button" class="role-switch-btn" data-role="news">📰 Новини порталу</button>
           <button type="button" class="role-switch-btn" data-role="curator">Звіти кафедр (Куратор)</button>
           <button type="button" class="role-switch-btn" data-role="elder">Кабінет старости гуртка</button>
           <button type="button" class="role-switch-btn" data-role="student">Мій профіль і пароль</button>
@@ -703,7 +734,11 @@
                     <input type="text" id="cert-event" class="form-input" placeholder="AYMSConf 2026 — Доповідач секції хірургії" required>
                   </div>
                 </div>
-                <button type="submit" class="btn-primary-pill">Випустити сертифікат</button>
+                <div class="form-group" style="max-width: 340px;">
+                  <label class="form-label" for="cert-credits">Кредити та години</label>
+                  <input type="text" id="cert-credits" class="form-input" value="0.5 ECTS / 15 год.">
+                </div>
+                <button type="submit" class="btn-primary-pill">Випустити сертифікат і PDF</button>
               </form>
               <div id="issued-cert-result" style="margin-top: 0.85rem;"></div>
             </div>
@@ -763,6 +798,23 @@
               <div id="admin-officials-list" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
             </div>
           </div>
+
+          <!-- ОКРЕМА ПАНЕЛЬ-CMS: ПУБЛІКАЦІЯ ТА РЕДАГУВАННЯ НОВИН ПОРТАЛУ -->
+          <div id="dash-view-news" class="role-view">
+            <div class="dash-header-row">
+              <div>
+                <span class="badge-label gold">ПРЕС-СЛУЖБА ТА МЕДІАВІДДІЛ СНТ</span>
+                <h2 class="dash-section-title" style="margin-top: 0.3rem;">Керування новинами та анонсами сайту</h2>
+                <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 0.25rem;">Додавайте, редагуйте та видаляйте новини з фото-обкладинками — зміни автоматично з’являються на головній та в архіві новин.</p>
+              </div>
+              <button type="button" class="btn-primary-pill" onclick="openNewsEditor(null)">+ Опублікувати новину</button>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+              <input type="search" id="admin-news-search" class="form-input" placeholder="Пошук новини за заголовком або рубрикою..." oninput="renderAdminNewsList()" style="flex: 1; min-width: 240px;">
+            </div>
+            <div id="admin-news-list" style="display: flex; flex-direction: column; gap: 0.7rem;"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -772,7 +824,7 @@
   <dialog id="dir-edit-dialog" class="snt-dialog wide" aria-labelledby="dir-edit-title">
     <div class="dialog-header">
       <h3 id="dir-edit-title" class="font-druk" style="font-size: 1.1rem;">Редагування запису</h3>
-      <button type="button" class="dialog-close-btn" onclick="document.getElementById('dir-edit-dialog').close()" aria-label="Закрити">✕</button>
+      <button type="button" class="dialog-close-btn" onclick="document.getElementById('dir-edit-dialog').close()" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
     <div id="dir-edit-body"></div>
   </dialog>
@@ -781,7 +833,7 @@
   <dialog id="qr-login-dialog" class="snt-dialog" aria-labelledby="qr-dialog-title">
     <div class="dialog-header">
       <h3 id="qr-dialog-title" class="font-druk" style="font-size: 1.05rem;">QR-код для швидкого входу</h3>
-      <button type="button" class="dialog-close-btn" onclick="document.getElementById('qr-login-dialog').close()" aria-label="Закрити">✕</button>
+      <button type="button" class="dialog-close-btn" onclick="document.getElementById('qr-login-dialog').close()" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
     <div id="qr-dialog-body" style="text-align: center;"></div>
   </dialog>
@@ -847,6 +899,7 @@
             <li><a href="https://www.youtube.com/@sntnmuofficial" target="_blank" rel="noopener">YouTube-канал СНТ НМУ ↗</a></li>
             <li><a href="join.html?mode=active">Вступ до Активу відділів СНТ</a></li>
             <li><a href="join.html?mode=circle">Запис у науковий гурток СНГ</a></li>
+            <li><a href="verify.html">Перевірка QR-сертифікатів</a></li>
             <li><a href="cabinet.html">Особистий кабінет дослідника</a></li>
           </ul>
         </div>
@@ -874,7 +927,7 @@
         <span class="badge-label">ПОШУК ПО ВСЬОМУ ПОРТАЛУ</span>
         <h2 id="dialog-search-title" class="font-druk" style="font-size: 1.15rem; margin-top: 0.4rem;">РОЗУМНИЙ НАВІГАТОР СНТ</h2>
       </div>
-      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити пошук">✕</button>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити пошук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
     <input type="search" id="global-search-input" class="form-input" placeholder="Введіть назву кафедри, клінічну базу, прізвище керівника, Scopus, IMRAD, AYMSConf..." autofocus>
     <div id="global-search-results" class="global-search-results"></div>
@@ -889,7 +942,7 @@
         <span class="badge-label gold">МАРШРУТ А • ОРГАНІЗАЦІЙНИЙ АКТИВ СНТ</span>
         <h2 id="dialog-active-title" class="font-druk" style="font-size: 1.15rem; margin-top: 0.4rem;">РЕЄСТРАЦІЯ В АКТИВ ВІДДІЛУ СНТ</h2>
       </div>
-      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити">✕</button>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
 
     <form id="modal-active-form">
@@ -941,7 +994,7 @@
         <span class="badge-label">МАРШРУТ Б • НАУКОВІ ГУРТКИ КАФЕДР (СНГ)</span>
         <h2 id="dialog-circle-title" class="font-druk" style="font-size: 1.15rem; margin-top: 0.4rem;">ЗАПИС У СТУДЕНТСЬКИЙ НАУКОВИЙ ГУРТОК</h2>
       </div>
-      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити">✕</button>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
 
     <form id="modal-circle-form">
@@ -993,7 +1046,7 @@
         <span class="badge-label emerald">СТУДЕНТСЬКА НАУКА & БІЗНЕС</span>
         <h2 id="dialog-partner-title" class="font-druk" style="font-size: 1.15rem; margin-top: 0.4rem;">ПАКЕТ «СТАТИ ПАРТНЕРОМ СНТ НМУ»</h2>
       </div>
-      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити">✕</button>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
     </div>
 
     <form id="partner-inquiry-form">
@@ -1028,6 +1081,7 @@
 
   <script src="./assets/js/circles-data.js"></script>
   <script src="./assets/js/site-data.js"></script>
-  <script src="./assets/js/main.js?v=7"></script>
+  <script src="./assets/js/i18n.js?v=8"></script>
+  <script src="./assets/js/main.js?v=8"></script>
 </body>
 </html>
