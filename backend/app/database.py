@@ -107,6 +107,8 @@ class Certificate(Base):
     holder_name = Column(String(255), nullable=False)
     event_or_status = Column(String(255), nullable=False)
     credits_hours = Column(String(64), nullable=True)
+    template_key = Column(String(64), default="standard", nullable=False)
+    bg_asset_id = Column(Integer, nullable=True)
     file_url = Column(String(512), nullable=True)
     issued_at = Column(DateTime(timezone=True), default=utcnow)
 
@@ -195,6 +197,8 @@ def init_db() -> None:
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS notes TEXT",
         "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username ON users (username)",
         "ALTER TABLE stored_files ADD COLUMN IF NOT EXISTS uploaded_by VARCHAR(128)",
+        "ALTER TABLE certificates ADD COLUMN IF NOT EXISTS template_key VARCHAR(64) NOT NULL DEFAULT 'standard'",
+        "ALTER TABLE certificates ADD COLUMN IF NOT EXISTS bg_asset_id INTEGER",
     ]
     with engine.begin() as conn:
         for sql in migrations:

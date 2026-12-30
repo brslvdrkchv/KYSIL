@@ -254,7 +254,7 @@ function initGlobalSearch() {
 
     if (typeof SNT_CIRCLES !== 'undefined') {
       SNT_CIRCLES.forEach((c) => {
-        const hay = `${c.name} ${c.unionName} ${c.base} ${c.head} ${c.supervisor} ${c.elder} ${c.description}`.toLowerCase();
+        const hay = `${c.name} ${c.unionName} ${c.head} ${c.supervisor} ${c.elder}`.toLowerCase();
         if (q && hay.includes(q)) {
           hits.push({
             tag: `Гурток • ${c.unionName}`,
@@ -491,7 +491,7 @@ function initCirclesCatalog() {
         (lvl === 'clinical' && c.level.includes('4–6'));
       const qOk =
         !q ||
-        `${c.name} ${c.unionName} ${c.base} ${c.head} ${c.supervisor} ${c.elder} ${c.description}`
+        `${c.name} ${c.unionName} ${c.head} ${c.supervisor} ${c.elder}`
           .toLowerCase()
           .includes(q);
       return uOk && tOk && lOk && qOk;
@@ -519,10 +519,10 @@ function initCirclesCatalog() {
           <h3 class="circle-title" style="margin: 0.7rem 0 0.45rem;">
             <a href="${detailHref}">${c.name}</a>
           </h3>
-          <div class="circle-base-text">📍 ${c.base}</div>
           <div class="circle-people-box" style="margin: 0.75rem 0;">
+            <div><strong style="color: var(--text-primary);">Завідувач кафедри:</strong> ${c.head || '—'}</div>
+            <div><strong style="color: var(--text-primary);">Науковий керівник:</strong> ${c.supervisor || '—'}</div>
             <div><strong style="color: var(--text-primary);">Староста СНГ:</strong> ${c.elder}</div>
-            <div><strong style="color: var(--text-primary);">Науковий керівник:</strong> ${c.supervisor}</div>
           </div>
           <p class="circle-desc">${c.description}</p>
         </div>
@@ -531,7 +531,7 @@ function initCirclesCatalog() {
             Детальніше про гурток →
           </a>
           <button type="button" class="btn-circle-quick" onclick="openCircleJoinModal('${c.id}')">
-            Швидкий запис
+            Запис у СНГ
           </button>
         </div>
       </article>
@@ -601,15 +601,13 @@ function initSingleCirclePage() {
     </div>
 
     <div class="circle-blocks-grid">
-      <!-- БЛОК 1: Паспорт гуртка та контактні особи -->
+      <!-- Паспорт гуртка та контактні особи -->
       <div class="circle-block-card">
-        <span class="badge-label">БЛОК 1 • ПАСПОРТ ГУРТКА ТА КОНТАКТИ</span>
-        <h2 class="font-druk" style="font-size: 1.08rem;">КЕРІВНИЦТВО ТА ЛОКАЦІЯ КАФЕДРИ</h2>
+        <h2 class="font-druk" style="font-size: 1.08rem;">КЕРІВНИЦТВО ТА КОНТАКТИ КАФЕДРИ</h2>
         <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.92rem; color: var(--text-secondary);">
-          <div><strong style="color: var(--text-primary);">Клінічна / навчальна база:</strong><br>${circle.base}</div>
-          <div><strong style="color: var(--text-primary);">Завідувач кафедри:</strong><br>${circle.head}</div>
-          <div><strong style="color: var(--text-primary);">Науковий керівник СНГ:</strong><br>${circle.supervisor}</div>
-          <div><strong style="color: var(--text-primary);">Чинний староста гуртка:</strong><br><span style="color: var(--accent-blue); font-weight: 700;">${circle.elder}</span> (Заступник старости — координатор ЦНКК 1–3 курсів)</div>
+          <div><strong style="color: var(--text-primary);">Завідувач кафедри:</strong><br>${circle.head || '—'}</div>
+          <div><strong style="color: var(--text-primary);">Науковий керівник СНГ:</strong><br>${circle.supervisor || '—'}</div>
+          <div><strong style="color: var(--text-primary);">Чинний староста гуртка:</strong><br><span style="color: var(--accent-blue); font-weight: 700;">${circle.elder}</span></div>
         </div>
         <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.5rem;">
           <a href="${circle.elderTelegram || 'https://t.me/GurtkyNMU'}" target="_blank" rel="noopener" class="btn-doc-download">
@@ -621,12 +619,11 @@ function initSingleCirclePage() {
         </div>
       </div>
 
-      <!-- БЛОК 2: Календарний план засідань на семестр -->
+      <!-- Календарний план засідань на семестр -->
       <div class="circle-block-card">
-        <span class="badge-label">БЛОК 2 • КАЛЕНДАРНИЙ ПЛАН СЕМЕСТРУ</span>
         <h2 class="font-druk" style="font-size: 1.08rem;">ГРАФІК ТА МЕТОДОЛОГІЧНІ ЗАСІДАННЯ</h2>
         <p style="font-size: 0.9rem; color: var(--text-secondary);">
-          <strong style="color: var(--text-primary);">Регулярність та формат:</strong> ${circle.schedule} (очно на клінічній базі / гібридний Zoom-формат для теоретичних розборів).
+          <strong style="color: var(--text-primary);">Регулярність та формат:</strong> ${circle.schedule} (очний або змішаний формат).
         </p>
         <div style="display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.85rem;">
           <div style="padding: 0.7rem 0.9rem; background: var(--accent-blue-soft); border-left: 3px solid var(--accent-blue); border-radius: 6px;">
@@ -636,12 +633,12 @@ function initSingleCirclePage() {
             <strong>Засідання 2 (Клінічний розбір):</strong> Демонстрація профільного пацієнта у відділенні та протоколи доказового лікування.
           </div>
           <div style="padding: 0.7rem 0.9rem; background: rgba(16,185,129,0.08); border-left: 3px solid var(--accent-emerald); border-radius: 6px;">
-            <strong>Засідання 3 (Практикум & Біостатистика):</strong> Первинна обробка клінічних вибірок та підготовка тез до AYMSConf / CASE.
+            <strong>Засідання 3 (Практикум та біостатистика):</strong> Первинна обробка клінічних вибірок та підготовка тез до AYMSConf / CASE.
           </div>
         </div>
         <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.4rem;">
           <button type="button" class="btn-doc-download" onclick="downloadCircleIcs('${circle.id}')">
-            📅 Додати графік у Google / Apple Календар (.ics)
+            📅 Додати графік у календар (.ics)
           </button>
           <a href="https://t.me/sntnmu" target="_blank" rel="noopener" class="btn-doc-download">
             🔔 Бот-нагадування
@@ -649,9 +646,8 @@ function initSingleCirclePage() {
         </div>
       </div>
 
-      <!-- БЛОК 3: Тематичні наукові групи (ТНГ) та відкриті дослідження -->
+      <!-- Тематичні наукові групи (ТНГ) та відкриті дослідження -->
       <div class="circle-block-card">
-        <span class="badge-label">БЛОК 3 • ВУЗЬКІ ДОСЛІДНИЦЬКІ ГРУПИ</span>
         <h2 class="font-druk" style="font-size: 1.08rem;">ТЕМАТИЧНІ НАУКОВІ ГРУПИ (ТНГ)</h2>
         <p style="font-size: 0.88rem; color: var(--text-muted);">
           При кафедрі діють спеціалізовані підгрупи для набору клінічного матеріалу та написання спільних публікацій:
@@ -2062,15 +2058,65 @@ async function deleteUserAccount(userId, username) {
   }
 }
 
+async function uploadCertBgFile(input) {
+  const file = input?.files?.[0];
+  const statusEl = document.getElementById('cert-bg-status');
+  const hiddenId = document.getElementById('cert-bg-asset-id');
+  const clearBtn = document.getElementById('cert-bg-clear-btn');
+  if (!file) return;
+  if (statusEl) {
+    statusEl.style.color = 'var(--text-muted)';
+    statusEl.textContent = `Завантаження макета «${file.name}» у хмару...`;
+  }
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const data = await apiRequest('/admin/certificates/upload-bg', { method: 'POST', body: fd });
+    if (hiddenId) hiddenId.value = String(data.file_id || '');
+    if (clearBtn) clearBtn.style.display = 'inline-flex';
+    if (statusEl) {
+      statusEl.style.color = 'var(--accent-emerald)';
+      statusEl.textContent = `✓ Фон завантажено: ${data.filename} (буде використано як макет сертифіката)`;
+    }
+    showToast('Макет фону сертифіката успішно завантажено!');
+  } catch (err) {
+    if (hiddenId) hiddenId.value = '';
+    if (statusEl) {
+      statusEl.style.color = 'var(--accent-red)';
+      statusEl.textContent = `Помилка завантаження: ${err.message}`;
+    }
+    showToast(err.message);
+  }
+}
+
+function clearCertBgFile() {
+  const hiddenId = document.getElementById('cert-bg-asset-id');
+  const fileInput = document.getElementById('cert-bg-file');
+  const clearBtn = document.getElementById('cert-bg-clear-btn');
+  const statusEl = document.getElementById('cert-bg-status');
+  if (hiddenId) hiddenId.value = '';
+  if (fileInput) fileInput.value = '';
+  if (clearBtn) clearBtn.style.display = 'none';
+  if (statusEl) {
+    statusEl.style.color = 'var(--text-muted)';
+    statusEl.textContent = 'Якщо фон завантажено, система нанесе ПІБ, подію, дату та QR-код прямо на ваш макет A4.';
+  }
+}
+
+window.uploadCertBgFile = uploadCertBgFile;
+window.clearCertBgFile = clearCertBgFile;
+
 async function issueQrCertificate(e) {
   e.preventDefault();
   const holder_name = document.getElementById('cert-holder')?.value?.trim();
   const event_or_status = document.getElementById('cert-event')?.value?.trim();
-  const credits_hours = document.getElementById('cert-credits')?.value?.trim() || '0.5 ECTS / 15 год.';
+  const template_key = document.getElementById('cert-template')?.value || 'standard';
+  const rawBgId = document.getElementById('cert-bg-asset-id')?.value?.trim();
+  const bg_asset_id = rawBgId ? parseInt(rawBgId, 10) : null;
   try {
     const res = await apiRequest('/certificates', {
       method: 'POST',
-      body: JSON.stringify({ holder_name, event_or_status, credits_hours })
+      body: JSON.stringify({ holder_name, event_or_status, template_key, bg_asset_id })
     });
     const box = document.getElementById('issued-cert-result');
     if (box) {
@@ -2078,7 +2124,8 @@ async function issueQrCertificate(e) {
         <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
           <img src="${escHtml(res.qr_url)}" alt="QR" style="width: 108px; height: 108px; border: 1px solid var(--border-subtle); border-radius: 10px; background: #fff; padding: 4px;">
           <div style="font-size: 0.85rem; flex: 1; min-width: 220px;">
-            <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.45rem;">✓ Сертифікат зареєстровано: ${escHtml(res.cert_code)}</strong>
+            <strong style="color: var(--accent-emerald); display: block; margin-bottom: 0.25rem;">✓ Сертифікат зареєстровано: ${escHtml(res.cert_code)}</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;">Дизайн: ${escHtml(res.template_label || 'Стандартний СНТ НМУ')}</div>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
               ${res.pdf_url ? `<a href="${escHtml(res.pdf_url)}" target="_blank" rel="noopener" class="btn-primary-pill" style="padding: 0.4rem 0.85rem; min-height: 34px;">⬇️ Завантажити PDF</a>` : ''}
               <a href="${escHtml(res.verify_page_url || res.verify_url)}" target="_blank" rel="noopener" class="btn-doc-download" style="padding: 0.4rem 0.8rem;">🔍 Сторінка перевірки ↗</a>

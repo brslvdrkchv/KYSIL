@@ -82,3 +82,12 @@ def generate_download_url(object_key: str, expires_seconds: int = 3600) -> str:
         Params={"Bucket": settings.s3_bucket_name, "Key": object_key},
         ExpiresIn=expires_seconds,
     )
+
+
+def download_bytes_from_cloud(object_key: str) -> bytes:
+    """Downloads raw file bytes from cloud storage (used for custom certificate backgrounds)."""
+    if not is_storage_configured():
+        return b""
+    client = _get_s3_client()
+    resp = client.get_object(Bucket=settings.s3_bucket_name, Key=object_key)
+    return resp["Body"].read()

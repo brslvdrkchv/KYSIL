@@ -15,14 +15,14 @@
     {
       "category": "leadership",
       "ref_key": "sec_snt",
-      "position_title": "Генеральний секретар Ради СНТ",
+      "position_title": "Секретар Ради СНТ",
       "union_name": "Рада СНТ",
-      "full_name": "Секретаріат Ради СНТ",
+      "full_name": "Кузнецов Олексій Олександрович",
       "course_faculty": "Рада СНТ НМУ",
       "telegram_handle": "@sntnmu",
       "phone": "",
       "email": "snt.bogomolets@gmail.com",
-      "notes": "Секретаріат та координація Асамблеї"
+      "notes": "Секретар Ради СНТ"
     },
     {
       "category": "curator",
@@ -195,11 +195,11 @@
     {
       "category": "department",
       "ref_key": "secretariat",
-      "position_title": "Секретаріат Ради СНТ та моніторинг СНГ — Генеральний секретар Ради СНТ",
+      "position_title": "Секретаріат Ради СНТ та моніторинг СНГ — Секретар Ради СНТ",
       "union_name": "Відділи Активу СНТ",
-      "full_name": "Гриценко Вікторія",
-      "course_faculty": "5 курс, Мед. №1",
-      "telegram_handle": "@GurtkyNMU",
+      "full_name": "Кузнецов Олексій Олександрович",
+      "course_faculty": "Рада СНТ НМУ",
+      "telegram_handle": "@sntnmu",
       "phone": "",
       "email": "snt.bogomolets@gmail.com",
       "notes": ""

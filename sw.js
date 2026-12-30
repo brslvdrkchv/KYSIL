@@ -1,12 +1,12 @@
-const CACHE_NAME = 'kysil-snt-shell-v8';
+const CACHE_NAME = 'kysil-snt-shell-v9';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './assets/css/style.css?v=8',
-  './assets/js/main.js?v=8',
-  './assets/js/i18n.js?v=8',
-  './assets/js/site-data.js',
-  './assets/js/circles-data.js',
+  './assets/css/style.css?v=9',
+  './assets/js/main.js?v=9',
+  './assets/js/i18n.js?v=9',
+  './assets/js/site-data.js?v=9',
+  './assets/js/circles-data.js?v=9',
   './assets/images/snt-logo-transparent.png',
   './assets/images/nmu-favicon.png'
 ];

@@ -35,7 +35,7 @@ async def cmd_start(message: types.Message):
 async def cmd_cabinet(message: types.Message):
     url = f"{settings.public_base_url.rstrip('/')}/cabinet.html"
     await message.answer(
-        f"🔐 Особистий кабінет дослідника, старости СНГ, куратора та Ради СНТ:\n{url}"
+        f"🔐 Особистий кабінет активіста, старости СНГ, куратора та Ради СНТ:\n{url}"
     )
 
 
@@ -66,7 +66,7 @@ async def cmd_verify(message: types.Message, command: CommandObject):
                 f"Код: <code>{d['cert_code']}</code>\n"
                 f"Власник: <b>{d['holder_name']}</b>\n"
                 f"Подія/Статус: {d['event_or_status']}\n"
-                f"Кредити: {d.get('credits_hours') or '—'}",
+                f"Дизайн / подія: {d.get('template_label') or 'Стандартний СНТ'}",
                 parse_mode="HTML",
             )
         else:

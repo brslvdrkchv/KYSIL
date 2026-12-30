@@ -11,3 +11,6 @@ venv/
 # OS & editor junk
 .DS_Store
 Thumbs.db
+
+# Local design handoff exports (Figma/Canva vector PDFs)
+design_handoff_nastya/

@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = "https://brslvdrkchv.github.io/KYSIL"
 OG_IMAGE_ABS = f"{BASE_URL}/assets/images/snt-hero.jpg"
-ASSET_VER = "8"
+ASSET_VER = "9"
 
 SVG_CHEVRON = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" '
@@ -40,6 +40,8 @@ NAV_SECTION_MAP = {
     "about.html": "about.html",
     "structure.html": "about.html",
     "cnkk.html": "about.html",
+    "tmvas.html": "about.html",
+    "faq.html": "about.html",
     "documents.html": "about.html",
     "journal.html": "about.html",
     "circles.html": "circles.html",
@@ -49,9 +51,9 @@ NAV_SECTION_MAP = {
     "biostat.html": "hub.html",
     "guidelines.html": "hub.html",
     "videolibrary.html": "hub.html",
-    "events.html": "events.html",
-    "news.html": "events.html",
-    "news-article.html": "events.html",
+    "events.html": "news.html",
+    "news.html": "news.html",
+    "news-article.html": "news.html",
     "partnership.html": "partnership.html",
 }
 
@@ -245,11 +247,20 @@ def main() -> None:
             flags=re.S,
         )
 
-        # 6. Inject global dialogs if missing (e.g., verify.html)
-        if 'id="dialog-search"' not in txt and '<div id="toast"' in txt:
-            txt = txt.replace('<div id="toast"', f"{global_dialogs_block}\n\n  <div id=\"toast\"", 1)
+        # 6. Sync global dialogs block across all pages (including faq.html, tmvas.html, verify.html)
+        if '<div id="toast"' in txt:
+            if 'id="dialog-search"' in txt:
+                txt = re.sub(
+                    r'(?:<!-- =+[\s\S]*?NATIVE <DIALOG> 1:[\s\S]*?-->\s*)?<dialog id="dialog-search"[\s\S]*?</dialog>(?=\s*<div id="toast")',
+                    lambda _: global_dialogs_block.rstrip(),
+                    txt,
+                    count=1,
+                )
+            else:
+                txt = txt.replace('<div id="toast"', f"{global_dialogs_block}\n\n  <div id=\"toast\"", 1)
 
-        # 7. Ensure i18n.js?v=8 + main.js?v=8 scripts
+        # 7. Ensure clean site-data / circles-data / i18n / main asset versions
+        txt = re.sub(r'(<script src="\./assets/js/(?:site-data|circles-data|motion)\.js)(?:\?v=\d+)?("></script>)', rf'\1?v={ASSET_VER}\2', txt)
         txt = re.sub(r'<script src="\./assets/js/i18n\.js(?:\?v=\d+)?"></script>\s*', "", txt)
         txt = re.sub(
             r'<script src="\./assets/js/main\.js(?:\?v=\d+)?"></script>',

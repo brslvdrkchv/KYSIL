@@ -36,9 +36,116 @@ from .database import (
     get_db,
     init_db,
 )
-from .storage import generate_download_url, is_storage_configured, upload_bytes_to_cloud
+from .storage import download_bytes_from_cloud, generate_download_url, is_storage_configured, upload_bytes_to_cloud
 
 PORTAL_PUBLIC_URL = os.getenv("PORTAL_PUBLIC_URL", "https://brslvdrkchv.github.io/KYSIL")
+
+CERT_TEMPLATES = {
+    "aymsconf": {
+        "label": "Конгрес AYMSConf",
+        "title": "СЕРТИФІКАТ УЧАСНИКА",
+        "subtitle": "Міжнародний медичний конгрес молодих вчених AYMSConf",
+        "outer_bg": "#0c0c0c",
+        "card_bg": "#f3f3f1",
+        "border": "#e3140c",
+        "accent": "#e3140c",
+        "accent_alt": "#0c0c0c",
+        "ink": "#0c0c0c",
+        "muted": "#5f5f5d",
+        "dark_mode": False,
+        "layout": "top_band",
+        "seal_top": "AYMS",
+        "seal_sub": "CONGRESS",
+    },
+    "case": {
+        "label": "Конференція «CASE»",
+        "title": "СЕРТИФІКАТ «CASE»",
+        "subtitle": "Всеукраїнська конференція клінічних випадків СНТ НМУ",
+        "outer_bg": "#d3d3d1",
+        "card_bg": "#ffffff",
+        "border": "#1b1b1b",
+        "accent": "#e3140c",
+        "accent_alt": "#1b1b1b",
+        "ink": "#0c0c0c",
+        "muted": "#4b5563",
+        "dark_mode": False,
+        "layout": "clinical_frame",
+        "seal_top": "CASE",
+        "seal_sub": "CLINICAL",
+    },
+    "sng": {
+        "label": "Науковий гурток (СНГ)",
+        "title": "СЕРТИФІКАТ СНГ",
+        "subtitle": "За активну науково-дослідну роботу в студентському науковому гуртку",
+        "outer_bg": "#d3d3d1",
+        "card_bg": "#f3f3f1",
+        "border": "#047857",
+        "accent": "#047857",
+        "accent_alt": "#0c0c0c",
+        "ink": "#0c0c0c",
+        "muted": "#5f5f5d",
+        "dark_mode": False,
+        "layout": "left_bar",
+        "seal_top": "СНГ",
+        "seal_sub": "НМУ 1881",
+    },
+    "active": {
+        "label": "Актив та Рада СНТ",
+        "title": "СЕРТИФІКАТ АКТИВУ СНТ",
+        "subtitle": "За вагомий внесок у розвиток Студентського наукового товариства",
+        "outer_bg": "#1b1b1b",
+        "card_bg": "#0c0c0c",
+        "border": "#d97706",
+        "accent": "#d97706",
+        "accent_alt": "#e3140c",
+        "ink": "#f3f3f1",
+        "muted": "#a1a1aa",
+        "dark_mode": True,
+        "layout": "left_bar",
+        "seal_top": "РАДА",
+        "seal_sub": "СНТ НМУ",
+    },
+    "orgcom": {
+        "label": "Оргкомітет / Спікер / Журі",
+        "title": "СЕРТИФІКАТ",
+        "subtitle": "Організаційний комітет, експертне журі та запрошені спікери СНТ",
+        "outer_bg": "#d3d3d1",
+        "card_bg": "#f3f3f1",
+        "border": "#0c0c0c",
+        "accent": "#e3140c",
+        "accent_alt": "#0c0c0c",
+        "ink": "#0c0c0c",
+        "muted": "#5f5f5d",
+        "dark_mode": False,
+        "layout": "swiss_split",
+        "seal_top": "ORG",
+        "seal_sub": "KYSIL",
+    },
+    "standard": {
+        "label": "Стандартний СНТ НМУ",
+        "title": "СЕРТИФІКАТ",
+        "subtitle": "Цим документом підтверджується участь та досягнення у межах СНТ НМУ:",
+        "outer_bg": "#d3d3d1",
+        "card_bg": "#f3f3f1",
+        "border": "#0c0c0c",
+        "accent": "#e3140c",
+        "accent_alt": "#0c0c0c",
+        "ink": "#0c0c0c",
+        "muted": "#5f5f5d",
+        "dark_mode": False,
+        "layout": "left_bar",
+        "seal_top": "KYSIL",
+        "seal_sub": "EST. 1881",
+    },
+}
+
+
+def _cert_template_meta(key: Optional[str]) -> dict:
+    k = (key or "standard").strip().lower()
+    if k == "custom":
+        return {"key": "custom", "label": "Власний макет події"}
+    meta = CERT_TEMPLATES.get(k) or CERT_TEMPLATES["standard"]
+    return {"key": k if k in CERT_TEMPLATES else "standard", **meta}
 
 ROLE_TITLES_UK = {
     "student": "Дійсний член СНТ",
@@ -411,7 +518,8 @@ class TokenGenerateRequest(BaseModel):
 class CertificateCreate(BaseModel):
     holder_name: str
     event_or_status: str
-    credits_hours: Optional[str] = "0.5 ECTS / 15 год."
+    template_key: Optional[str] = "standard"
+    bg_asset_id: Optional[int] = None
 
 
 class OfficialUpsert(BaseModel):
@@ -580,8 +688,8 @@ def _find_dejavu_font(bold: bool = False) -> Optional[str]:
     return None
 
 
-def _build_certificate_pdf(cert: Certificate) -> bytes:
-    """Generates an A4 landscape Neo-Swiss Sumvia official PDF certificate with Cyrillic support and QR code."""
+def _build_certificate_pdf(cert: Certificate, db: Optional[Session] = None) -> bytes:
+    """Generates an A4 landscape event-themed PDF certificate with Cyrillic support, optional custom artwork background, and QR code."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.utils import ImageReader
@@ -608,64 +716,27 @@ def _build_certificate_pdf(cert: Certificate) -> bytes:
     c.setTitle(f"Сертифікат СНТ {cert.cert_code}")
     c.setAuthor("СНТ імені О.А. Киселя НМУ імені О.О. Богомольця")
 
-    # Palette (Exact Sumvia Neo-Swiss)
-    col_paper = colors.HexColor("#f3f3f1")
-    col_stone = colors.HexColor("#d3d3d1")
-    col_ink = colors.HexColor("#0c0c0c")
-    col_muted = colors.HexColor("#5f5f5d")
-    col_red = colors.HexColor("#e3140c")
+    tpl_key = (getattr(cert, "template_key", None) or "standard").strip().lower()
+    tpl = CERT_TEMPLATES.get(tpl_key) or CERT_TEMPLATES["standard"]
 
-    # Background & Architectural Frame
-    c.setFillColor(col_stone)
-    c.rect(0, 0, width, height, fill=1, stroke=0)
+    # Check if a custom event background image (uploaded by Nastya / Admin) is attached
+    custom_bg_bytes = b""
+    if getattr(cert, "bg_asset_id", None) and db is not None:
+        sf = db.query(StoredFile).filter(StoredFile.id == cert.bg_asset_id).first()
+        if sf:
+            try:
+                custom_bg_bytes = download_bytes_from_cloud(sf.object_key)
+            except Exception:
+                custom_bg_bytes = b""
 
+    col_outer = colors.HexColor(tpl["outer_bg"])
+    col_card = colors.HexColor(tpl["card_bg"])
+    col_border = colors.HexColor(tpl["border"])
+    col_accent = colors.HexColor(tpl["accent"])
+    col_ink = colors.HexColor(tpl["ink"])
+    col_muted = colors.HexColor(tpl["muted"])
+    col_hair = colors.HexColor("#333333") if tpl["dark_mode"] else colors.HexColor("#cccccc")
     margin = 28
-    c.setFillColor(col_paper)
-    c.setStrokeColor(col_ink)
-    c.setLineWidth(2.4)
-    c.roundRect(margin, margin, width - 2 * margin, height - 2 * margin, 16, fill=1, stroke=1)
-
-    # Signal-Red Architectural Left Accent Column
-    c.setFillColor(col_red)
-    c.rect(margin + 18, margin + 22, 10, height - 2 * margin - 44, fill=1, stroke=0)
-
-    # Subtle Decorative Sun + Concentric Ring in Top-Right
-    c.saveState()
-    c.setStrokeColor(colors.HexColor("#e2e2df"))
-    c.setLineWidth(1.2)
-    c.circle(width - 135, height - 110, 86, fill=0, stroke=1)
-    c.setFillColor(col_red)
-    c.circle(width - 135, height - 110, 34, fill=1, stroke=0)
-    c.setFillColor(col_paper)
-    c.setFont(font_bold, 11)
-    c.drawCentredString(width - 135, height - 107, "KYSIL")
-    c.setFont(font_reg, 7.5)
-    c.drawCentredString(width - 135, height - 119, "EST. 1881")
-    c.restoreState()
-
-    x0 = margin + 48
-
-    # Institutional Header
-    c.setFillColor(col_red)
-    c.setFont(font_bold, 9.5)
-    c.drawString(x0, height - 74, "НАЦІОНАЛЬНИЙ МЕДИЧНИЙ УНІВЕРСИТЕТ ІМЕНІ О.О. БОГОМОЛЬЦЯ")
-    c.setFillColor(col_ink)
-    c.setFont(font_bold, 12)
-    c.drawString(x0, height - 92, "СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ")
-
-    # Hairline
-    c.setStrokeColor(colors.HexColor("#cccccc"))
-    c.setLineWidth(0.9)
-    c.line(x0, height - 106, width - 245, height - 106)
-
-    # Main Title
-    c.setFillColor(col_ink)
-    c.setFont(font_bold, 38)
-    c.drawString(x0, height - 160, "СЕРТИФІКАТ")
-
-    c.setFillColor(col_muted)
-    c.setFont(font_reg, 10.5)
-    c.drawString(x0, height - 182, "Цим документом підтверджується наукова участь та досягнення у межах СНТ НМУ:")
 
     # Helper for multi-line wrapping
     def draw_wrapped(text_val: str, x: float, y: float, max_w: float, fname: str, fsize: float, leading: float, color_val):
@@ -689,48 +760,182 @@ def _build_certificate_pdf(cert: Certificate) -> bytes:
             y -= leading
         return y
 
-    # Holder Name
-    y_after_name = draw_wrapped(cert.holder_name, x0, height - 236, width - 280, font_bold, 25, 32, col_ink)
+    if custom_bg_bytes:
+        # Full-bleed custom event artwork background from Nastya / Admin
+        bg_reader = ImageReader(io.BytesIO(custom_bg_bytes))
+        c.drawImage(bg_reader, 0, 0, width=width, height=height, preserveAspectRatio=False, mask="auto")
+        # Clean readable frosted card overlay in lower-left for participant name + event + metadata
+        c.saveState()
+        c.setFillColor(colors.Color(0.96, 0.96, 0.95, alpha=0.92))
+        c.setStrokeColor(colors.HexColor("#0c0c0c"))
+        c.setLineWidth(1.4)
+        c.roundRect(42, 42, width - 252, 278, 14, fill=1, stroke=1)
+        c.restoreState()
+        x0 = 66
+        c.setFillColor(colors.HexColor("#e3140c"))
+        c.setFont(font_bold, 9.5)
+        c.drawString(x0, 294, "СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ • НМУ")
+        y_after_name = draw_wrapped(cert.holder_name, x0, 256, width - 300, font_bold, 24, 30, colors.HexColor("#0c0c0c"))
+        c.setStrokeColor(colors.HexColor("#e3140c"))
+        c.setLineWidth(2.0)
+        c.line(x0, y_after_name + 12, x0 + 190, y_after_name + 12)
+        draw_wrapped(cert.event_or_status, x0, y_after_name - 14, width - 300, font_reg, 13.5, 20, colors.HexColor("#222222"))
+        issue_dt = cert.issued_at.strftime("%d.%m.%Y") if cert.issued_at else datetime.now(timezone.utc).strftime("%d.%m.%Y")
+        c.setFillColor(colors.HexColor("#5f5f5d"))
+        c.setFont(font_reg, 8.5)
+        c.drawString(x0, 92, "РЕЄСТРАЦІЙНИЙ КОД")
+        c.drawString(x0 + 170, 92, "ДАТА ВИДАЧІ")
+        c.drawString(x0 + 295, 92, "ПІДПИС")
+        c.setFillColor(colors.HexColor("#0c0c0c"))
+        c.setFont(font_bold, 11)
+        c.drawString(x0, 74, cert.cert_code)
+        c.drawString(x0 + 170, 74, issue_dt)
+        c.setFont(font_bold, 9.8)
+        c.drawString(x0 + 295, 74, "Голова Ради СНТ • Сирватка Р.І.")
+    else:
+        # Built-in event-specific Neo-Swiss architectural layouts
+        c.setFillColor(col_outer)
+        c.rect(0, 0, width, height, fill=1, stroke=0)
 
-    # Red Underline under holder name
-    c.setStrokeColor(col_red)
-    c.setLineWidth(2.2)
-    c.line(x0, y_after_name + 14, x0 + 210, y_after_name + 14)
+        c.setFillColor(col_card)
+        c.setStrokeColor(col_border)
+        c.setLineWidth(2.4)
+        c.roundRect(margin, margin, width - 2 * margin, height - 2 * margin, 16, fill=1, stroke=1)
 
-    # Event / Status Description
-    y_after_event = draw_wrapped(cert.event_or_status, x0, y_after_name - 16, width - 295, font_reg, 14.5, 22, colors.HexColor("#2a2a2a"))
+        layout = tpl["layout"]
+        x0 = margin + 48
 
-    # Credits Pill Badge
-    credits_str = cert.credits_hours or "0.5 ECTS / 15 год."
-    pill_y = max(y_after_event - 26, 172)
-    c.setFillColor(col_ink)
-    pill_w = max(185, pdfmetrics.stringWidth(credits_str, font_bold, 10.5) + 34)
-    c.roundRect(x0, pill_y, pill_w, 28, 14, fill=1, stroke=0)
-    c.setFillColor(col_paper)
-    c.setFont(font_bold, 10.5)
-    c.drawString(x0 + 17, pill_y + 9.5, credits_str)
+        if layout == "top_band":
+            # AYMSConf monumental crimson header ribbon
+            c.setFillColor(col_accent)
+            c.roundRect(margin, height - margin - 88, width - 2 * margin, 88, 14, fill=1, stroke=0)
+            c.rect(margin, height - margin - 88, width - 2 * margin, 22, fill=1, stroke=0)
+            c.setFillColor(colors.HexColor("#f3f3f1"))
+            c.setFont(font_bold, 9.5)
+            c.drawString(x0, height - 68, "НАЦІОНАЛЬНИЙ МЕДИЧНИЙ УНІВЕРСИТЕТ ІМЕНІ О.О. БОГОМОЛЬЦЯ")
+            c.setFont(font_bold, 13.5)
+            c.drawString(x0, height - 88, "СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ • AYMSCONF")
+            title_y = height - 166
+        elif layout == "swiss_split":
+            # OrgCom / Speaker bold red left panel
+            panel_w = 132
+            c.setFillColor(col_accent)
+            c.roundRect(margin, margin, panel_w, height - 2 * margin, 14, fill=1, stroke=0)
+            c.rect(margin + panel_w - 20, margin, 20, height - 2 * margin, fill=1, stroke=0)
+            c.setFillColor(colors.HexColor("#f3f3f1"))
+            c.setFont(font_bold, 22)
+            c.drawCentredString(margin + panel_w / 2, height - 102, "KYSIL")
+            c.setFont(font_reg, 8.5)
+            c.drawCentredString(margin + panel_w / 2, height - 120, "СНТ НМУ • 1881")
+            c.setFont(font_bold, 9.5)
+            c.drawCentredString(margin + panel_w / 2, margin + 62, "ОРГКОМІТЕТ")
+            c.drawCentredString(margin + panel_w / 2, margin + 48, "СПІКЕР / ЖУРІ")
+            x0 = margin + panel_w + 34
+            c.setFillColor(col_accent)
+            c.setFont(font_bold, 9.2)
+            c.drawString(x0, height - 74, "НАЦІОНАЛЬНИЙ МЕДИЧНИЙ УНІВЕРСИТЕТ ІМЕНІ О.О. БОГОМОЛЬЦЯ")
+            c.setFillColor(col_ink)
+            c.setFont(font_bold, 11.5)
+            c.drawString(x0, height - 92, "СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ")
+            c.setStrokeColor(col_hair)
+            c.setLineWidth(0.9)
+            c.line(x0, height - 106, width - 220, height - 106)
+            title_y = height - 160
+        elif layout == "clinical_frame":
+            # CASE clinical high-contrast double top line + medical cross emblem
+            c.setFillColor(colors.HexColor("#1b1b1b"))
+            c.rect(margin + 18, height - margin - 26, width - 2 * margin - 36, 8, fill=1, stroke=0)
+            c.setFillColor(col_accent)
+            c.rect(margin + 18, height - margin - 32, 165, 4, fill=1, stroke=0)
+            c.setFillColor(col_accent)
+            c.setFont(font_bold, 9.5)
+            c.drawString(x0, height - 86, "НАЦІОНАЛЬНИЙ МЕДИЧНИЙ УНІВЕРСИТЕТ ІМЕНІ О.О. БОГОМОЛЬЦЯ")
+            c.setFillColor(col_ink)
+            c.setFont(font_bold, 12)
+            c.drawString(x0, height - 104, "СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ • CASE")
+            title_y = height - 164
+        else:
+            # Left architectural bar (Standard / SNG / Dark Active)
+            c.setFillColor(col_accent)
+            c.rect(margin + 18, margin + 22, 10, height - 2 * margin - 44, fill=1, stroke=0)
+            c.setFillColor(col_accent)
+            c.setFont(font_bold, 9.5)
+            c.drawString(x0, height - 74, "НАЦІОНАЛЬНИЙ МЕДИЧНИЙ УНІВЕРСИТЕТ ІМЕНІ О.О. БОГОМОЛЬЦЯ")
+            c.setFillColor(col_ink)
+            c.setFont(font_bold, 12)
+            c.drawString(x0, height - 92, "СТУДЕНТСЬКЕ НАУКОВЕ ТОВАРИСТВО ІМЕНІ О.А. КИСЕЛЯ")
+            c.setStrokeColor(col_hair)
+            c.setLineWidth(0.9)
+            c.line(x0, height - 106, width - 245, height - 106)
+            title_y = height - 160
 
-    # Footer Metadata & Signature Block
-    issue_dt = cert.issued_at.strftime("%d.%m.%Y") if cert.issued_at else datetime.now(timezone.utc).strftime("%d.%m.%Y")
-    c.setStrokeColor(colors.HexColor("#cccccc"))
-    c.setLineWidth(0.9)
-    c.line(x0, 134, width - 230, 134)
+        # Seal in Top-Right
+        if layout != "top_band":
+            c.saveState()
+            c.setStrokeColor(col_hair)
+            c.setLineWidth(1.2)
+            c.circle(width - 135, height - 110, 76, fill=0, stroke=1)
+            c.setFillColor(col_accent)
+            c.circle(width - 135, height - 110, 34, fill=1, stroke=0)
+            c.setFillColor(colors.HexColor("#f3f3f1"))
+            c.setFont(font_bold, 10.5)
+            c.drawCentredString(width - 135, height - 107, tpl["seal_top"])
+            c.setFont(font_reg, 7.2)
+            c.drawCentredString(width - 135, height - 119, tpl["seal_sub"])
+            c.restoreState()
 
-    c.setFillColor(col_muted)
-    c.setFont(font_reg, 8.5)
-    c.drawString(x0, 114, "РЕЄСТРАЦІЙНИЙ КОД")
-    c.drawString(x0 + 180, 114, "ДАТА ВИДАЧІ")
-    c.drawString(x0 + 315, 114, "ЗАТВЕРДЖЕНО РАДОЮ СНТ")
+        # Main Title + Event Subtitle
+        c.setFillColor(col_ink)
+        c.setFont(font_bold, 34)
+        c.drawString(x0, title_y, tpl["title"])
 
-    c.setFillColor(col_ink)
-    c.setFont(font_bold, 11.5)
-    c.drawString(x0, 96, cert.cert_code)
-    c.drawString(x0 + 180, 96, issue_dt)
-    c.setFont(font_bold, 10.5)
-    c.drawString(x0 + 315, 96, "Голова Ради СНТ ім. О.А. Киселя")
-    c.setFillColor(col_muted)
-    c.setFont(font_reg, 9)
-    c.drawString(x0 + 315, 81, "Сирватка Р.І. • Київ, НМУ ім. О.О. Богомольця")
+        c.setFillColor(col_muted)
+        c.setFont(font_reg, 10.8)
+        c.drawString(x0, title_y - 24, tpl["subtitle"])
+
+        # Event Theme Tag Pill (no credits/hours!)
+        tag_text = tpl["label"].upper()
+        tag_w = max(140, pdfmetrics.stringWidth(tag_text, font_bold, 8.8) + 28)
+        c.setFillColor(col_accent)
+        c.roundRect(x0, title_y - 60, tag_w, 22, 11, fill=1, stroke=0)
+        c.setFillColor(colors.HexColor("#f3f3f1"))
+        c.setFont(font_bold, 8.8)
+        c.drawString(x0 + 14, title_y - 52, tag_text)
+
+        # Holder Name
+        max_text_w = width - x0 - 220
+        y_after_name = draw_wrapped(cert.holder_name, x0, title_y - 104, max_text_w, font_bold, 25, 32, col_ink)
+
+        # Accent Underline under holder name
+        c.setStrokeColor(col_accent)
+        c.setLineWidth(2.2)
+        c.line(x0, y_after_name + 14, x0 + 210, y_after_name + 14)
+
+        # Event / Status Description
+        desc_color = colors.HexColor("#d4d4d8") if tpl["dark_mode"] else colors.HexColor("#2a2a2a")
+        draw_wrapped(cert.event_or_status, x0, y_after_name - 18, max_text_w, font_reg, 15, 22, desc_color)
+
+        # Footer Metadata & Signature Block
+        issue_dt = cert.issued_at.strftime("%d.%m.%Y") if cert.issued_at else datetime.now(timezone.utc).strftime("%d.%m.%Y")
+        c.setStrokeColor(col_hair)
+        c.setLineWidth(0.9)
+        c.line(x0, 134, width - 230, 134)
+
+        c.setFillColor(col_muted)
+        c.setFont(font_reg, 8.5)
+        c.drawString(x0, 114, "РЕЄСТРАЦІЙНИЙ КОД")
+        c.drawString(x0 + 165, 114, "ДАТА ВИДАЧІ")
+        c.drawString(x0 + 285, 114, "ЗАТВЕРДЖЕНО РАДОЮ СНТ")
+
+        c.setFillColor(col_ink)
+        c.setFont(font_bold, 11.2)
+        c.drawString(x0, 96, cert.cert_code)
+        c.drawString(x0 + 165, 96, issue_dt)
+        c.setFont(font_bold, 10.2)
+        c.drawString(x0 + 285, 96, "Голова Ради СНТ ім. О.А. Киселя")
+        c.setFillColor(col_muted)
+        c.setFont(font_reg, 8.8)
+        c.drawString(x0 + 285, 81, "Сирватка Р.І. • Київ, НМУ ім. О.О. Богомольця")
 
     # Embedded High-Res QR Code pointing to Branded Verification Page
     verify_page_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(cert.cert_code, safe='')}"
@@ -742,14 +947,14 @@ def _build_certificate_pdf(cert: Certificate) -> bytes:
     qr_box_x = width - margin - 178
     qr_box_y = margin + 42
     c.setFillColor(colors.white)
-    c.setStrokeColor(col_ink)
+    c.setStrokeColor(colors.HexColor("#0c0c0c"))
     c.setLineWidth(1.2)
     c.roundRect(qr_box_x, qr_box_y, 142, 166, 12, fill=1, stroke=1)
     c.drawImage(ImageReader(qr_buf), qr_box_x + 12, qr_box_y + 38, width=118, height=118)
-    c.setFillColor(col_ink)
+    c.setFillColor(colors.HexColor("#0c0c0c"))
     c.setFont(font_bold, 8)
     c.drawCentredString(qr_box_x + 71, qr_box_y + 22, "СКАНУЙТЕ ДЛЯ ПЕРЕВІРКИ")
-    c.setFillColor(col_muted)
+    c.setFillColor(colors.HexColor("#5f5f5d"))
     c.setFont(font_reg, 7)
     c.drawCentredString(qr_box_x + 71, qr_box_y + 11, "Офіційний реєстр СНТ НМУ")
 
@@ -905,12 +1110,16 @@ def verify_certificate(cert_code: str, db: Session = Depends(get_db)):
     if not cert:
         raise HTTPException(status_code=404, detail="Сертифікат не знайдено у реєстрі СНТ")
     api_base = settings.public_base_url.rstrip("/")
+    tpl_meta = _cert_template_meta(cert.template_key)
+    bg_url = f"{api_base}/api/public/media/{cert.bg_asset_id}" if cert.bg_asset_id else None
     return {
         "valid": True,
         "cert_code": cert.cert_code,
         "holder_name": cert.holder_name,
         "event_or_status": cert.event_or_status,
-        "credits_hours": cert.credits_hours or "0.5 ECTS / 15 год.",
+        "template_key": tpl_meta["key"],
+        "template_label": "Власний макет події" if bg_url else tpl_meta["label"],
+        "bg_image_url": bg_url,
         "issued_at": cert.issued_at.isoformat() if cert.issued_at else None,
         "verify_page_url": f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(cert.cert_code, safe='')}",
         "pdf_url": f"{api_base}/api/verify/{quote(cert.cert_code, safe='')}/pdf",
@@ -935,7 +1144,7 @@ def certificate_pdf_download(cert_code: str, db: Session = Depends(get_db)):
     cert = db.query(Certificate).filter(Certificate.cert_code == code).first()
     if not cert:
         raise HTTPException(status_code=404, detail="Сертифікат не знайдено у реєстрі СНТ")
-    pdf_bytes = _build_certificate_pdf(cert)
+    pdf_bytes = _build_certificate_pdf(cert, db=db)
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
         media_type="application/pdf",
@@ -1772,32 +1981,34 @@ def view_certificates_table(token: str = Query(...), db: Session = Depends(get_d
         vurl = f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(c.cert_code, safe='')}"
         pdfurl = f"{base}/api/verify/{quote(c.cert_code, safe='')}/pdf"
         qrurl = f"{base}/api/verify/{quote(c.cert_code, safe='')}/qr.png"
+        tpl_label = "Власний макет" if c.bg_asset_id else _cert_template_meta(c.template_key)["label"]
         rows.append(
             f"<tr>"
             f"<td><code><strong>{html_lib.escape(c.cert_code)}</strong></code></td>"
             f"<td><strong>{html_lib.escape(c.holder_name)}</strong></td>"
             f"<td>{html_lib.escape(c.event_or_status)}</td>"
-            f"<td>{html_lib.escape(c.credits_hours or '—')}</td>"
+            f"<td><span class='pill'>{html_lib.escape(tpl_label)}</span></td>"
             f"<td>{dt}</td>"
             f'<td><div class="actions-cell"><a class="btn sm" href="{vurl}" target="_blank">Перевірка ↗</a><a class="btn sm" href="{pdfurl}" target="_blank">PDF ⬇</a><a class="btn sm" href="{qrurl}" target="_blank">QR</a></div></td>'
             f'<td class="no-print"><div class="actions-cell"><button type="button" class="btn danger" onclick="deleteRecord(\'certificates\', {c.id}, \'{html_lib.escape(c.cert_code)}\')">🗑️ Видалити</button></div></td>'
             f"</tr>"
         )
-    add_form = """
+    tpl_opts = "".join(f'<option value="{k}">{v["label"]}</option>' for k, v in CERT_TEMPLATES.items())
+    add_form = f"""
     <div id="add-panel" class="add-panel no-print">
       <form onsubmit="submitAddForm(event, 'certificates')">
         <div class="add-grid">
           <div class="add-field"><label>ПІБ власника *</label><input name="holder_name" required placeholder="Шевченко Богдан Олександрович"></div>
           <div class="add-field"><label>Подія або статус *</label><input name="event_or_status" required placeholder="AYMSConf 2026 — Доповідач"></div>
-          <div class="add-field"><label>Кредити / години</label><input name="credits_hours" value="0.5 ECTS / 15 год."></div>
+          <div class="add-field"><label>Дизайн відповідно до події</label><select name="template_key">{tpl_opts}</select></div>
         </div>
         <button type="submit" class="btn primary">Додати сертифікат і створити QR</button>
       </form>
     </div>"""
     return _render_readable_table_html(
         "Реєстр виданих сертифікатів СНТ",
-        "Перевірені іменні сертифікати з QR-кодами",
-        ["Код сертифіката", "Власник", "Подія / Статус", "Кредити", "Дата видачі", "QR-код", "Дії"],
+        "Перевірені іменні сертифікати з QR-кодами та дизайном події",
+        ["Код сертифіката", "Власник", "Подія / Статус", "Дизайн події", "Дата видачі", "QR-код", "Дії"],
         "".join(rows),
         len(certs),
         add_form_html=add_form,
@@ -1810,11 +2021,15 @@ async def view_add_certificate(request: Request, token: str = Query(...), db: Se
     verify_view_token(token, db, allowed_roles=("curator", "admin"))
     data = await request.json()
     cert_code = f"SNT-{datetime.now(timezone.utc).year}-{secrets.token_hex(3).upper()}"
+    tpl_key = (data.get("template_key") or "standard").strip().lower()
+    if tpl_key not in CERT_TEMPLATES:
+        tpl_key = "standard"
     cert = Certificate(
         cert_code=cert_code,
         holder_name=(data.get("holder_name") or "").strip(),
         event_or_status=(data.get("event_or_status") or "").strip(),
-        credits_hours=(data.get("credits_hours") or "0.5 ECTS / 15 год.").strip(),
+        template_key=tpl_key,
+        credits_hours=None,
     )
     db.add(cert)
     db.commit()
@@ -2449,6 +2664,76 @@ def export_excel(
     )
 
 
+@app.get("/api/certificates/templates")
+def list_certificate_templates(
+    user: User = Depends(require_roles("curator", "admin")),
+    db: Session = Depends(get_db),
+):
+    base = settings.public_base_url.rstrip("/")
+    bgs = (
+        db.query(StoredFile)
+        .filter(StoredFile.category == "cert_bg")
+        .order_by(StoredFile.created_at.desc())
+        .limit(30)
+        .all()
+    )
+    return {
+        "presets": [
+            {"key": k, "label": v["label"], "accent": v["accent"], "dark": v["dark_mode"]}
+            for k, v in CERT_TEMPLATES.items()
+        ],
+        "custom_backgrounds": [
+            {
+                "file_id": f.id,
+                "filename": f.original_filename,
+                "image_url": f"{base}/api/public/media/{f.id}",
+                "uploaded_by": f.uploaded_by,
+            }
+            for f in bgs
+        ],
+    }
+
+
+@app.post("/api/admin/certificates/upload-bg")
+async def admin_upload_certificate_bg(
+    file: UploadFile = File(...),
+    user: User = Depends(require_roles("curator", "admin")),
+    db: Session = Depends(get_db),
+):
+    if not is_storage_configured():
+        raise HTTPException(status_code=503, detail="Хмарне сховище ще не налаштоване на сервері")
+    data = await file.read()
+    if len(data) > 12 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Макет перевищує ліміт 12 МБ")
+    ctype = file.content_type or "image/png"
+    if not ctype.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Завантажуйте зображення макету (PNG, JPG або WEBP)")
+    object_key, public_url = upload_bytes_to_cloud(
+        data=data,
+        original_filename=file.filename or "cert_bg.png",
+        category="cert_bg",
+        content_type=ctype,
+    )
+    record = StoredFile(
+        category="cert_bg",
+        original_filename=file.filename or "cert_bg.png",
+        object_key=object_key,
+        public_url=public_url,
+        content_type=ctype,
+        size_bytes=len(data),
+        uploaded_by=user.full_name,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    base = settings.public_base_url.rstrip("/")
+    return {
+        "file_id": record.id,
+        "image_url": f"{base}/api/public/media/{record.id}",
+        "filename": record.original_filename,
+    }
+
+
 @app.post("/api/certificates")
 def issue_certificate(
     payload: CertificateCreate,
@@ -2456,18 +2741,27 @@ def issue_certificate(
     db: Session = Depends(get_db),
 ):
     cert_code = f"SNT-{datetime.now(timezone.utc).year}-{secrets.token_hex(3).upper()}"
+    tpl_key = (payload.template_key or "standard").strip().lower()
+    if tpl_key not in CERT_TEMPLATES and tpl_key != "custom":
+        tpl_key = "standard"
+    bg_id = payload.bg_asset_id if payload.bg_asset_id else None
     cert = Certificate(
         cert_code=cert_code,
-        holder_name=payload.holder_name,
-        event_or_status=payload.event_or_status,
-        credits_hours=payload.credits_hours,
+        holder_name=payload.holder_name.strip(),
+        event_or_status=payload.event_or_status.strip(),
+        template_key=tpl_key,
+        bg_asset_id=bg_id,
+        credits_hours=None,
     )
     db.add(cert)
     db.commit()
     api_base = settings.public_base_url.rstrip("/")
     verify_page_url = f"{PORTAL_PUBLIC_URL.rstrip('/')}/verify.html?code={quote(cert_code, safe='')}"
+    tpl_label = "Власний макет події" if bg_id else _cert_template_meta(tpl_key)["label"]
     return {
         "cert_code": cert_code,
+        "template_key": tpl_key,
+        "template_label": tpl_label,
         "verify_url": verify_page_url,
         "verify_page_url": verify_page_url,
         "pdf_url": f"{api_base}/api/verify/{quote(cert_code, safe='')}/pdf",
@@ -2481,12 +2775,15 @@ def list_certificates(
     db: Session = Depends(get_db),
 ):
     rows = db.query(Certificate).order_by(Certificate.issued_at.desc()).limit(50).all()
+    api_base = settings.public_base_url.rstrip("/")
     return [
         {
             "cert_code": c.cert_code,
             "holder_name": c.holder_name,
             "event_or_status": c.event_or_status,
-            "credits_hours": c.credits_hours,
+            "template_key": c.template_key or "standard",
+            "template_label": "Власний макет події" if c.bg_asset_id else _cert_template_meta(c.template_key)["label"],
+            "bg_image_url": f"{api_base}/api/public/media/{c.bg_asset_id}" if c.bg_asset_id else None,
             "issued_at": c.issued_at.isoformat() if c.issued_at else None,
         }
         for c in rows
@@ -2540,12 +2837,13 @@ async def telegram_webhook(request: Request, db: Session = Depends(get_db)):
         else:
             cert = db.query(Certificate).filter(Certificate.cert_code == code).first()
             if cert:
+                tpl_label = "Власний макет події" if cert.bg_asset_id else _cert_template_meta(cert.template_key)["label"]
                 reply = (
                     f"✅ <b>Сертифікат ДІЙСНИЙ</b>\n"
                     f"Код: <code>{cert.cert_code}</code>\n"
                     f"Власник: <b>{cert.holder_name}</b>\n"
                     f"Подія/Статус: {cert.event_or_status}\n"
-                    f"Кредити: {cert.credits_hours or '—'}"
+                    f"Дизайн / подія: {tpl_label}"
                 )
             else:
                 reply = f"❌ Сертифікат <code>{code}</code> не знайдено у реєстрі СНТ."

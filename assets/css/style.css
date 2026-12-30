@@ -655,24 +655,33 @@ a { color: inherit; }
 .nav-search-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
+  justify-content: center;
+  width: 38px;
   height: 38px;
-  padding: 0 0.78rem;
+  padding: 0;
   border-radius: var(--radius-full);
   background: rgba(243, 243, 241, 0.08);
   border: 1px solid var(--border-on-dark);
-  color: rgba(243, 243, 241, 0.8);
-  font-family: var(--font-mono);
-  font-size: 0.73rem;
-  text-transform: uppercase;
+  color: rgba(243, 243, 241, 0.88);
   cursor: pointer;
   transition: all var(--transition-fast);
-  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .nav-search-btn:hover {
-  background: rgba(243, 243, 241, 0.16);
+  background: rgba(243, 243, 241, 0.18);
   color: var(--text-on-dark);
+}
+
+.header-lang-switch {
+  height: 38px;
+  padding: 3px;
+}
+
+.header-lang-switch .sv-lang-btn {
+  height: 30px;
+  padding: 0 0.56rem;
+  font-size: 0.7rem;
 }
 
 .search-kbd {
@@ -2737,6 +2746,161 @@ a { color: inherit; }
 
 .footer-links-list a:hover { color: var(--text-on-dark); }
 
+.footer-social-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.footer-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(243, 243, 241, 0.08);
+  border: 1px solid var(--border-on-dark);
+  color: var(--text-on-dark);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.footer-social-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.footer-social-btn:hover {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Sumvia Clean "У розробці" Editorial Panel */
+.sv-wip-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 2.2rem 2.4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.sv-wip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-ink);
+  color: var(--text-on-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sv-wip-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-red);
+}
+
+.sv-wip-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  margin: 0.9rem 0 0.55rem;
+  color: var(--text-primary);
+}
+
+.sv-wip-desc {
+  max-width: 68ch;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Sumvia Native FAQ Accordion */
+.sv-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sv-faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--transition-fast);
+}
+
+.sv-faq-item[open] {
+  border-color: var(--bg-ink);
+}
+
+.sv-faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.sv-faq-item summary::-webkit-details-marker { display: none; }
+
+.sv-faq-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sv-faq-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sv-faq-item[open] .sv-faq-icon {
+  transform: rotate(180deg);
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  color: #ffffff;
+}
+
+.sv-faq-body {
+  padding: 0 1.5rem 1.35rem;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.sv-faq-body p + p { margin-top: 0.65rem; }
+
 /* Signature Sumvia Monumental Footer Wordmark over Red Sun Circle */
 .sumvia-footer-wordmark {
   position: relative;
@@ -3135,7 +3299,8 @@ dialog.snt-dialog::backdrop { background: rgba(12, 12, 12, 0.62); backdrop-filte
 @media (max-width: 1120px) {
   .primary-nav,
   .btn-cabinet,
-  .btn-primary-pill.header-cta {
+  .btn-primary-pill.header-cta,
+  .header-lang-switch {
     display: none;
   }
   .mobile-toggle { display: inline-flex; }
