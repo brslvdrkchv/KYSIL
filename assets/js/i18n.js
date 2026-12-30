@@ -45,7 +45,7 @@
     // Index Hero Slide 1
     'ГОЛОВНА НАУКОВА ПОДІЯ РОКУ • КИЇВ': 'FLAGSHIP SCIENTIFIC SUMMIT • KYIV',
     'МІЖНАРОДНИЙ АВАНГАРД': 'INTERNATIONAL VANGUARD',
-    'Щорічна міжнародна конференція молодих медичних вчених та студентів НМУ імені О.О. Богомольця. Понад 1 200 делегатів, 8 профільних кластерів та публікація у фаховому виданні ВАК України з індексом DOI.':
+    'Щорічна міжнародна конференція молодих медичних вчених та студентів НМУ імені О.О. Богомольця. Понад 1 200 делегатів, 8 профільних кластерів та публікація у фаховому виданні «УНММЖ» із індексом DOI.':
       'Annual International Conference of Young Medical Scientists & Students at Bogomolets NMU. Over 1,200 delegates, 8 specialty clusters, and peer-reviewed DOI publication in USMYJ.',
     'КАЛЕНДАР ТА РЕЄСТРАЦІЯ НА AYMSCONF': 'AYMSCONF SCHEDULE & REGISTRATION',
     'КАТАЛОГ 73+ ГУРТКІВ СНГ': 'BROWSE 73+ RESEARCH CIRCLES',
@@ -80,7 +80,7 @@
     'ЄДИНИЙ РЕЄСТР КАФЕДР': 'UNIFIED DEPARTMENT REGISTRY',
     'КЛІНІКА ТА ФУНДАМЕНТ': 'CLINICAL & PRECLINICAL',
     'ПРАКТИЧНА МЕДИЦИНА': 'HANDS-ON MEDICINE',
-    'ЧЕРГУВАННЯ, WET-LABS ТА СПІЛЬНІ КОНСИЛІУМИ': 'NIGHT SHIFTS, WET-LABS & JOINT CONSILIUMS',
+    'ЧЕРГУВАННЯ, ПРАКТИЧНІ МАЙСТЕР-КЛАСИ ТА СПІЛЬНІ КОНСИЛІУМИ': 'CLINICAL SHIFTS, HANDS-ON WORKSHOPS & JOINT CONSILIUMS',
     'Курс та факультет не обмежують вибір наукового напряму.':
       'Open to all years and faculties without restriction.',
 
@@ -115,8 +115,8 @@
     'СТОРІНКА ВІДДІЛІВ': 'DEPARTMENTS PAGE',
     'МАРШРУТ Б • 73+ КАФЕДРИ УНІВЕРСИТЕТУ': 'TRACK B • 73+ UNIVERSITY DEPARTMENTS',
     'РЕЄСТРАЦІЯ В НАУКОВИЙ ГУРТОК (СНГ)': 'JOIN A SCIENTIFIC CIRCLE (SSC)',
-    'Бажаєте відвідувати засідання конкретної кафедри, писати клінічні дослідження, ходити на чергування та wet-labs? Оберіть свій кафедральний гурток.':
-      'Want to attend departmental sessions, write clinical studies, join hospital shifts and wet-labs? Pick your departmental circle.',
+    'Бажаєте відвідувати засідання конкретної кафедри, писати клінічні дослідження, ходити на чергування та практичні майстер-класи? Оберіть свій кафедральний гурток.':
+      'Want to attend departmental sessions, write clinical studies, join hospital shifts and hands-on workshops? Pick your departmental circle.',
     '✓ Заявка надходить напряму СТАРОСТІ ОБРАНОГО ГУРТКА (СНГ)': '✓ Routed directly to the STUDENT LEAD OF YOUR CIRCLE',
     'ЗАПИСАТИСЯ В ГУРТОК': 'APPLY TO A CIRCLE',
     'КАТАЛОГ ГУРТКІВ': 'CIRCLES CATALOG',
@@ -143,7 +143,7 @@
     'ВІДКРИТИЙ НАБІР • СТАЖУВАННЯ': 'OPEN CALL • FELLOWSHIP',
     'ШКОЛА ПАТОМОРФОЛОГІЇ З CSD LAB': 'PATHOLOGY SCHOOL WITH CSD LAB',
     'Умови допуску →': 'Eligibility & details →',
-    'ПРАКТИЧНА ШКОЛА • WET-LAB': 'HANDS-ON SCHOOL • WET-LAB',
+    'ПРАКТИЧНА ШКОЛА': 'HANDS-ON SCHOOL',
     'ХІРУРГІЧНІ ЧЕРГУВАННЯ ТА ШВИ': 'SURGICAL SHIFTS & SUTURING',
     'Обрати хірургічну кафедру →': 'Choose a surgical circle →',
     'МІЖНАРОДНА ГОСПІТАЦІЯ': 'INTERNATIONAL OBSERVERSHIP',

@@ -65,7 +65,7 @@ const SNT_CIRCLES = [
     elderTelegram: 'https://t.me/GurtkyNMU',
     schedule: 'Один раз на 2 тижні, четвер 16:00',
     telegramChat: 'https://t.me/GurtkyNMU',
-    tngGroups: ['Wet-lab хірургічного шва'],
+    tngGroups: ['Практикум хірургічного шва'],
     description: 'Відпрацювання базових хірургічних навичок, вузлових і косметичних швів, антисептика ран, ведення пацієнтів у приймальному та хірургічному відділеннях.'
   },
   {
