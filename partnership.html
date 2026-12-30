@@ -91,6 +91,449 @@
   </script>
 
   <!-- ========================================================================
+       ДВОРІВНЕВИЙ ІНСТИТУЦІЙНИЙ ХЕДЕР (НАТХНЕННИЙ НМУ, CSD LAB ТА GMKA)
+       5 основних розділів + 2-рівнева ієрархія підсторінок + Пошук + Кабінет
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="nav-container">
+      <!-- Чистий логотип СНТ Киселя -->
+      <a href="index.html" class="nav-brand">
+        <img src="./assets/images/snt-logo-transparent.png" alt="СНТ імені О.А. Киселя" class="nav-logo-img">
+      </a>
+
+      <!-- 5 Ключових Розділів із Чистими Випадаючими Меню -->
+      <nav class="primary-nav" aria-label="Головна навігація">
+        <ul class="nav-links">
+          <!-- 1. Про СНТ -->
+          <li class="nav-item">
+            <a href="about.html" class="nav-link">
+              <span>Про СНТ</span><svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </a>
+            <ul class="nav-dropdown">
+              <li>
+                <a href="about.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Візія, місія та історія <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="structure.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Структура та керівні органи <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="documents.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Нормативно-правова база <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="tmvas.html" class="dropdown-link">
+                  <span class="dropdown-link-title">ТМВАС (молоді вчені) <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="journal.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Журнал «УНММЖ» <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="faq.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Часті питання (FAQ) <span>→</span></span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 2. Спілки та СНГ -->
+          <li class="nav-item">
+            <a href="circles.html" class="nav-link">
+              <span>Спілки та СНГ</span><svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </a>
+            <ul class="nav-dropdown wide-dropdown">
+              <li><a href="circles.html?union=surgical" class="dropdown-link"><span class="dropdown-link-title">🔪 Хірургічна спілка</span><span class="dropdown-link-sub">13 кафедр</span></a></li>
+              <li><a href="circles.html?union=internal" class="dropdown-link"><span class="dropdown-link-title">🩺 Внутрішня медицина</span><span class="dropdown-link-sub">13 кафедр</span></a></li>
+              <li><a href="circles.html?union=biomedical" class="dropdown-link"><span class="dropdown-link-title">🧬 Фундаментальні дисципліни</span><span class="dropdown-link-sub">10 кафедр</span></a></li>
+              <li><a href="circles.html?union=diagnostic" class="dropdown-link"><span class="dropdown-link-title">🔬 Діагностично-лабораторна</span><span class="dropdown-link-sub">5 кафедр</span></a></li>
+              <li><a href="circles.html?union=maternal" class="dropdown-link"><span class="dropdown-link-title">👶 Педіатрично-акушерська</span><span class="dropdown-link-sub">7 кафедр</span></a></li>
+              <li><a href="circles.html?union=mental_public" class="dropdown-link"><span class="dropdown-link-title">🧠 Психічне та громадське здоров’я</span><span class="dropdown-link-sub">13 кафедр</span></a></li>
+              <li><a href="circles.html?union=dental" class="dropdown-link"><span class="dropdown-link-title">🦷 Стоматологічний кластер</span><span class="dropdown-link-sub">6 кафедр</span></a></li>
+              <li><a href="circles.html?union=pharmacy" class="dropdown-link"><span class="dropdown-link-title">💊 Фармацевтичний кластер</span><span class="dropdown-link-sub">6 кафедр</span></a></li>
+            </ul>
+          </li>
+
+          <!-- 3. Науковий хаб -->
+          <li class="nav-item">
+            <a href="hub.html" class="nav-link">
+              <span>Науковий хаб</span><svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </a>
+            <ul class="nav-dropdown">
+              <li>
+                <a href="hub.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Наукометричні бази <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="imrad.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Конструктор публікації <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="biostat.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Практична біостатистика <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="guidelines.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Репозиторій гайдлайнів <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="videolibrary.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Відеоатласи та відеотека <span>→</span></span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 4. Конференції та події (Стрічка новин за замовчуванням) -->
+          <li class="nav-item">
+            <a href="news.html" class="nav-link">
+              <span>Конференції та події</span><svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </a>
+            <ul class="nav-dropdown">
+              <li>
+                <a href="news.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Стрічка новин СНТ <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="events.html" class="dropdown-link">
+                  <span class="dropdown-link-title">Річний план подій <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="events.html#flagships" class="dropdown-link">
+                  <span class="dropdown-link-title">Флагманські конференції <span>→</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="events.html#mobility" class="dropdown-link">
+                  <span class="dropdown-link-title">Академічна мобільність <span>→</span></span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 5. Партнерство -->
+          <li class="nav-item">
+            <a href="partnership.html" class="nav-link" aria-current="page">
+              <span>Партнерство</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Дії Хедера: Особистий кабінет + Вступити + Пошук + Перемикач мови -->
+      <div class="nav-actions">
+        <a href="cabinet.html" class="btn-cabinet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Особистий кабінет</span>
+        </a>
+
+        <a href="join.html" class="btn-primary-pill header-cta">
+          <span>ВСТУПИТИ</span>
+        </a>
+
+        <button type="button" id="global-search-btn" class="nav-search-btn" aria-label="Пошук по сайту" title="Пошук по сайту">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <div class="sv-lang-switch header-lang-switch" role="group" aria-label="Вибір мови">
+          <button type="button" class="sv-lang-btn active" data-lang="uk" aria-pressed="true">UA</button>
+          <button type="button" class="sv-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button type="button" id="mobile-toggle" class="mobile-toggle" aria-label="Відкрити меню навігації">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       МОБІЛЬНЕ ДВОРІВНЕВЕ МЕНЮ (DRAWER З АКОРДЕОНАМИ ІЄРАРХІЇ)
+       ======================================================================== -->
+  <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-header">
+        <a href="index.html" class="nav-brand">
+          <div class="nav-crest">
+            <img src="./assets/images/snt-logo-transparent.png" alt="СНТ Киселя">
+          </div>
+          <div class="brand-text">
+            <span class="brand-title" style="font-size: 0.9rem;">СНТ ІМ. О.А. КИСЕЛЯ</span>
+            <span class="brand-sub" style="display: block;">НМУ ІМ. О.О. БОГОМОЛЬЦЯ</span>
+          </div>
+        </a>
+        <button type="button" id="mobile-drawer-close" class="dialog-close-btn" aria-label="Закрити меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <div class="mobile-drawer-lang">
+        <span>Мова інтерфейсу</span>
+        <div class="sv-lang-switch" role="group" aria-label="Вибір мови">
+          <button type="button" class="sv-lang-btn active" data-lang="uk" aria-pressed="true">UA</button>
+          <button type="button" class="sv-lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
+      <ul class="mobile-nav-list">
+        <li class="mobile-nav-group">
+          <div class="mobile-nav-row">
+            <a href="index.html" class="mobile-nav-link">Головна сторінка</a>
+          </div>
+        </li>
+
+        <li class="mobile-nav-group">
+          <div class="mobile-nav-row">
+            <a href="about.html" class="mobile-nav-link">Про СНТ</a>
+            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи Про СНТ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+          </div>
+          <ul class="mobile-sublist">
+            <li><a href="about.html">Візія, місія та історія</a></li>
+            <li><a href="structure.html">Структура та Рада СНТ</a></li>
+            <li><a href="documents.html">Нормативно-правова база</a></li>
+            <li><a href="tmvas.html">ТМВАС (молоді вчені)</a></li>
+            <li><a href="journal.html">Журнал «УНММЖ»</a></li>
+            <li><a href="faq.html">Часті питання (FAQ)</a></li>
+          </ul>
+        </li>
+
+        <li class="mobile-nav-group">
+          <div class="mobile-nav-row">
+            <a href="circles.html" class="mobile-nav-link">Спілки та СНГ</a>
+            <button type="button" class="mobile-sub-toggle" aria-label="Список 8 спілок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+          </div>
+          <ul class="mobile-sublist">
+            <li><a href="circles.html?union=surgical">Хірургічна спілка (13 кафедр)</a></li>
+            <li><a href="circles.html?union=internal">Внутрішня медицина (13 кафедр)</a></li>
+            <li><a href="circles.html?union=biomedical">Фундаментальні дисципліни (10 кафедр)</a></li>
+            <li><a href="circles.html?union=diagnostic">Діагностично-лабораторна (5 кафедр)</a></li>
+            <li><a href="circles.html?union=maternal">Педіатрично-акушерська (7 кафедр)</a></li>
+            <li><a href="circles.html?union=mental_public">Психічне та громадське здоров’я (13 кафедр)</a></li>
+            <li><a href="circles.html?union=dental">Стоматологічний кластер (6 кафедр)</a></li>
+            <li><a href="circles.html?union=pharmacy">Фармацевтичний кластер (6 кафедр)</a></li>
+          </ul>
+        </li>
+
+        <li class="mobile-nav-group">
+          <div class="mobile-nav-row">
+            <a href="hub.html" class="mobile-nav-link">Науковий хаб</a>
+            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи Наукового хабу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+          </div>
+          <ul class="mobile-sublist">
+            <li><a href="hub.html">Наукометричні бази</a></li>
+            <li><a href="imrad.html">Конструктор публікації</a></li>
+            <li><a href="biostat.html">Практична біостатистика</a></li>
+            <li><a href="guidelines.html">Репозиторій гайдлайнів</a></li>
+            <li><a href="videolibrary.html">Відеоатласи та відеотека</a></li>
+          </ul>
+        </li>
+
+        <li class="mobile-nav-group">
+          <div class="mobile-nav-row">
+            <a href="news.html" class="mobile-nav-link">Конференції та події</a>
+            <button type="button" class="mobile-sub-toggle" aria-label="Підрозділи подій"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+          </div>
+          <ul class="mobile-sublist">
+            <li><a href="news.html">Стрічка новин СНТ</a></li>
+            <li><a href="events.html">Річний план і конференції</a></li>
+          </ul>
+        </li>
+
+        <li class="mobile-nav-group">
+          <div class="mobile-nav-row">
+            <a href="partnership.html" class="mobile-nav-link" aria-current="page">Партнерство</a>
+          </div>
+        </li>
+      </ul>
+
+      <div class="mobile-drawer-actions">
+        <a href="cabinet.html" class="btn-hero-secondary">Особистий кабінет активіста</a>
+        <a href="join.html?mode=active" class="btn-hero-main">Реєстрація в Актив СНТ</a>
+        <a href="join.html?mode=circle" class="btn-primary-pill">Запис у СНГ</a>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+  <main id="main-content">
+
+  <section class="page-hero">
+    <div class="container">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="index.html">Головна</a></li><li class="sep" aria-hidden="true">/</li><li><span aria-current="page">Партнерство</span></li>
+        </ol>
+      </nav>
+      <h1 class="page-hero-title">ПАРТНЕРСТВО ТА СТАЖУВАННЯ</h1>
+      <p class="page-hero-desc">Співпраця Товариства з діагностичними мережами, клінічними базами та медичними організаціями для наукового й практичного розвитку студентів НМУ.</p>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <!-- Пакет Стати партнером -->
+      <div id="partner-form-section" class="cnkk-banner" style="margin-bottom: 3.5rem;">
+        <div>
+          <h2 class="font-druk" style="font-size: 1.45rem; margin: 0 0 0.75rem;">ПАКЕТ «СТАТИ ПАРТНЕРОМ СНТ НМУ»</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+            Під кураторством Відділу зовнішніх зв’язків та Голови Ради СНТ ми розбудовуємо системну співпрацю з медичними установами, діагностичними мережами, фармацевтичними виробниками та клінічними центрами.
+          </p>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            <strong>Формати партнерства:</strong> підтримка конференцій AYMSConf та CASE, премії й гранти переможцям, забезпечення практичних майстер-класів і освітніх програм для студентів.
+          </p>
+          <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1.3rem;">
+            <button type="button" class="btn-hero-main" onclick="openPartnerModal()">ЗАПОВНИТИ ФОРМУ ДЛЯ ПАРТНЕРІВ</button>
+            <a href="mailto:snt.bogomolets@gmail.com" class="btn-hero-secondary">ЗВ’ЯЗОК ІЗ ВІДДІЛОМ ПАРТНЕРСТВ</a>
+          </div>
+        </div>
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.8rem;">
+          <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-cyan-light); margin-bottom: 0.5rem;">АУДИТОРІЯ ПОРТАЛУ:</div>
+          <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;">
+            • <strong>3 500+</strong> вмотивованих студентів та інтернів<br>
+            • <strong>73+</strong> профільні клінічні та теоретичні кафедри<br>
+            • <strong>1 200+</strong> делегатів щорічного конгресу AYMSConf
+          </p>
+        </div>
+      </div>
+
+      <!-- Практичні можливості за напрямами Спілок (У розробці) -->
+      <div class="section-header">
+        <h2 class="section-title">ПРАКТИЧНІ МОЖЛИВОСТІ ЗА НАПРЯМАМИ СПІЛОК</h2>
+      </div>
+
+      <div class="sv-wip-panel" style="margin-bottom: 3rem;">
+        <div class="sv-wip-badge">У РОЗРОБЦІ</div>
+        <h3 class="sv-wip-title">ПРОГРАМИ СТАЖУВАНЬ ТА ПРАКТИЧНИХ МОЖЛИВОСТЕЙ ФОРМУЮТЬСЯ</h3>
+        <p class="sv-wip-desc">
+          Ми актуалізуємо перелік клінічних чергувань, лабораторних стажувань і практичних програм за напрямами 8 Галузевих Спілок СНТ. Щойно угоди з партнерами будуть оновлені, умови участі та реєстрації з’являться у цьому розділі.
+        </p>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.2rem;">
+          <a href="circles.html" class="btn-hero-secondary">КАТАЛОГ ГУРТКІВ СНГ</a>
+          <a href="faq.html" class="btn-doc-download">ЧАСТІ ПИТАННЯ (FAQ) →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ========================================================================
+       ПІДВАЛ САЙТУ (КОНТАКТИ ГОЛОВИ ТА СЕКРЕТАРЯ РАДИ СНТ + СОЦМЕРЕЖІ)
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-logos">
+            <div class="footer-crest">
+              <img src="./assets/images/snt-logo-transparent.png" alt="СНТ імені О.А. Киселя">
+            </div>
+          </div>
+          <p class="footer-text">
+            Студентське наукове товариство імені О.А. Киселя Національного медичного університету імені О.О. Богомольця. Найстаріше студентське наукове товариство Східної Європи (засноване 26 жовтня 1881 року).
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">РОЗДІЛИ ПОРТАЛУ</h4>
+          <ul class="footer-links-list">
+            <li><a href="about.html">Про СНТ • Історія та структура</a></li>
+            <li><a href="documents.html">Нормативно-правова база</a></li>
+            <li><a href="tmvas.html">ТМВАС (молоді вчені)</a></li>
+            <li><a href="journal.html">Молодіжний журнал «УНММЖ»</a></li>
+            <li><a href="circles.html">Каталог 8 Спілок та 73+ гуртків</a></li>
+            <li><a href="hub.html">Науковий хаб та біостатистика</a></li>
+            <li><a href="news.html">Новини та конференції СНТ</a></li>
+            <li><a href="partnership.html">Партнерство</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">ГОЛОВА ТА СЕКРЕТАР РАДИ СНТ</h4>
+          <div class="footer-text" style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div>
+              <strong style="color: var(--text-on-dark);">Голова Ради СНТ:</strong><br>
+              Сирватка Роман Ігорович<br>
+              Тел: <a href="tel:+380973299322" style="color: var(--accent-cyan-light); text-decoration: none;">+380 (97) 329-93-22</a><br>
+              Telegram: <a href="https://t.me/areskaro" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">@areskaro</a>
+            </div>
+            <div id="footer-secretary-contact">
+              <strong style="color: var(--text-on-dark);">Секретар Ради СНТ:</strong><br>
+              Кузнецов Олексій Олександрович<br>
+              Telegram: <a href="https://t.me/sntnmu" target="_blank" rel="noopener" style="color: var(--accent-cyan-light);">Telegram СНТ</a><br>
+              Email: <a href="mailto:snt.bogomolets@gmail.com" style="color: var(--accent-cyan-light); text-decoration: none;">snt.bogomolets@gmail.com</a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">СОЦМЕРЕЖІ ТА СЕРВІСИ</h4>
+          <div class="footer-social-icons" aria-label="Соціальні мережі СНТ">
+            <a href="https://t.me/sntnmu" target="_blank" rel="noopener" class="footer-social-btn" aria-label="Telegram-канал СНТ" title="Telegram-канал СНТ">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.3-1.2-.5-1.7-1.4-1.3L2.8 10.1c-1.2.5-1.2 1.2-.2 1.5l4.5 1.4 10.5-6.6c.5-.3.9-.1.6.2l-8.5 7.7-.3 4.6c.5 0 .7-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3.2-14.3z"/></svg>
+            </a>
+            <a href="https://t.me/GurtkyNMU" target="_blank" rel="noopener" class="footer-social-btn" aria-label="Дайджест гуртків СНГ у Telegram" title="Дайджест гуртків СНГ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/snt_nmuofficial" target="_blank" rel="noopener" class="footer-social-btn" aria-label="Instagram СНТ НМУ" title="Instagram СНТ НМУ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@sntnmuofficial" target="_blank" rel="noopener" class="footer-social-btn" aria-label="YouTube-канал СНТ НМУ" title="YouTube-канал СНТ НМУ">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            </a>
+          </div>
+          <ul class="footer-links-list" style="margin-top: 1rem;">
+            <li><a href="join.html?mode=active">Вступ до Активу відділів СНТ</a></li>
+            <li><a href="join.html?mode=circle">Запис у СНГ</a></li>
+            <li><a href="verify.html">Перевірка QR-сертифікатів</a></li>
+            <li><a href="cabinet.html">Особистий кабінет активіста</a></li>
+            <li><a href="faq.html">Часті питання (FAQ)</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SUMVIA MONUMENTAL FOOTER WORDMARK OVER RED SUN CIRCLE -->
+      <div class="sumvia-footer-wordmark" aria-hidden="true">
+        <div class="sumvia-footer-sun"></div>
+        <div class="sumvia-footer-letters">KYSIL</div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 1881–2026 СНТ імені О.А. Киселя НМУ імені О.О. Богомольця. Усі права захищено.</span>
+        <span>Офіційний багатосторінковий академічний портал</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
        NATIVE <DIALOG> 1: ГЛОБАЛЬНИЙ РОЗУМНИЙ ПОШУК ПО САЙТУ
        ======================================================================== -->
   <dialog id="dialog-search" class="snt-dialog wide" aria-labelledby="dialog-search-title">

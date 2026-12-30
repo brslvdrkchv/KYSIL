@@ -247,11 +247,11 @@ def main() -> None:
             flags=re.S,
         )
 
-        # 6. Sync global dialogs block across all pages (including faq.html, tmvas.html, verify.html)
+        # 6. Sync global dialogs block strictly from NATIVE <DIALOG> 1 (or <dialog id="dialog-search">) up to <div id="toast"
         if '<div id="toast"' in txt:
             if 'id="dialog-search"' in txt:
                 txt = re.sub(
-                    r'(?:<!-- =+[\s\S]*?NATIVE <DIALOG> 1:[\s\S]*?-->\s*)?<dialog id="dialog-search"[\s\S]*?</dialog>(?=\s*<div id="toast")',
+                    r'(?:<!-- =+\n[ \t]*NATIVE <DIALOG> 1:[^\n]*\n[ \t]*=+ -->\s*)?<dialog id="dialog-search"[\s\S]*?</dialog>(?=\s*<div id="toast")',
                     lambda _: global_dialogs_block.rstrip(),
                     txt,
                     count=1,
@@ -272,6 +272,11 @@ def main() -> None:
         # 8. Clean micro-UI across the full document (duplicate arrows, SVG close/chevrons, gmka-arrow)
         txt = clean_micro_ui(txt)
         txt = re.sub(r"[ \t]+$", "", txt, flags=re.M)
+
+        # 9. Hard safety guard: never allow missing header, main, or footer!
+        for must_have in ('<header class="site-header">', '<main', '<footer class="site-footer">', 'id="dialog-search"'):
+            if must_have not in txt:
+                raise RuntimeError(f"SAFETY ABORT: {fname} missing required block {must_have}!")
 
         path.write_text(txt, encoding="utf-8")
 
